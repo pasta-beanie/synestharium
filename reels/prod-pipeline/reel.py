@@ -227,7 +227,8 @@ def render_stale(d, f, key):
             why.append("narration.wav")
         if fingerprint(f["captions"]) != was["captions_fp"]:
             why.append("captions.srt")
-        if load_cfg(d) != m["config"]:
+        # a finished reel is frozen: later changes to the defaults don't make it stale
+        if load_cfg(d) != m["config"] and not is_made(d):
             why.append("settings (edit.toml or defaults.toml)")
         return why
     # renders made before manifests existed: fall back to file times (edit.toml is too noisy)

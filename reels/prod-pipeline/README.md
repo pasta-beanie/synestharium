@@ -111,7 +111,7 @@ which version made each reel, so `/reel-stats` can compare them.
 | Opening | visual only, often near-black | hook title on screen from frame one; the visual brief and `check` require a bright, moving frame one |
 | Length | 135-145 words, ~65 s | a suggestion for your scripts: 80-110 words, 35-50 s (a target to test, not a law) |
 | Ending | 2 s settle, then 3 s logo card | dissolves back into frame one so it loops; small logo watermark |
-| Captions | Italic 44 px, whole phrase | SemiBold 58 px, phrase shown dim, each word brightens as it's spoken |
+| Captions | Italic 44 px, whole phrase | Medium 32 px spaced capitals with a faint glow; phrase shown dim, each word brightens as it's spoken |
 | Sound | music at a constant level | music dips under the voice; soft tones on the visual's beats; mix set to −15 LUFS |
 | Renderer | glowing dots | adds lines, bloom and motion blur |
 | Reach | one post | plus a ~11 s seamless visual-only loop (`--cutdown`) |
@@ -136,7 +136,7 @@ The CapCut edit for TouchDesigner reels, as one command.
 | Music | `waves.mp3` at −12.5 dB, dipping 5 dB under the voice (`duck_db`), short fades. Set `[music] file = ""` for none |
 | Tones | `[tones]`: a soft bell on each visual beat (`visual/beats.json` or `[tones] times`), A minor pentatonic, with reverb |
 | Loudness | `[mix] target_lufs`: the whole mix is set to −15 LUFS, then peak-limited |
-| Captions | `[captions]`: Public Sans SemiBold 58 px, mid-bottom; the phrase shows dim and each word brightens as it's spoken (`reveal = "phrase"` for v1) |
+| Captions | `[captions]`: cinematic (Public Sans Medium 32 px, spaced capitals, faint glow), mid-bottom; the phrase shows dim and each word brightens as it's spoken (`reveal = "phrase"` for v1; `case`, `tracking`, `glow` to change the look) |
 | Ending | `[ending] mode = "loop"`: the last 1.4 s dissolve into frame one, plus a small logo watermark (`[watermark]`). `"logo"` gives v1's blink into the Seed of Life card |
 | Short loop | `--cutdown`, `[cutdown]`: ~11 s of the busiest stretch, end crossfaded into its start, music and tones only |
 

@@ -1,0 +1,9 @@
+# Reel 43: What If Meaning Is a Feedback Loop?
+# Topic entry: 63
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "43_what_if_meaning_is_a_feedback_loop"
+
+[title]
+text = "What If Meaning Is a Feedback Loop?"

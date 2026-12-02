@@ -91,14 +91,20 @@ blink_s = 0.4             # total length of the blink between main visual and lo
 blink_colour = "black"    # the colour the blink passes through
 
 [captions]
-font = "fonts/PublicSans-SemiBold.ttf"  # Regular, Medium and Italic are also in fonts/ (v1: Italic 44)
-size = 58                 # px at 1080x1920; change per episode in edit.toml
+# Cinematic by default (Ben, after reel 42): spaced capitals in Medium, small, faint glow,
+# the phrase dim and each word brightening as it's spoken. Reel 42 used Italic 58 px.
+font = "fonts/PublicSans-Medium.ttf"    # Regular, Italic and SemiBold are also in fonts/
+size = 32                 # px at 1080x1920; change per episode in edit.toml
+case = "upper"            # "upper" or "as_is"
+tracking = 0.18           # letter spacing, in em
+glow = 10                 # soft halo radius in px (0 = off)
+glow_strength = 0.45
 colour = "#FFFFFF"
 reveal = "word"           # "word": the phrase shows dim, each word brightens as it's spoken; "phrase": v1
 upcoming_alpha = 0.34     # brightness of words not yet spoken (reveal = "word")
 centre_y = 1400           # vertical centre of the caption block, px from the top
-max_width = 620           # lines wrap past this width (px); keeps clear of the side UI
-line_spacing = 1.25
+max_width = 760           # lines wrap past this width (px); keeps clear of the side UI
+line_spacing = 1.7
 max_lines = 2             # a phrase that needs more lines becomes two captions
 hold_s = 0.35             # how long a caption stays after its last word
 bridge_gap_s = 0.6        # gaps shorter than this are bridged (no flicker between phrases)

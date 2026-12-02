@@ -260,14 +260,15 @@ def split_phrases(text, font, cc):
             phrases.append(cur)
 
     max_lines = int(cc.get("max_lines", 2))
+    track, upper = cap_style(cc)
 
     def split(p):
-        if len(p) < 2 or len(wrap(" ".join(p), font, cc["max_width"])) <= max_lines:
+        if len(p) < 2 or len(wrap(" ".join(p), font, cc["max_width"], track, upper)) <= max_lines:
             return [p]
-        total = font.getlength(" ".join(p))
+        total = text_width(" ".join(p), font, track, upper)
 
         def cost(k):
-            c = abs(total / 2 - font.getlength(" ".join(p[:k])))
+            c = abs(total / 2 - text_width(" ".join(p[:k]), font, track, upper))
             if norm(p[k - 1]) in WEAK:
                 c += 0.25 * cc["max_width"]
             return c
@@ -345,7 +346,7 @@ def parse_ts(s):
 def write_srt(path, caps, font, cc):
     lines = []
     for i, (s, e, text) in enumerate(caps, 1):
-        lines += [str(i), f"{fmt_ts(s)} --> {fmt_ts(e)}", "\n".join(wrap(text, font, cc["max_width"])), ""]
+        lines += [str(i), f"{fmt_ts(s)} --> {fmt_ts(e)}", "\n".join(wrap(text, font, cc["max_width"], *cap_style(cc))), ""]
     path.write_text("\n".join(lines), encoding="utf-8")
 
 
@@ -359,15 +360,30 @@ def read_srt(path):
     return caps
 
 
-def wrap(text, font, max_w):
+def text_width(txt, font, track=0.0, upper=False):
+    """Rendered width of txt: optional capitals and letter spacing (track, in px)."""
+    if upper:
+        txt = txt.upper()
+    if not track:
+        return font.getlength(txt)
+    return sum(font.getlength(ch) for ch in txt) + track * max(0, len(txt) - 1)
+
+
+def cap_style(cc):
+    """(letter spacing in px, capitals?) for captions."""
+    return float(cc.get("tracking", 0.0)) * float(cc["size"]), cc.get("case", "as_is") == "upper"
+
+
+def wrap(text, font, max_w, track=0.0, upper=False):
     """Wrap to max_w. Two-line captions are balanced so no word is left on its own."""
+    tw = lambda t: text_width(t, font, track, upper)
     out = []
     for line in text.split("\n"):
         words = line.split()
         greedy, cur = [], ""
         for w in words:
             trial = f"{cur} {w}".strip()
-            if cur and font.getlength(trial) > max_w:
+            if cur and tw(trial) > max_w:
                 greedy.append(cur); cur = w
             else:
                 cur = trial
@@ -375,7 +391,7 @@ def wrap(text, font, max_w):
             greedy.append(cur)
         if len(greedy) == 2:
             best = min(range(1, len(words)), key=lambda k: max(
-                font.getlength(" ".join(words[:k])), font.getlength(" ".join(words[k:])))
+                tw(" ".join(words[:k])), tw(" ".join(words[k:])))
                 + (0.25 * max_w if norm(words[k - 1]) in WEAK else 0))
             greedy = [" ".join(words[:best]), " ".join(words[best:])]
         out += greedy
@@ -562,37 +578,56 @@ def caption_word_times(caps, words, off):
 
 
 def caption_band(cc):
-    h = int(cc["size"] * 7 + 4 * cc.get("shadow", 0)) // 2 * 2
+    pad = 4 * max(cc.get("shadow", 0), cc.get("glow", 0))
+    h = int(cc["size"] * 3.2 * float(cc.get("line_spacing", 1.25)) + 2 * cc["size"] + pad) // 2 * 2
     top = int(cc["centre_y"] - h / 2)
     return top, h
 
 
 def render_caption_state(text, lit, font, cc, W, band_top, band_h, path):
-    """One caption image (band only): the first `lit` words full, the rest at upcoming_alpha."""
-    lines = wrap(text, font, cc["max_width"])
+    """One caption image (band only): the first `lit` words full, the rest at upcoming_alpha.
+    Optional capitals ([captions] case), letter spacing (tracking, em) and glow."""
+    track, upper = cap_style(cc)
+    lines = wrap(text, font, cc["max_width"], track, upper)
     asc, desc = font.getmetrics()
     lh = int((asc + desc) * cc["line_spacing"])
     block_h = lh * (len(lines) - 1) + asc + desc
     top = int(cc["centre_y"] - block_h / 2) - band_top
-    img = Image.new("RGBA", (W, band_h), (0, 0, 0, 0))
-    placed = []
+    placed = []                                            # (x, y, word)
+    space = text_width(" ", font) + 2 * track
     for li, ln in enumerate(lines):
-        ws = ln.split()
-        x0 = W / 2 - font.getlength(ln) / 2
-        for j, w in enumerate(ws):
-            x = x0 + (font.getlength(" ".join(ws[:j]) + " ") if j else 0)
+        ws = [w.upper() if upper else w for w in ln.split()]
+        x = W / 2 - text_width(" ".join(ws), font, track) / 2
+        for w in ws:
             placed.append((x, top + li * lh, w))
-    if cc.get("shadow", 0):
-        sh = Image.new("RGBA", (W, band_h), (0, 0, 0, 0))
-        d = ImageDraw.Draw(sh)
-        for x, y, w in placed:
-            d.text((x, y + 2), w, font=font, fill=(0, 0, 0, 210), anchor="la")
-        img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(cc["shadow"])))
+            x += text_width(w, font, track) + space
+
+    def layer(fill_for, dy=0, into=None):
+        im = into if into is not None else Image.new("RGBA", (W, band_h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        for k, (x, y, w) in enumerate(placed):
+            f = fill_for(k)
+            y += dy
+            if not track:
+                d.text((x, y), w, font=font, fill=f, anchor="la")
+                continue
+            for ch in w:
+                d.text((x, y), ch, font=font, fill=f, anchor="la")
+                x += font.getlength(ch) + track
+        return im
+
     col = ImageColor.getrgb(cc["colour"])
-    dim = int(255 * float(cc.get("upcoming_alpha", 0.34)))
-    d = ImageDraw.Draw(img)
-    for k, (x, y, w) in enumerate(placed):
-        d.text((x, y), w, font=font, fill=(*col, 255 if k < lit else dim), anchor="la")
+    dim_k = float(cc.get("upcoming_alpha", 0.34))
+    img = Image.new("RGBA", (W, band_h), (0, 0, 0, 0))
+    if cc.get("shadow", 0):
+        sh = layer(lambda k: (0, 0, 0, 210), dy=2)
+        img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(cc["shadow"])))
+    if cc.get("glow", 0):
+        gk = float(cc.get("glow_strength", 0.45))
+        g = layer(lambda k: (*col, int(255 * gk * (1 if k < lit else dim_k))))
+        img = Image.alpha_composite(img, g.filter(ImageFilter.GaussianBlur(cc["glow"])))
+    # the words are drawn straight onto the shadow and glow (as v1 did), not blended over them
+    layer(lambda k: (*col, 255 if k < lit else int(255 * dim_k)), into=img)
     img.save(path)
 
 

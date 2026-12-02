@@ -18,4 +18,11 @@ rule = 110                # px
 max_width = 900
 
 [captions]
-font = "fonts/PublicSans-Italic.ttf"    # italic (Ben)
+# as approved and posted: Italic 58 px (the defaults moved to cinematic caps afterwards)
+font = "fonts/PublicSans-Italic.ttf"
+size = 58
+case = "as_is"
+tracking = 0.0
+glow = 0
+max_width = 620
+line_spacing = 1.25
