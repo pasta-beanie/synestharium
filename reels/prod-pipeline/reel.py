@@ -6,12 +6,17 @@ also run them by hand from the synestharium folder.
     python3 reels/prod-pipeline/reel.py init "memory reconsolidation"   # new numbered reel folder
     python3 reels/prod-pipeline/reel.py narrate reels/17                # script.txt -> narration.wav
     python3 reels/prod-pipeline/reel.py visual reels/17                 # take a TD render from the inbox, if any
+    python3 reels/prod-pipeline/reel.py status [reels/17]               # which stage each reel is at, what's next
+    python3 reels/prod-pipeline/reel.py check reels/17                  # QA the final render and post.txt
+    python3 reels/prod-pipeline/reel.py made reels/17                   # add the Made line to its topic entry
 
 TouchDesigner renders go in assets/td-inbox/. A reel that uses one moves it into its
 own folder, so the inbox only ever holds renders that haven't been used yet.
 """
 
+import _venv  # noqa: F401  (re-runs inside the pinned venv)
 import argparse
+import json
 import os
 import re
 import shutil
@@ -47,6 +52,8 @@ def duration(path):
 
 def reel_dir(arg):
     d = Path(arg).expanduser()
+    if str(arg).isdigit() and not d.is_dir():
+        d = REELS / str(arg)                    # a bare reel number
     if not d.is_absolute():
         d = (Path.cwd() / d).resolve()
     if not d.is_dir():
@@ -112,6 +119,355 @@ def cmd_visual(args):
         print(f"   {len(renders) - 1} more render(s) still waiting in the inbox")
 
 
+# ----------------------------------------------------------------------------- reel facts
+
+VAULT = ROOT / "obsidian"
+
+
+def reel_title(d):
+    """The title init was given, from the first line of edit.toml ('# Reel N: <title>')."""
+    edit = d / "edit.toml"
+    if edit.exists():
+        m = re.match(r"#\s*Reel\s+\d+:\s*(.+)", edit.read_text(encoding="utf-8").splitlines()[0])
+        if m:
+            return m.group(1).strip()
+    return None
+
+
+def load_cfg(d):
+    import tomllib
+    with open(HERE / "defaults.toml", "rb") as f:
+        cfg = tomllib.load(f)
+    edit = d / "edit.toml"
+    if edit.exists():
+        with open(edit, "rb") as f:
+            over = tomllib.load(f)
+        for k, v in over.items():
+            if isinstance(v, dict):
+                cfg.setdefault(k, {}).update(v)
+            else:
+                cfg[k] = v
+    return cfg
+
+
+def files(d):
+    cfg = load_cfg(d)["output"]
+    name = cfg.get("name", d.name)
+    out = d / "out"
+    visuals = sorted(p for p in d.iterdir() if p.is_file() and p.suffix.lower() in VIDEO_EXT
+                     and "preview" not in p.stem.lower())
+    return {
+        "script": d / "script.txt",
+        "narration": d / "narration.wav",
+        "captions": d / "captions.srt",
+        "timing": d / "_build" / "timing.json",
+        "visual": visuals[0] if visuals else None,
+        "preview": out / f"{name}_preview.mp4",
+        "final": out / f"{name}_{cfg['width']}x{cfg['height']}.mp4",
+        "post": d / "post.txt",
+        "made": d / "made.txt",
+    }
+
+
+def vault_notes():
+    return [p for p in VAULT.rglob("*.md") if ".obsidian" not in p.parts]
+
+
+def made_line_for(n):
+    pat = re.compile(rf"^- \*\*Made:\*\* reel {n}\b", re.M)
+    for note in vault_notes():
+        if pat.search(note.read_text(encoding="utf-8")):
+            return note
+    return None
+
+
+def is_made(d):
+    """made.txt in the reel folder is the record; the vault's Made line may be cleaned up later."""
+    return (d / "made.txt").exists() or made_line_for(d.name) is not None
+
+
+def mtime(p):
+    return p.stat().st_mtime if p and p.exists() else None
+
+
+def newer(a, b):
+    """True when a exists and was changed after b (with a second of slack)."""
+    ta, tb = mtime(a), mtime(b)
+    return ta is not None and tb is not None and ta > tb + 1
+
+
+def render_stale(d, f, key):
+    """Why the preview or final no longer matches its inputs ([] if it's current)."""
+    out = f[key]
+    if not out.exists():
+        return []
+    manifest = d / "_build" / f"render_{key}.json"
+    if manifest.exists() and mtime(manifest) >= mtime(out) - 5:
+        from assemble import fingerprint
+        m = json.loads(manifest.read_text())
+        was = m["inputs"]
+        why = []
+        if f["visual"] is None or f["visual"].name != was["visual"] or fingerprint(f["visual"]) != was["visual_fp"]:
+            why.append("the visual")
+        if fingerprint(f["narration"]) != was["narration_fp"]:
+            why.append("narration.wav")
+        if fingerprint(f["captions"]) != was["captions_fp"]:
+            why.append("captions.srt")
+        if load_cfg(d) != m["config"]:
+            why.append("settings (edit.toml or defaults.toml)")
+        return why
+    # renders made before manifests existed: fall back to file times (edit.toml is too noisy)
+    return [i.name for i in (f["captions"], f["narration"], f["visual"]) if i and newer(i, out)]
+
+
+def reel_state(d):
+    """(stage reached, next step, [warnings]) from the files alone."""
+    f = files(d)
+    warn = []
+    if newer(f["script"], f["narration"]):
+        warn.append("script.txt changed after narration.wav: re-narrate, then --captions --recaption")
+    if newer(f["narration"], f["captions"]):
+        warn.append("narration.wav is newer than captions.srt: run --captions --recaption")
+    if f["visual"] and f["visual"].stem == "visual" and f["timing"].exists():
+        need = json.loads(f["timing"].read_text())["visual_s"]
+        have = duration(f["visual"])
+        if have is not None and abs(have - need) > 0.25:
+            warn.append(f"visual.mp4 is {have:.2f}s but timing.json needs {need:.2f}s: re-render it")
+    keys = ["final"] if f["final"].exists() else ["preview"]   # once there's a final, the preview doesn't matter
+    for key in keys:
+        why = render_stale(d, f, key)
+        if why:
+            warn.append(f"the {key} was rendered before changes to {', '.join(why)}: render it again")
+
+    steps = [
+        ("script", f["script"].exists(), "write script.txt (checkpoint 1)"),
+        ("narration", f["narration"].exists(), f"reel.py narrate reels/{d.name}"),
+        ("captions", f["captions"].exists() and f["timing"].exists(),
+         f"assemble.py reels/{d.name} --captions"),
+        ("visual", f["visual"] is not None, f"reel.py visual reels/{d.name}, or build the visual"),
+        ("preview", f["preview"].exists(), f"assemble.py reels/{d.name} --preview (checkpoint 3)"),
+        ("post", f["post"].exists(), "write post.txt and show it with the preview"),
+        ("final", f["final"].exists(), f"assemble.py reels/{d.name}"),
+        ("checked", False, f"reel.py check reels/{d.name}"),
+    ]
+    reached = "folder"
+    for name, done, nxt in steps:
+        if not done:
+            if name == "checked":
+                break
+            return reached, nxt, warn
+        reached = name
+    if is_made(d):
+        return "made", None, warn
+    return "final", f"reel.py check reels/{d.name}, then reel.py made reels/{d.name}", warn
+
+
+def cmd_status(args):
+    if args.reel:
+        dirs = [reel_dir(args.reel)]
+    else:
+        dirs = sorted((p for p in REELS.iterdir() if p.is_dir() and p.name.isdigit()),
+                      key=lambda p: int(p.name))
+    for d in dirs:
+        stage, nxt, warn = reel_state(d)
+        title = reel_title(d) or ""
+        line = f"{d.name:>4}  {stage:<10} {title[:50]}"
+        if nxt:
+            line += f"\n      next: {nxt}"
+        print(line)
+        for w in warn:
+            print(f"      ! {w}")
+
+
+# ----------------------------------------------------------------------------- made line
+
+def find_entry(title=None, number=None):
+    """(note, start, end) of a '## <n>. <Title>' entry, end exclusive."""
+    for note in vault_notes():
+        lines = note.read_text(encoding="utf-8").splitlines(keepends=True)
+        heads = [(i, re.match(r"## (\d+)\.\s+(.*)", ln)) for i, ln in enumerate(lines)]
+        heads = [(i, m) for i, m in heads if m]
+        for k, (i, m) in enumerate(heads):
+            hit = (number is not None and m.group(1) == str(number)) or \
+                  (title is not None and slugify(m.group(2), 200) == slugify(title, 200))
+            if hit:
+                end = heads[k + 1][0] if k + 1 < len(heads) else len(lines)
+                return note, lines, i, end
+    return None
+
+
+def cmd_made(args):
+    import datetime
+    d = reel_dir(args.reel)
+    n = d.name
+    today = datetime.date.today().isoformat()
+    if not files(d)["final"].exists():
+        sys.exit(f"Reel {n} has no final render yet.")
+    if made_line_for(n):
+        print(f"Already marked: reel {n} has a Made line in {made_line_for(n).relative_to(ROOT)}")
+        return
+    hit = find_entry(number=args.entry) if args.entry else find_entry(title=reel_title(d))
+    record = d / "made.txt"
+    if not hit:
+        if not record.exists():
+            record.write_text(f"made {today}\ntopic: {reel_title(d) or '(free topic)'}\n", encoding="utf-8")
+        print(f"Marked reel {n} as made ({record.relative_to(ROOT)}). No topic entry matches "
+              f"'{reel_title(d)}', so nothing changed in the vault; if it came from one, pass --entry <number>.")
+        return
+    note, lines, start, end = hit
+    record.write_text(f"made {today}\ntopic: {lines[start].strip()[3:]}\n", encoding="utf-8")
+    # insert after the entry's last content line, before its trailing blank lines and '---'
+    j = end
+    while j > start + 1 and lines[j - 1].strip() in ("", "---"):
+        j -= 1
+    last = lines[j - 1]
+    if not last.endswith("\n"):
+        lines[j - 1] = last + "\n"
+    made = f"- **Made:** reel {n}, {today}\n"
+    if not last.lstrip().startswith("- "):
+        made = "\n" + made                      # a list item after a paragraph needs a blank line
+    lines.insert(j, made)
+    note.write_text("".join(lines), encoding="utf-8")
+    print(f"Added to {note.relative_to(ROOT)}, under '{lines[start].strip()}':\n  {made.strip()}")
+
+
+# ----------------------------------------------------------------------------- check
+
+def probe(path):
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries",
+                        "format=duration:stream=codec_type,codec_name,width,height,r_frame_rate,pix_fmt",
+                        "-of", "json", str(path)], capture_output=True, text=True)
+    return json.loads(r.stdout or "{}")
+
+
+def loudness(path):
+    r = subprocess.run(["ffmpeg", "-nostats", "-i", str(path), "-af", "ebur128", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    m = re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)
+    return float(m[-1]) if m else None
+
+
+def cmd_check(args):
+    d = reel_dir(args.reel)
+    f = files(d)
+    cfg = load_cfg(d)
+    o = cfg["output"]
+    res = []                                    # (level, message)
+
+    def ok(msg): res.append(("ok", msg))
+    def warn(msg): res.append(("WARN", msg))
+    def fail(msg): res.append(("FAIL", msg))
+
+    # ---- final render
+    final = f["final"]
+    if not final.exists():
+        fail(f"no final render ({final.relative_to(d)})")
+    else:
+        info = probe(final)
+        streams = info.get("streams", [])
+        v = next((s for s in streams if s["codec_type"] == "video"), None)
+        a = next((s for s in streams if s["codec_type"] == "audio"), None)
+        if not v:
+            fail("final has no video stream")
+        else:
+            num, den = map(int, v["r_frame_rate"].split("/"))
+            fps = num / den
+            if (v["width"], v["height"]) != (o["width"], o["height"]):
+                fail(f"final is {v['width']}x{v['height']}, expected {o['width']}x{o['height']}")
+            elif abs(fps - o["fps"]) > 0.01:
+                fail(f"final is {fps:g} fps, expected {o['fps']}")
+            elif v.get("pix_fmt") != "yuv420p":
+                fail(f"final pixel format is {v.get('pix_fmt')}, expected yuv420p")
+            else:
+                ok(f"final is {v['width']}x{v['height']} at {fps:g} fps, {v['codec_name']} yuv420p")
+        if not a:
+            fail("final has no audio")
+        dur = float(info.get("format", {}).get("duration", 0))
+        expect = cfg.get("check", {}).get("length_s")      # for one-off edits (reel 23: no logo)
+        if expect is None and f["timing"].exists():
+            expect = json.loads(f["timing"].read_text())["total_s"]
+        if expect is not None:
+            if abs(dur - expect) > 0.1:
+                fail(f"final is {dur:.2f}s, expected {expect:.2f}s")
+            else:
+                ok(f"length {dur:.2f}s as expected")
+        else:
+            warn("no _build/timing.json to check the length against")
+        if dur > 90:
+            warn(f"{dur:.0f}s is over 90 s: fine for YouTube Shorts and Instagram (up to 3 min), "
+                 f"but check the platform limits you post to")
+        if a:
+            lufs = loudness(final)
+            lo, hi = args.lufs - 1.0, args.lufs + 1.0
+            if lufs is None:
+                warn("couldn't measure loudness")
+            elif lo <= lufs <= hi:
+                ok(f"loudness {lufs:.1f} LUFS (reels 17-41: -15.0 to -16.0)")
+            else:
+                warn(f"loudness {lufs:.1f} LUFS, outside {lo:.0f} to {hi:.0f} (reels 17-41: -15.0 to -16.0)")
+        stale = render_stale(d, f, "final")
+        if stale:
+            fail(f"final was rendered before changes to {', '.join(stale)}: render it again")
+        else:
+            ok("final matches its current inputs")
+
+    # ---- captions
+    if f["captions"].exists():
+        blocks = [b for b in re.split(r"\n\s*\n", f["captions"].read_text(encoding="utf-8-sig").strip()) if b]
+        long_ = [b.splitlines()[0] for b in blocks if len(b.splitlines()) > 4]
+        if long_:
+            warn(f"captions with more than 2 lines: #{', #'.join(long_)}")
+        else:
+            ok(f"{len(blocks)} captions, none over 2 lines")
+    else:
+        fail("no captions.srt")
+
+    # ---- post caption
+    post = f["post"]
+    if not post.exists():
+        fail("no post.txt")
+    else:
+        text = post.read_text(encoding="utf-8").strip()
+        paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+        title = paras[0] if paras else ""
+        tags_line = paras[-1] if paras else ""
+        body = " ".join(paras[1:-1])
+        tags = tags_line.split()
+        if "\n" in title or not title:
+            fail("post.txt should start with a one-line title")
+        elif len(title) > 100:
+            fail(f"title is {len(title)} characters; YouTube allows 100")
+        else:
+            ok(f"title ({len(title)} chars): {title}")
+        if len(tags) != 5 or not all(re.fullmatch(r"#[a-z0-9_]+", t) for t in tags):
+            fail(f"last line should be exactly 5 lowercase hashtags, got: {tags_line[:80]}")
+        else:
+            ok(f"hashtags: {tags_line}")
+        words = len(body.split())
+        if not 30 <= words <= 100:
+            warn(f"background is {words} words (aim for 40 to 80)")
+        else:
+            ok(f"background {words} words")
+        if re.search(r"\*\*|__|^#+\s|\[[^\]]+\]\(", text, re.M):
+            warn("post.txt looks like it contains markdown")
+        if re.search("[\U0001F300-\U0001FAFF\u2600-\u27BF]", text):
+            warn("post.txt contains emoji")
+
+    # ---- made record
+    if is_made(d):
+        ok("marked as made")
+    else:
+        warn(f"not marked as made yet: reel.py made reels/{d.name}")
+
+    width = max(len(l) for l, _ in res)
+    for level, msg in res:
+        print(f"  {level:<{width}}  {msg}")
+    fails = sum(1 for l, _ in res if l == "FAIL")
+    warns = sum(1 for l, _ in res if l == "WARN")
+    print(f"Reel {d.name}: {'FAILED' if fails else 'passed'} ({fails} fail, {warns} warn)")
+    sys.exit(1 if fails else 0)
+
+
 def main():
     ap = argparse.ArgumentParser(description="Synestharium reel steps")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -124,6 +480,17 @@ def main():
     p = sub.add_parser("visual", help="take the oldest TouchDesigner render from the inbox")
     p.add_argument("reel")
     p.set_defaults(fn=cmd_visual)
+    p = sub.add_parser("status", help="which stage each reel is at, and what's next")
+    p.add_argument("reel", nargs="?")
+    p.set_defaults(fn=cmd_status)
+    p = sub.add_parser("check", help="QA the final render, captions and post.txt")
+    p.add_argument("reel")
+    p.add_argument("--lufs", type=float, default=-15.5, help="target loudness (default -15.5, ±1)")
+    p.set_defaults(fn=cmd_check)
+    p = sub.add_parser("made", help="add the Made line to the reel's topic entry")
+    p.add_argument("reel")
+    p.add_argument("--entry", help="topic number, if the title doesn't match a heading")
+    p.set_defaults(fn=cmd_made)
     args = ap.parse_args()
     args.fn(args)
 

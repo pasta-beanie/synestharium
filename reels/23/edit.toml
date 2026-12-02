@@ -14,3 +14,6 @@ tail_s = 4.84            # makes visual_s exactly 177.0 s = 6 Shepard cycles of 
 size = 31          # as reel 21
 max_width = 528
 shadow = 7         # soft dark halo: the web and fractal stages run behind the captions
+
+[check]
+length_s = 177.0   # reel.py check: the loop has no logo, so it's visual_s long, not total_s

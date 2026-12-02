@@ -22,6 +22,8 @@ if it matched by file name. If one matches, read the whole entry. It's the creat
 reel: use its hook, core idea, anchors, twist, evidence status and closing question for
 the script, and its visual direction for the visual. If the entry already has a **Made:**
 line, tell Ben which reel it was and ask whether to make another one before going on.
+(Made entries are often cleaned out of the vault, so also run `reel.py status` and look
+for a reel with that title marked `made`.)
 
 If nothing matches, treat the argument as a new free topic.
 
@@ -30,13 +32,24 @@ There are three checkpoints where you stop and wait for Ben: after the script, a
 low-res visual preview (only when you build the visual yourself), and after the full preview
 (which also approves the post caption). Everything else runs without asking.
 
+**Resuming.** If the argument is an existing reel (`/reel continue 18`, or a topic that
+`reel.py status` shows half-made), don't start a new folder: run
+`python3 reels/prod-pipeline/reel.py status reels/<N>`. It reports the stage the reel has
+reached from its files, the next step, and anything out of date. Carry on from there.
+
+**When a script stops.** `assemble.py` refuses to use inputs that are out of date (a script
+changed after narration, captions older than the narration, a code-built `visual.mp4`
+rendered for an older narration). Do what the message says. Use `--force` only when Ben
+says the mismatch is intended.
+
 ## 1. New reel folder
 
 ```
 python3 reels/prod-pipeline/reel.py init "<entry title, or the free topic>"
 ```
 
-It prints the new folder, `reels/<N>`. Use that path below.
+It prints the new folder, `reels/<N>`. Use that path below. Pass the entry's title exactly
+as its heading has it (without the number): `reel.py made` uses it to find the entry later.
 
 ## 2. Script (checkpoint 1)
 
@@ -92,8 +105,22 @@ up front. Reel 21's kaleidoscope visual is the standard Ben approved: match or b
 read, one file edit or one render. Don't plan the full brief or the full sim in your head
 before writing anything: write a little, save it, then carry on from what's on disk.
 
+**The renderer is shared; you only write `sim.py`.** Don't copy a `render.py` into the
+reel. `reels/prod-pipeline/render_visual.py` draws any reel's `visual/sim.py`:
+
+```
+python3 reels/prod-pipeline/render_visual.py reels/<N> --contact [--times 0,4.5,9]   # contact sheet
+python3 reels/prod-pipeline/render_visual.py reels/<N> --stills 18,30 [--full-res]   # stills
+python3 reels/prod-pipeline/render_visual.py reels/<N> --preview                     # 540x960@30 + contact sheet
+python3 reels/prod-pipeline/render_visual.py reels/<N>                               # full: reels/<N>/visual.mp4
+```
+
+Its docstring lists what `sim.py` must define (`W`, `H`, `DUR`, `TIMING`, `REEL`,
+`dots(t)`) and the optional `CONTACT_T`, `GLOW`, `PAD` and `GAIN`. If the renderer itself
+needs a change, make it in `render_visual.py` for every reel (keep the defaults
+unchanged unless Ben agrees), never in a per-reel copy.
+
 **Read only what you need from reel 21:**
-- Reuse `reels/21/visual/render.py` as is (copy it into `reels/<N>/visual/`).
 - In `reels/21/visual/sim.py`, read only the module docstring and the `dots(t)`
   interface (roughly the first 60 lines). Don't read the rest.
 - Don't open `sim_mandala.py` or `sim_particles.py`, and don't read reel 21's
@@ -132,8 +159,9 @@ the whole thing against the brief:
   the sheet again. Note what you changed in the brief's **Review log**.
 - Look at one or two full-res stills too: line weight, grain and glow only show there.
 
-**C. Low-res preview (checkpoint 2).** Render the visual at 540x960, 30 fps, and mux the
-dry narration over it so Ben can judge it against the voice:
+**C. Low-res preview (checkpoint 2).** Render the visual at 540x960, 30 fps
+(`render_visual.py reels/<N> --preview`), and mux the dry narration over it so Ben can
+judge it against the voice:
 
 ```
 ffmpeg -y -i reels/<N>/visual/out/preview_540x960.mp4 -i reels/<N>/narration.wav -c:v copy -c:a aac reels/<N>/visual/out/preview_voice.mp4
@@ -164,9 +192,9 @@ for a minute, with no scenes, and the process behind the idea not legible withou
   2 seconds after the narration should settle rather than build: the assembler blinks into
   the logo there.
 - Rendering is offline and deterministic: frame by frame, fixed seeds, no wall-clock time.
-  Python with NumPy, and moderngl for GLSL if needed, piped to ffmpeg. Run your scripts
-  from the synestharium folder as `python3 reels/<N>/visual/<script>.py` so they run
-  without a permission prompt each time.
+  `sim.py` is Python with NumPy; the shared renderer does the GLSL and the ffmpeg pipe.
+  Run any helper scripts of your own from the synestharium folder as
+  `python3 reels/<N>/visual/<script>.py` so they run without a permission prompt each time.
 - Full render only after Ben approves the low-res preview.
 
 ## 6. Preview (checkpoint 3)
@@ -200,10 +228,23 @@ Common changes and where they go:
 
 ```
 python3 reels/prod-pipeline/assemble.py reels/<N>
+python3 reels/prod-pipeline/reel.py check reels/<N>
 ```
 
-If the reel came from a topic entry, add a line at the end of that entry in the vault note:
-`- **Made:** reel <N>, <YYYY-MM-DD>`
+`check` verifies the final's size, fps, pixel format, length, audio and loudness, that it
+was rendered from the current captions, narration, visual and settings, and that
+`post.txt` has the right shape (title of 100 characters or fewer, 5 lowercase hashtags, no
+markdown or emoji). Fix every FAIL and render again. Mention any WARN to Ben.
+
+Then mark it made:
+
+```
+python3 reels/prod-pipeline/reel.py made reels/<N>
+```
+
+This writes `reels/<N>/made.txt` and, if the reel came from a topic entry, adds
+`- **Made:** reel <N>, <date>` at the end of that entry in the vault. If it says no entry
+matched but the reel did come from one, run it again with `--entry <number>`.
 
 Reply with the final file's path and length, then the full `post.txt` caption in a plain
 fenced code block so Ben can copy it. Ben uploads the reel himself (Instagram, YouTube

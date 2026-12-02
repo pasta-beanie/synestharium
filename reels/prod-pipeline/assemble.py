@@ -28,6 +28,7 @@ are used as they are. Delete it (or pass --recaption) to regenerate.
 Needs Python 3.11+, numpy, Pillow, faster-whisper, and ffmpeg/ffprobe on PATH.
 """
 
+import _venv  # noqa: F401  (re-runs inside the pinned venv)
 import argparse
 import copy
 import difflib
@@ -389,6 +390,38 @@ def render_caption(text, font, cc, W, H, path):
     img.save(path)
 
 
+# ----------------------------------------------------------------------------- guards
+
+def staleness(ep, narration, script, args):
+    """Inputs that were made from an older version of something upstream."""
+    problems = []
+    if script and narration.stat().st_mtime < script.stat().st_mtime - 1:
+        problems.append(f"{script.name} changed after {narration.name} was made: re-narrate "
+                        f"(reel.py narrate), then run --captions --recaption")
+    srt = ep / "captions.srt"
+    if srt.exists() and not args.recaption and srt.stat().st_mtime < narration.stat().st_mtime - 1:
+        problems.append(f"captions.srt is older than {narration.name}: run with --recaption "
+                        f"(it overwrites captions.srt, so redo any hand edits)")
+    return problems
+
+
+def fingerprint(p):
+    """Cheap identity for a file: size + mtime for media, content hash for text."""
+    import hashlib
+    if p is None or not p.exists():
+        return None
+    if p.suffix.lower() in {".srt", ".txt", ".toml"}:
+        return hashlib.sha1(p.read_bytes()).hexdigest()
+    st = p.stat()
+    return f"{st.st_size}:{int(st.st_mtime)}"
+
+
+def render_manifest(cfg, visual, narration, srt):
+    return {"inputs": {"visual": visual.name, "visual_fp": fingerprint(visual),
+                       "narration_fp": fingerprint(narration), "captions_fp": fingerprint(srt)},
+            "config": cfg}
+
+
 # ----------------------------------------------------------------------------- main
 
 def main():
@@ -397,6 +430,7 @@ def main():
     ap.add_argument("--preview", action="store_true", help="fast 540x960 render")
     ap.add_argument("--captions", action="store_true", help="only write captions.srt")
     ap.add_argument("--recaption", action="store_true", help="regenerate captions.srt")
+    ap.add_argument("--force", action="store_true", help="carry on even if inputs look out of date")
     args = ap.parse_args()
 
     for tool in ("ffmpeg", "ffprobe"):
@@ -413,6 +447,14 @@ def main():
     outdir = ep / "out"; outdir.mkdir(exist_ok=True)
 
     visual, narration, script = find_inputs(ep, cfg, need_visual=not args.captions)
+    problems = staleness(ep, narration, script, args)
+    if problems:
+        msg = "\n".join(f"  - {p}" for p in problems)
+        if args.force:
+            print(f"  ! ignoring (--force):\n{msg}")
+        else:
+            sys.exit(f"Stopped: some inputs look out of date.\n{msg}\n"
+                     f"Fix them, or pass --force if this is intended.")
     logo = resolve(lc["file"], cfg, HERE)
     music = resolve(mc["file"], cfg, HERE) if str(mc.get("file", "")).strip() else None
     font_path = resolve(cc["font"], cfg, HERE)
@@ -457,11 +499,25 @@ def main():
     if args.captions:
         return
 
+    last_cap_start = max((s for s, _, _ in caps), default=0.0)
+    if last_cap_start > off + nar_dur + 0.5 and not args.force:
+        sys.exit(f"Stopped: captions.srt has a caption at {last_cap_start:.1f}s, after the narration "
+                 f"ends ({off + nar_dur:.1f}s). It was made for a different narration.\n"
+                 f"Regenerate with --recaption (your edits are lost), or pass --force.")
+
     vis_in = float(tm["visual_in_s"])
     vis_dur = probe_duration(visual)
     loop = vis_dur - vis_in < main_dur - 0.01
+    code_built = visual.stem.lower() == "visual"      # visual.mp4: rendered to fit this narration
     if loop:
+        if code_built and not args.force:
+            sys.exit(f"Stopped: {visual.name} is {vis_dur:.2f}s but this narration needs {main_dur:.2f}s.\n"
+                     f"It was rendered for an older narration: re-render it (timing.json is updated),\n"
+                     f"or pass --force to let it loop.")
         print(f"  ! visual is only {vis_dur - vis_in:.2f}s after the in-point: it will loop")
+    elif code_built and vis_dur - vis_in > main_dur + 0.25:
+        print(f"  ! {visual.name} is {vis_dur - vis_in - main_dur:.2f}s longer than needed: it was probably "
+              f"rendered for an older narration, so its beats may be early")
     caps = [(s, min(e, main_dur - lc["blink_s"] / 2), t) for s, e, t in caps if s < main_dur]
     cap_pngs = []
     for i, (s, e, t) in enumerate(caps):
@@ -501,14 +557,16 @@ def main():
         cmd += ["-i", str(p)]
 
     g = []
-    g.append(f"[0:v]fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase,"
+    # out_range=tv: TouchDesigner MJPEG renders are full-range (yuvj420p); convert them so the
+    # final is ordinary limited-range yuv420p rather than full-range flagged output
+    g.append(f"[0:v]fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase:out_range=tv,"
              f"crop={W}:{H},setsar=1,trim=duration={main_dur:.3f},setpts=PTS-STARTPTS,format=yuv420p[v0]")
     last = "v0"
     for i, (_, s, e) in enumerate(cap_pngs):
         g.append(f"[{last}][{cap0 + i}:v]overlay=0:0:enable='between(t,{s:.3f},{e:.3f})':format=auto[c{i}]")
         last = f"c{i}"
     g.append(f"[{last}]fade=t=out:st={main_dur - half:.3f}:d={half:.3f}:color={bc},format=yuv420p[vmain]")
-    g.append(f"[1:v]fps={FPS},scale={lw}:{lh},pad={W}:{H}:{lx}:{ly}:black,setsar=1,"
+    g.append(f"[1:v]fps={FPS},scale={lw}:{lh}:out_range=tv,pad={W}:{H}:{lx}:{ly}:black,setsar=1,"
              f"trim=duration={logo_dur:.3f},setpts=PTS-STARTPTS,"
              f"fade=t=in:st=0:d={half:.3f}:color={bc},format=yuv420p[vlogo]")
     g.append("[vmain][vlogo]concat=n=2:v=1:a=0[vcat]")
@@ -538,12 +596,15 @@ def main():
     crf = cfg["preview"]["crf"] if args.preview else o["crf"]
     cmd += ["-filter_complex", graph, "-map", "[vout]", "-map", "[aout]",
             "-c:v", "libx264", "-preset", o["preset"], "-crf", str(crf),
-            "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", o["audio_bitrate"],
+            "-pix_fmt", "yuv420p", "-color_range", "tv", "-c:a", "aac", "-b:a", o["audio_bitrate"],
             "-movflags", "+faststart", "-t", f"{total:.3f}", str(out)]
     print(f"  rendering {out.name}")
     r = subprocess.run(cmd)
     if r.returncode != 0:
         sys.exit("ffmpeg failed (see above)")
+    # what this render was made from, so `reel.py status/check` can tell when it's out of date
+    (build / f"render_{'preview' if args.preview else 'final'}.json").write_text(json.dumps(
+        render_manifest(cfg, visual, narration, srt), indent=1))
     print(f"Done: {out}")
 
 
