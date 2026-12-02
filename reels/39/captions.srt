@@ -1,0 +1,135 @@
+1
+00:00:00,000 --> 00:00:01,840
+A machine can
+protect its own
+
+2
+00:00:01,840 --> 00:00:04,610
+existence without
+ever fearing death.
+
+3
+00:00:06,060 --> 00:00:07,580
+Picture a robot
+that heads for its
+
+4
+00:00:07,580 --> 00:00:09,530
+charger before
+the battery dies.
+
+5
+00:00:10,520 --> 00:00:11,520
+From outside,
+
+6
+00:00:11,520 --> 00:00:13,660
+it looks like
+self-preservation.
+
+7
+00:00:14,540 --> 00:00:15,380
+Inside,
+
+8
+00:00:15,380 --> 00:00:16,500
+there may be
+only a number
+
+9
+00:00:16,500 --> 00:00:17,850
+kept above a limit.
+
+10
+00:00:19,260 --> 00:00:20,410
+In 1952,
+
+11
+00:00:20,800 --> 00:00:22,280
+in Design for a Brain,
+
+12
+00:00:22,280 --> 00:00:23,060
+the cybernetician
+
+13
+00:00:23,060 --> 00:00:26,020
+W. Ross Ashby
+described
+
+14
+00:00:26,020 --> 00:00:27,400
+systems built
+this way.
+
+15
+00:00:27,400 --> 00:00:30,080
+When a vital
+variable drifts
+
+16
+00:00:30,080 --> 00:00:31,590
+out of its safe range,
+
+17
+00:00:31,920 --> 00:00:34,400
+the system changes
+its internal settings,
+
+18
+00:00:34,400 --> 00:00:35,460
+at random,
+
+19
+00:00:35,460 --> 00:00:37,490
+until the variable
+is safe again.
+
+20
+00:00:38,800 --> 00:00:39,760
+That explains how
+
+21
+00:00:39,760 --> 00:00:41,210
+a machine
+keeps running.
+
+22
+00:00:42,100 --> 00:00:43,280
+It does not tell
+us whether
+
+23
+00:00:43,280 --> 00:00:45,390
+anything inside
+wants to.
+
+24
+00:00:46,700 --> 00:00:49,090
+Perhaps the unsettling
+part is us.
+
+25
+00:00:49,960 --> 00:00:52,800
+We watch a machine
+struggle to stay alive,
+
+26
+00:00:52,800 --> 00:00:54,140
+and we feel
+its fear before
+
+27
+00:00:54,140 --> 00:00:56,010
+we have any
+evidence of it.
+
+28
+00:00:56,840 --> 00:00:59,260
+What would separate
+a machine protecting
+
+29
+00:00:59,260 --> 00:01:01,630
+itself from a machine
+that wants to live?

@@ -1,0 +1,9 @@
+# Reel 21: Right Now I Am Thinking With Thousands of You
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "21_right_now_i_am_thinking_with_thousands"
+
+[captions]
+size = 31          # 30% smaller than the default 44
+max_width = 528    # 20% wider than the default 440

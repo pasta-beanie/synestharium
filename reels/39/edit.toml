@@ -1,0 +1,5 @@
+# Reel 39: Can a Machine Develop a Survival Instinct?
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "39_can_a_machine_develop_a_survival"

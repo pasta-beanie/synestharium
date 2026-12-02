@@ -1,0 +1,5 @@
+# Reel 30: Do You Want to Be Loved or Understood?
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "30_do_you_want_to_be_loved_or_understood"

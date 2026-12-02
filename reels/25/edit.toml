@@ -1,0 +1,5 @@
+# Reel 25: When the Pattern Starts Controlling Its Parts
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "25_when_the_pattern_starts_controlling_its"

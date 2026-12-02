@@ -1,0 +1,5 @@
+# Reel 41: Can Something Be Alive Without Wanting to Live?
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "41_can_something_be_alive_without_wanting"

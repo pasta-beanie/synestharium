@@ -1,0 +1,11 @@
+A machine can protect its own existence without ever fearing death.
+
+Picture a robot that heads for its charger before the battery dies. From outside, it looks like self-preservation. Inside, there may be only a number kept above a limit.
+
+In 1952, in Design for a Brain, the cybernetician W. Ross Ashby described systems built this way. When a vital variable drifts out of its safe range, the system changes its internal settings, at random, until the variable is safe again.
+
+That explains how a machine keeps running. It does not tell us whether anything inside wants to.
+
+Perhaps the unsettling part is us. We watch a machine struggle to stay alive, and we feel its fear before we have any evidence of it.
+
+What would separate a machine protecting itself from a machine that wants to live?

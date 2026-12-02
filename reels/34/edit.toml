@@ -1,0 +1,5 @@
+# Reel 34: Are You Adapting or Disappearing?
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "34_are_you_adapting_or_disappearing"

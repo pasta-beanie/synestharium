@@ -1,0 +1,32 @@
+# Synestharium: track code, configs, scripts, briefs, captions and post text.
+# Media and build output are large and reproducible, so they stay out of git
+# (they're still backed up by Dropbox).
+
+# macOS
+.DS_Store
+
+# Media
+*.wav
+*.mp3
+*.MP3
+*.mp4
+*.mov
+*.mkv
+*.m4v
+*.m4a
+*.aiff
+*.flac
+*.png
+*.jpg
+*.npy
+
+# Build output and caches
+_build/
+out/
+cache/
+__pycache__/
+*.pyc
+.venv/
+
+# Local Claude settings
+.claude/settings.local.json

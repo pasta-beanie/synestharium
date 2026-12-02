@@ -1,0 +1,111 @@
+# Visual brief: reel <N>
+
+Fill in every section before writing render code. The goal is conceptual depth: a viewer
+watching with the sound off should come away understanding the process the reel is about,
+intuitively, from what they saw. Be concrete: name shapes, positions, times.
+
+## 1. Concept
+
+- **One line:** what the visual *is* as a system or rule, not what it depicts.
+  (Reel 21: "one fixed rule turns many private inputs into many different outputs.")
+- **Why it embodies the script:** which idea from the script does the rule make visible,
+  without illustrating it literally?
+- **Visual direction from the topic entry:** quote it; say where you follow it and where
+  you depart from it, and why.
+
+## 2. The process the viewer should understand
+
+- **The process in plain steps:** 3 to 5 short steps, as you'd explain it to a friend.
+  (e.g. "1. a private input arrives. 2. it passes through one fixed rule. 3. the rule turns
+  it into a pattern. 4. thousands of inputs, same rule, all different patterns.")
+- **Visual vocabulary:** every element and what it stands for. Keep it small (3 to 5
+  elements) and keep each one's look the same in every scene, so the viewer learns it once.
+
+| Element | Stands for | Looks like | Rule it obeys |
+|---|---|---|---|
+| | | | |
+
+- **Cause and effect:** how does the viewer *see* one thing cause another? Timing (the
+  effect follows the cause by a beat), direction of motion, the same shape reappearing
+  transformed. A process is only legible if the causal link is visible.
+- **First showing:** how each element is introduced alone, simply, before it's combined
+  with others or multiplied.
+- **Sound-off test:** in two sentences, what would someone watching with the sound off
+  understand by the end?
+
+## 3. Scenes
+
+3 to 6 scenes. Each scene shows one step or one turn of the idea. Something must carry
+over between scenes (an element, a shape, a camera move) so it reads as one story, not a
+slideshow. Scenes should look clearly different from each other.
+
+| # | Time (s) | Script lines | Idea it shows | On screen | Carries over / transition |
+|---|---|---|---|---|---|
+| 1 | | | | | |
+
+- **Turn:** where does the visual reveal something the viewer didn't expect (a change of
+  scale, a reframing, the same thing seen differently)? Match it to the script's turn.
+- **Ending:** the last scene should leave the closing question open visually, then settle
+  for the last 2 s before the logo.
+
+## 4. Beat sheet
+
+Key word moments inside the scenes, from `_build/words.json` (narration clock).
+
+| Time (s) | Word | What happens |
+|---|---|---|
+| | | |
+
+## 5. Engagement and satisfaction
+
+The visual should be as satisfying to watch as possible: something people replay.
+
+- **Hook (first 1 to 2 s):** what moves or forms on frame one, before the viewer decides
+  to scroll? Never open on an empty or static frame.
+- **Satisfying moments:** list 3 or more, with times. Things that land: a pattern
+  completing or closing a loop, symmetry snapping into place, a shape that perfectly echoes
+  an earlier one, a smooth reveal of scale (zoom out to find it was one of many), a precise
+  cut or split, lines drawing themselves, everything aligning for one instant.
+- **Rhythm:** tension and release across the reel. Where it builds, where it breathes.
+  Nothing should sit unchanged for more than about 3 s; something should always be
+  becoming.
+- **Payoff:** the image the viewer leaves with. It should feel earned by what came before.
+- **Rewatch value:** a detail that rewards a second watch (a quiet echo, a hidden symmetry).
+
+## 6. Quality bar
+
+- Smooth: 60 fps, eased motion (no linear starts or stops), no jitter or popping. Elements
+  appear by drawing, growing or fading, never by appearing in one frame.
+- Clean: anti-aliased lines and points, no flicker or shimmering aliasing on fine detail,
+  no banding in glows. Check fine lines at full resolution, not only on the contact sheet.
+- Crafted: varied line weights and brightness so the eye has a hierarchy; precise geometry
+  where geometry is the point.
+
+## 7. Look
+
+Deep black, strictly monochrome, slow and fluid. Note anything specific: line weight
+variety, where the highlights are, how bright the frame gets at its fullest, the speed of
+the main motion.
+
+## 8. Composition
+
+Focal point per scene (px), kept clear of the caption band (`caption_band_px`) and the
+platform UI (top 250 px, bottom 400 px).
+
+Default scale: lay the scene out at full size, then draw the whole composition at 0.8x
+around the focal point (`SCALE = 0.8` in sim.py, positions only, dot radii unchanged).
+Ben set this default on reel 33: full-size layouts read too large on the phone.
+
+## 9. Technique
+
+Render approach, how scenes are switched or blended, rough cost per frame, what is reused.
+
+## 10. Risks
+
+What could make it confusing (too many symbols, vocabulary that changes look between
+scenes, a cause that's hard to see), literal or illustrative, or repetitive. What you'll
+do about each.
+
+## 11. Review log
+
+After each contact sheet: did the sound-off test pass, scene by scene? What you changed.

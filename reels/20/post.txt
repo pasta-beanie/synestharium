@@ -1,0 +1,5 @@
+Your Brain Has More Than One Clock
+
+In 2014, John Murray and colleagues analysed recordings from seven areas of macaque cortex and measured how long each area's spontaneous activity stayed correlated with its own recent past. Sensory areas let go within tens of milliseconds; prefrontal areas, especially the anterior cingulate, held on for hundreds. That ordering is the finding. The idea that it lets different regions integrate information over different spans, and that a felt present might gather them together, is interpretation.
+
+#intrinsictimescales #timeperception #prefrontalcortex #neuroscience #consciousness

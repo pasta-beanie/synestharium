@@ -1,0 +1,9 @@
+# Reel 27: Is Authenticity Always Worth the Cost?
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "27_is_authenticity_always_worth_the_cost"
+
+[music]
+file = "{assets}/waves.mp3"
+gain_db = -12.5

@@ -1,0 +1,9 @@
+# Reel 28: Can You Find Meaning Without Believing in Anything?
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "28_can_you_find_meaning_without_believing"
+
+[music]
+file = "{assets}/waves.mp3"
+gain_db = -12.5

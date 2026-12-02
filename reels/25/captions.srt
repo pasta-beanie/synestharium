@@ -1,0 +1,137 @@
+1
+00:00:00,000 --> 00:00:02,050
+The rhythm
+has no leader.
+
+2
+00:00:02,920 --> 00:00:04,140
+Yet it pulls
+a wandering beat
+
+3
+00:00:04,140 --> 00:00:05,670
+back into time.
+
+4
+00:00:07,080 --> 00:00:08,990
+Picture a field
+of oscillators.
+
+5
+00:00:09,920 --> 00:00:11,100
+Each one only nudges
+
+6
+00:00:11,100 --> 00:00:12,870
+its timing toward
+the others.
+
+7
+00:00:13,900 --> 00:00:15,540
+Couple them
+strongly enough,
+
+8
+00:00:15,540 --> 00:00:16,740
+and their
+scattered rhythms
+
+9
+00:00:16,740 --> 00:00:18,570
+lock into one
+shared beat.
+
+10
+00:00:19,860 --> 00:00:21,860
+In the 1970s,
+
+11
+00:00:21,860 --> 00:00:22,900
+physicist
+Hermann Haken
+
+12
+00:00:22,900 --> 00:00:24,930
+gave this a precise
+language.
+
+13
+00:00:25,780 --> 00:00:27,440
+The behaviour
+of many parts
+
+14
+00:00:27,440 --> 00:00:29,670
+can be captured by
+a few order parameters,
+
+15
+00:00:29,980 --> 00:00:31,240
+like the timing
+and strength
+
+16
+00:00:31,240 --> 00:00:32,630
+of that shared beat.
+
+17
+00:00:33,700 --> 00:00:35,670
+The parts create
+the pattern.
+
+18
+00:00:36,260 --> 00:00:37,040
+The pattern,
+
+19
+00:00:37,040 --> 00:00:38,140
+in turn,
+
+20
+00:00:38,140 --> 00:00:40,190
+constrains how
+each part can move.
+
+21
+00:00:41,280 --> 00:00:43,490
+Haken called this
+circular causality.
+
+22
+00:00:44,820 --> 00:00:46,460
+Knock one
+beat off time,
+
+23
+00:00:46,460 --> 00:00:48,130
+and the rhythm
+pulls it back.
+
+24
+00:00:49,000 --> 00:00:51,260
+The rhythm shifts
+slightly too,
+
+25
+00:00:51,260 --> 00:00:51,980
+because it is nothing
+
+26
+00:00:51,980 --> 00:00:53,390
+but the beats
+themselves.
+
+27
+00:00:54,100 --> 00:00:56,870
+No conductor
+is hiding above them.
+
+28
+00:00:58,140 --> 00:01:00,000
+Which rhythms do
+you help create,
+
+29
+00:01:00,000 --> 00:01:01,570
+and which ones
+now shape you?

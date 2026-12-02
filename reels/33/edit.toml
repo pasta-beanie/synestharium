@@ -1,0 +1,5 @@
+# Reel 33: Is Ego Dissolution Always Desirable?
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "33_is_ego_dissolution_always_desirable"

@@ -1,0 +1,9 @@
+# Reel 29: Can Kindness Be a Form of Control?
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "29_can_kindness_be_a_form_of_control"
+
+[music]
+file = "{assets}/waves.mp3"
+gain_db = -12.5

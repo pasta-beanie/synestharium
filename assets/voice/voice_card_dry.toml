@@ -1,0 +1,98 @@
+# Claude voice card: dry variant (no reverb). Otherwise identical to voice_card.toml.
+# Every tunable lives here. Edit, save, re-run speak.py. No code changes needed.
+# Times are in seconds, gains in dB, frequencies in Hz.
+
+[voice]
+# Weighted blend of Kokoro voice style tensors (weights are normalised to sum to 1).
+# Chosen in audition round 1: variant 04.
+blend = { bf_emma = 0.5, af_heart = 0.5 }
+# Pronunciation model: "a" = American English, "b" = British English.
+accent = "a"
+# 1.0 = Kokoro default. Lower = slower. Character target: unhurried, not sleepy.
+speed = 0.93
+# The blended tensor is saved here (rebuilt automatically when the blend changes).
+tensor_file = "claude_voice.pt"
+# "cpu" is reliable on Apple Silicon; "mps" may be faster or may fail; "cuda" on the 4070 PC.
+device = "cpu"
+
+[pauses]
+# Extra silence inserted on top of the model's own natural pause.
+comma = 0.10          # also used for ( ) brackets
+semicolon = 0.18      # ; and :
+dash = 0.22           # em dash — brief thoughtful pause
+ellipsis = 0.32       # … brief thoughtful pause
+sentence = 0.30       # between sentences
+paragraph = 0.70      # at blank lines / headers / bullet lists
+lead_in = 0.08        # silence before the very first word (avoids a clipped start)
+
+[text]
+code_block_line = "I've put the code on screen."
+url_line = "the link"
+# Read inline `code` as its contents (true) or skip it (false).
+read_inline_code = true
+# Plain substitutions, applied case-sensitively on word boundaries, before synthesis.
+[text.replacements]
+"e.g." = "for example"
+"i.e." = "that is"
+"etc." = "et cetera"
+"vs." = "versus"
+"vs" = "versus"
+"approx." = "approximately"
+"Dr." = "Doctor"
+"Mr." = "Mister"
+"Mrs." = "Missus"
+"Ms." = "Miz"
+"Prof." = "Professor"
+"St." = "Saint"
+"w/" = "with"
+"w/o" = "without"
+"&" = "and"
+"->" = "to"
+"=>" = "gives"
+"≈" = "roughly"
+"±" = "plus or minus"
+"×" = "times"
+
+[post]
+# Set enabled = false on any stage to bypass it.
+[post.high_shelf]       # takes the edge off sibilance / harshness
+enabled = true
+cutoff_hz = 7500
+gain_db = -3.0
+q = 0.7
+
+[post.warmth]           # gentle low-mid bell boost
+enabled = true
+centre_hz = 250
+gain_db = 1.5
+q = 0.8
+
+[post.reverb]           # very small, dry room
+enabled = false
+room_size = 0.12
+damping = 0.6
+wet = 0.07
+dry = 0.93
+width = 0.0             # 0 = mono room
+
+[post.loudness]
+enabled = true
+target_lufs = -18.0     # -16 louder, -20 quieter
+peak_ceiling_db = -1.0
+
+[playback]
+# Audio output device name or index; leave "" for the system default.
+device = ""
+
+[swell]
+# Reverb swells on key words, used by swell.py. Mark key words in the text with {braces}.
+# The wet reverb rises before each key word, peaks on it, then fades away after it.
+room_size = 0.80        # size of the swell reverb (separate from the small dry room above)
+damping = 0.45
+predelay = 0.04         # gap before the reverb starts, keeps the word clear
+highpass_hz = 300       # keeps the swell out of the low end (no mud)
+lowpass_hz = 6500       # softens the swell's top end
+peak_db = -6.0          # swell level at its peak, relative to the dry voice
+rise = 1.2              # seconds of fade-in before the key word starts
+fall = 2.2              # seconds of fade-out after the key word ends
+floor_db = -60.0        # level between swells (-60 = effectively off)

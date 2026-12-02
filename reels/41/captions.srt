@@ -1,0 +1,157 @@
+1
+00:00:00,000 --> 00:00:01,900
+A bacterium can
+swim toward
+
+2
+00:00:01,900 --> 00:00:03,850
+sugar without
+wanting sugar.
+
+3
+00:00:05,320 --> 00:00:07,500
+E. coli runs
+in a straight line,
+
+4
+00:00:07,500 --> 00:00:08,600
+then tumbles
+and picks
+
+5
+00:00:08,600 --> 00:00:10,310
+a new direction
+at random.
+
+6
+00:00:11,320 --> 00:00:13,400
+If the last few
+seconds got better,
+
+7
+00:00:13,400 --> 00:00:14,650
+it tumbles less.
+
+8
+00:00:15,560 --> 00:00:16,840
+If they got worse,
+
+9
+00:00:16,840 --> 00:00:18,030
+it tumbles more.
+
+10
+00:00:19,000 --> 00:00:20,410
+That's the whole rule.
+
+11
+00:00:21,340 --> 00:00:22,060
+No map,
+
+12
+00:00:22,060 --> 00:00:22,700
+no goal,
+
+13
+00:00:22,700 --> 00:00:23,140
+and still,
+
+14
+00:00:23,140 --> 00:00:24,080
+on average,
+
+15
+00:00:24,080 --> 00:00:25,570
+it drifts toward
+the food.
+
+16
+00:00:26,500 --> 00:00:28,440
+In 1970,
+
+17
+00:00:28,440 --> 00:00:29,680
+the biologist
+Jacques Monod
+
+18
+00:00:29,680 --> 00:00:31,170
+used a word
+for this:
+
+19
+00:00:31,460 --> 00:00:32,450
+teleonomy.
+
+20
+00:00:33,480 --> 00:00:34,740
+Living things
+are organised
+
+21
+00:00:34,740 --> 00:00:36,430
+to keep
+themselves going,
+
+22
+00:00:36,680 --> 00:00:37,990
+shaped by evolution,
+
+23
+00:00:38,280 --> 00:00:39,040
+without anyone
+
+24
+00:00:39,040 --> 00:00:40,410
+planning
+the outcome.
+
+25
+00:00:42,160 --> 00:00:43,570
+Purpose,
+without a planner.
+
+26
+00:00:45,020 --> 00:00:46,240
+None of this
+tells us whether
+
+27
+00:00:46,240 --> 00:00:48,170
+the bacterium
+feels anything.
+
+28
+00:00:49,000 --> 00:00:50,680
+It only shows
+that direction
+
+29
+00:00:50,680 --> 00:00:52,430
+doesn't
+require desire.
+
+30
+00:00:53,740 --> 00:00:55,300
+Perhaps
+wanting is one
+
+31
+00:00:55,300 --> 00:00:57,290
+of the ways life
+learned to steer,
+
+32
+00:00:57,580 --> 00:00:59,350
+not the reason
+it moves at all.
+
+33
+00:01:00,560 --> 00:01:01,960
+So what would
+it take to convince
+
+34
+00:01:01,960 --> 00:01:04,070
+you that another
+living thing wants?

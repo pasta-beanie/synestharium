@@ -1,0 +1,5 @@
+# Reel 17: The Monk Who Kept a Log of His Thoughts
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "17_the_monk_who_kept_a_log_of_his_thoughts"

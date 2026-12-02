@@ -1,0 +1,5 @@
+# Reel 32: When Does Purpose Become a Prison?
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "32_when_does_purpose_become_a_prison"

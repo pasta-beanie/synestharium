@@ -1,0 +1,5 @@
+# Reel 26: Where Does Awakening End and Psychosis Begin?
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "26_where_does_awakening_end_and_psychosis"

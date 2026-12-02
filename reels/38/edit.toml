@@ -1,0 +1,5 @@
+# Reel 38: Life Can Be Stable Without Being at Equilibrium
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "38_life_can_be_stable_without_being_at"

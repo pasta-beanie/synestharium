@@ -1,0 +1,5 @@
+# Reel 40: When the Cure Becomes the Disease
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "40_when_the_cure_becomes_the_disease"

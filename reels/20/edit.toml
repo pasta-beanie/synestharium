@@ -1,0 +1,5 @@
+# Reel 20: Your Brain Has More Than One Clock
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "20_your_brain_has_more_than_one_clock"

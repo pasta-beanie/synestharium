@@ -1,0 +1,5 @@
+Does Your Brain Edit the Present?
+
+A moving ring and a brief flash line up exactly, yet the ring seems to be ahead. In 2000, David Eagleman and Terrence Sejnowski showed that what the ring did after the flash (kept going, stopped or reversed) changed where people saw it at the moment of the flash. They called their explanation postdiction: motion gathered over roughly 80 milliseconds is used to construct the earlier moment. Other researchers argue the brain is predicting ahead instead.
+
+#flashlag #postdiction #perception #neuroscience #consciousness

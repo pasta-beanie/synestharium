@@ -1,0 +1,154 @@
+1
+00:00:00,000 --> 00:00:01,320
+There is no single
+
+2
+00:00:01,320 --> 00:00:02,970
+clock inside
+your head.
+
+3
+00:00:03,780 --> 00:00:05,530
+Not even
+a single tempo.
+
+4
+00:00:06,940 --> 00:00:08,110
+In 2014,
+
+5
+00:00:08,600 --> 00:00:10,060
+John Murray
+and colleagues compared
+
+6
+00:00:10,060 --> 00:00:11,280
+recordings
+from seven
+
+7
+00:00:11,280 --> 00:00:13,030
+areas of macaque
+cortex.
+
+8
+00:00:14,100 --> 00:00:15,180
+They measured
+how long
+
+9
+00:00:15,180 --> 00:00:16,380
+each area's
+spontaneous
+
+10
+00:00:16,380 --> 00:00:18,280
+activity kept an echo
+
+11
+00:00:18,280 --> 00:00:19,990
+of its own
+recent past.
+
+12
+00:00:21,320 --> 00:00:22,960
+In sensory areas,
+
+13
+00:00:22,960 --> 00:00:24,650
+that echo faded
+in roughly
+
+14
+00:00:24,650 --> 00:00:25,630
+fifty milliseconds.
+
+15
+00:00:26,380 --> 00:00:28,500
+In prefrontal areas,
+
+16
+00:00:28,500 --> 00:00:30,076
+it lingered
+up to about
+
+17
+00:00:30,076 --> 00:00:32,300
+three hundred
+and fifty.
+
+18
+00:00:32,300 --> 00:00:33,360
+These are not clocks
+
+19
+00:00:33,360 --> 00:00:34,850
+ticking at different
+speeds.
+
+20
+00:00:35,820 --> 00:00:37,830
+They are echoes
+of different lengths.
+
+21
+00:00:38,720 --> 00:00:40,280
+The researchers
+suggest this may
+
+22
+00:00:40,280 --> 00:00:42,680
+let some regions
+track fast change,
+
+23
+00:00:42,680 --> 00:00:44,450
+while others
+hold context.
+
+24
+00:00:45,900 --> 00:00:47,480
+One way to see it:
+
+25
+00:00:47,480 --> 00:00:48,680
+the moment
+you call now
+
+26
+00:00:48,680 --> 00:00:50,210
+may be many
+processes,
+
+27
+00:00:50,500 --> 00:00:51,420
+each reaching
+a different
+
+28
+00:00:51,420 --> 00:00:52,950
+distance into
+the past.
+
+29
+00:00:53,560 --> 00:00:55,790
+The study did
+not show that.
+
+30
+00:00:56,640 --> 00:00:58,390
+It leaves room for it.
+
+31
+00:00:59,360 --> 00:01:00,660
+When you say now,
+
+32
+00:01:00,660 --> 00:01:01,860
+how much of what
+just happened
+
+33
+00:01:01,860 --> 00:01:03,150
+are you
+still carrying?

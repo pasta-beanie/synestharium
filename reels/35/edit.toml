@@ -1,0 +1,5 @@
+# Reel 35: Does Understanding Destroy the Mystery?
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "35_does_understanding_destroy_the_mystery"

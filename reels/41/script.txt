@@ -1,0 +1,13 @@
+A bacterium can swim toward sugar without wanting sugar.
+
+E. coli runs in a straight line, then tumbles and picks a new direction at random. If the last few seconds got better, it tumbles less. If they got worse, it tumbles more. That's the whole rule. No map, no goal, and still, on average, it drifts toward the food.
+
+In 1970, the biologist Jacques Monod used a word for this: teleonomy. Living things are organised to keep themselves going, shaped by evolution, without anyone planning the outcome.
+
+Purpose, without a planner.
+
+None of this tells us whether the bacterium feels anything. It only shows that direction doesn't require desire.
+
+Perhaps wanting is one of the ways life learned to steer, not the reason it moves at all.
+
+So what would it take to convince you that another living thing wants?

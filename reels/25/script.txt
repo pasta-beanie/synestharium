@@ -1,0 +1,11 @@
+The rhythm has no leader. Yet it pulls a wandering beat back into time.
+
+Picture a field of oscillators. Each one only nudges its timing toward the others. Couple them strongly enough, and their scattered rhythms lock into one shared beat.
+
+In the 1970s, physicist Hermann Haken gave this a precise language. The behaviour of many parts can be captured by a few order parameters, like the timing and strength of that shared beat.
+
+The parts create the pattern. The pattern, in turn, constrains how each part can move. Haken called this circular causality.
+
+Knock one beat off time, and the rhythm pulls it back. The rhythm shifts slightly too, because it is nothing but the beats themselves. No conductor is hiding above them.
+
+Which rhythms do you help create, and which ones now shape you?

@@ -1,0 +1,17 @@
+# Copy this into an episode folder as edit.toml to override defaults.toml for that
+# episode only. Delete any line you don't need: everything else uses the defaults.
+
+# [files]                         # only needed if the folder has more than one of a kind
+# visual = "inout.mov"
+# narration = "as_within_so_without.wav"
+# script = "as_within_so_without.txt"
+
+# [timing]
+# visual_in_s = 4.0               # start 4 s into the TouchDesigner render
+
+# [captions]
+# size = 58                       # bigger captions for a sparse visual
+# centre_y = 1450                 # a little lower
+
+# [music]                        # default: waves.mp3 at -12.5 dB; uncomment to change
+# file = "{assets}/place_of_light_wave.MP3"

@@ -1,0 +1,8 @@
+# Reel 19: Repeat a Word Until It Dies
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "19_repeat_a_word_until_it_dies"
+
+[captions]
+max_width = 440           # half the default: keeps clear of the side UI

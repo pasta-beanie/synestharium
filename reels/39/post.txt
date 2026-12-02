@@ -1,0 +1,5 @@
+Can a Machine Develop a Survival Instinct?
+
+In Design for a Brain (1952), the cybernetician W. Ross Ashby described ultrastable systems: when an essential variable leaves its safe range, the system changes its internal settings at random until the variable is safe again. In 1948 he built one, the Homeostat, a machine of four coupled units that found its way back to stability on its own. The mechanism explains staying operational. Whether anything is felt along the way is a separate question it leaves open.
+
+#cybernetics #rossashby #artificialintelligence #philosophyofmind #consciousness

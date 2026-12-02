@@ -1,0 +1,5 @@
+# Reel 36: Intelligence Is Not the Same as Wisdom
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "36_intelligence_is_not_the_same_as_wisdom"

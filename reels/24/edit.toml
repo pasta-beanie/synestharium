@@ -1,0 +1,5 @@
+# Reel 24: Does Your Brain Edit the Present?
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "24_does_your_brain_edit_the_present"

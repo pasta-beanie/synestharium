@@ -1,0 +1,69 @@
+# Synestharium assembly defaults: the CapCut template, as settings.
+# Any of these can be overridden per episode with an edit.toml in the episode folder
+# (same section names, only the keys you want to change).
+# Paths are relative to this file. {assets} expands to the [paths] assets folder.
+
+[paths]
+assets = "../../assets"
+
+[output]
+width = 1080
+height = 1920
+fps = 60
+crf = 16                  # H.264 quality (lower = better)
+preset = "veryfast"       # "slow" for a slightly smaller file at the same quality
+audio_bitrate = "320k"
+
+[preview]
+width = 540
+height = 960
+fps = 30
+crf = 23
+
+[timing]
+tail_s = 2.0              # visual lasts narration length + this, then the logo plays
+narration_offset_s = 0.0  # delay before the voice starts
+visual_in_s = 0.0         # where to start in the TouchDesigner render (trim in-point)
+
+[music]
+file = "{assets}/waves.mp3"   # default bed; override or set "" in a reel's edit.toml
+gain_db = -12.5           # constant level, no ducking
+fade_in_s = 2.0
+fade_out_s = 2.0
+start_s = 0.0             # where to start inside the music file
+
+[logo]
+file = "{assets}/seed-of-life.mp4"
+scale = 0.57              # CapCut scale: 57% of the logo fitted to the canvas width
+y = 268                   # CapCut Position Y: pixels up from the centre of the frame
+x = 0                     # CapCut Position X: pixels right of centre
+blink_s = 0.4             # total length of the blink between main visual and logo
+blink_colour = "black"    # the colour the blink passes through
+
+[captions]
+font = "fonts/PublicSans-Italic.ttf"    # Regular, Medium and SemiBold are also in fonts/
+size = 44                 # px at 1080x1920; change per episode in edit.toml
+colour = "#FFFFFF"
+centre_y = 1400           # vertical centre of the caption block, px from the top
+max_width = 440           # lines wrap past this width (px); narrow keeps clear of the side UI
+line_spacing = 1.25
+max_lines = 2             # a phrase that needs more lines becomes two captions
+hold_s = 0.35             # how long a caption stays after its last word
+bridge_gap_s = 0.6        # gaps shorter than this are bridged (no flicker between phrases)
+shadow = 0                # 0 = off. Otherwise a soft shadow radius in px
+
+[ethereal]
+# Approximation of CapCut's "Ethereal" voice filter, dialled back (wet 0.22, 2.0 s tail;
+# 0.38 / 2.6 s was the full-strength match): an airy, bright reverb blended with the dry voice. Tune by ear against a CapCut export.
+enabled = true
+dry = 1.0
+wet = 0.22
+decay_s = 2.0             # reverb tail length (RT60)
+predelay_ms = 28
+wet_highpass_hz = 280     # keeps the tail out of the low end
+wet_lowpass_hz = 9500     # softens the top of the tail
+width = 0.8               # stereo spread of the tail (0 = mono)
+
+[whisper]
+model = "small.en"        # "medium.en" is more accurate but slower
+compute_type = "int8"

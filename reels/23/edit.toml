@@ -1,0 +1,16 @@
+# Reel 23: What If the Universe Has No Outside?
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "23_what_if_the_universe_has_no_outside"
+
+# Episode-specific: a seamless 177.0 s loop, no logo (Ben, 2026-11-30).
+# The finished reel is built by reels/23/edit/assemble_loop.py, not assemble.py's logo/fade path.
+[timing]
+narration_offset_s = 1.4
+tail_s = 4.84            # makes visual_s exactly 177.0 s = 6 Shepard cycles of 29.5 s
+
+[captions]
+size = 31          # as reel 21
+max_width = 528
+shadow = 7         # soft dark halo: the web and fractal stages run behind the captions

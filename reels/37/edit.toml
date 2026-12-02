@@ -1,0 +1,5 @@
+# Reel 37: Does Understanding Evil Make It Harder to Condemn?
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "37_does_understanding_evil_make_it_harder"

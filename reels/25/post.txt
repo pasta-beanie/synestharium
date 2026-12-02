@@ -1,0 +1,5 @@
+When the Pattern Starts Controlling Its Parts
+
+In the 1970s, physicist Hermann Haken founded synergetics, a way to describe how many interacting parts organise themselves. A few order parameters, like the timing and strength of a shared rhythm, capture what thousands of components are doing. The parts create those order parameters, and the order parameters constrain the parts. Haken called this circular causality. The visual is a simple Kuramoto model of coupled oscillators: an illustration of that reciprocal loop, not proof that every collective works this way.
+
+#synergetics #selforganization #complexity #emergence #philosophy
