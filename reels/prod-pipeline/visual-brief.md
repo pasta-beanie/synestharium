@@ -46,22 +46,31 @@ slideshow. Scenes should look clearly different from each other.
 - **Turn:** where does the visual reveal something the viewer didn't expect (a change of
   scale, a reframing, the same thing seen differently)? Match it to the script's turn.
 - **Ending:** the last scene should leave the closing question open visually, then settle
-  for the last 2 s before the logo.
+  back toward the opening composition in the last 2 s. The assembler dissolves the end into
+  frame one (`loop_xfade_s`), so the reel replays seamlessly; the closer the final state is
+  to frame one, the cleaner the loop. Say how the end returns to the start.
 
 ## 4. Beat sheet
 
 Key word moments inside the scenes, from `_build/words.json` (narration clock).
 
-| Time (s) | Word | What happens |
-|---|---|---|
-| | | |
+| Time (s) | Word | What happens | Beat tone? |
+|---|---|---|---|
+| | | | |
+
+The rows marked as beat tones go into `sim.py` as `BEATS` (6 to 12: `(t, strength)` or
+`(t, strength, pitch index)`). Each becomes a soft bell tone in the mix. Only mark moments
+where something visibly lands: a shape closing, a split, a snap into symmetry.
 
 ## 5. Engagement and satisfaction
 
 The visual should be as satisfying to watch as possible: something people replay.
 
 - **Hook (first 1 to 2 s):** what moves or forms on frame one, before the viewer decides
-  to scroll? Never open on an empty or static frame.
+  to scroll? Frame one must already hold something large, bright and moving: at least ~3%
+  of the frame lit and visible motion within half a second (`reel.py check` measures it;
+  reels 17 and 19 opened on pure black). The on-screen title covers `title_band_px` until
+  `title_until_s`: compose the opening around it.
 - **Satisfying moments:** list 3 or more, with times. Things that land: a pattern
   completing or closing a loop, symmetry snapping into place, a shape that perfectly echoes
   an earlier one, a smooth reveal of scale (zoom out to find it was one of many), a precise
@@ -94,11 +103,15 @@ platform UI (top 250 px, bottom 400 px).
 
 Default scale: lay the scene out at full size, then draw the whole composition at 0.8x
 around the focal point (`SCALE = 0.8` in sim.py, positions only, dot radii unchanged).
-Ben set this default on reel 33: full-size layouts read too large on the phone.
+Ben set this default on reel 33: full-size layouts read too large on the phone. The
+exception is the opening (about the first 3 s): it can be larger, closer and brighter to
+stop the scroll, then ease out to the 0.8x layout.
 
 ## 9. Technique
 
 Render approach, how scenes are switched or blended, rough cost per frame, what is reused.
+The shared renderer draws `dots(t)` and optional `lines(t)` (soft capsules for strokes and
+connections), with bloom and motion blur on by default (`BLOOM`, `MOTION_BLUR` in sim.py).
 
 ## 10. Risks
 

@@ -10,8 +10,21 @@
 # visual_in_s = 4.0               # start 4 s into the TouchDesigner render
 
 # [captions]
-# size = 58                       # bigger captions for a sparse visual
+# size = 64                       # bigger captions for a sparse visual
 # centre_y = 1450                 # a little lower
 
 # [music]                        # default: waves.mp3 at -12.5 dB; uncomment to change
 # file = "{assets}/place_of_light_wave.MP3"
+
+# [title]                          # the hook on screen for the first seconds
+# text = "The Observer Is Inside the Experiment"
+
+# [ending]
+# mode = "logo"                    # v1 ending: blink into the logo card instead of looping
+
+# [tones]
+# gain_db = -24                    # quieter beat tones (or enabled = false)
+# times = [3.2, 11.0, 24.5]        # beats for a TouchDesigner render, in s
+
+# [cutdown]
+# start_s = 21.0                   # pick the short loop's stretch yourself

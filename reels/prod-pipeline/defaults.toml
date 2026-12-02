@@ -21,16 +21,58 @@ fps = 30
 crf = 23
 
 [timing]
-tail_s = 2.0              # visual lasts narration length + this, then the logo plays
+tail_s = 2.0              # visual lasts narration length + this (the loop crossfade happens in it)
 narration_offset_s = 0.0  # delay before the voice starts
 visual_in_s = 0.0         # where to start in the TouchDesigner render (trim in-point)
 
 [music]
 file = "{assets}/waves.mp3"   # default bed; override or set "" in a reel's edit.toml
-gain_db = -12.5           # constant level, no ducking
-fade_in_s = 2.0
-fade_out_s = 2.0
+gain_db = -12.5           # level of the bed between lines of narration
+duck_db = 5.0             # how far the bed dips under the voice (0 = no ducking)
+duck_attack_ms = 120
+duck_release_ms = 700
+fade_in_s = 0.4           # short, so the opening isn't quiet and the loop seam stays tight
+fade_out_s = 1.2
 start_s = 0.0             # where to start inside the music file
+
+[tones]
+# Soft bell tones on the visual's beats, so sound lands with motion. Beats come from the
+# visual: sim.py's BEATS (written to visual/beats.json by render_visual.py), or `times` here.
+enabled = true
+gain_db = -21.0           # level of a full-strength beat
+decay_s = 1.8             # how long each tone rings
+pitches_hz = [220.0, 261.63, 293.66, 329.63, 392.0, 440.0, 523.25]   # A minor pentatonic
+reverb_wet = 0.45         # tones sit further back than the voice
+times = []                # extra beat times in s (reel clock), e.g. for a TouchDesigner render
+
+[mix]
+target_lufs = -15.0       # the whole mix is set to this loudness, then peak-limited
+
+[ending]
+# "loop": the visual settles back into its own first frame, so the reel replays seamlessly,
+#         with a small logo watermark instead of an end card (default from pipeline v2).
+# "logo": the v1 ending: blink into the Seed of Life logo card.
+mode = "loop"
+loop_xfade_s = 1.4        # how long the end takes to dissolve back into frame one
+
+[watermark]
+enabled = true            # loop mode only
+width_px = 84
+opacity = 0.32
+centre_y = 300            # px from the top: just under the platform's top UI
+
+[title]
+# The hook title, on screen from frame one for the first seconds (most people start muted).
+# Text: [title] text in edit.toml, else post.txt's first line, else the reel's title.
+enabled = true
+text = ""
+font = "fonts/PublicSans-SemiBold.ttf"
+size = 68
+max_width = 860
+centre_y = 470
+hold_s = 2.8              # fully visible from frame one for this long
+fade_s = 0.5
+shadow = 10
 
 [logo]
 file = "{assets}/seed-of-life.mp4"
@@ -41,16 +83,18 @@ blink_s = 0.4             # total length of the blink between main visual and lo
 blink_colour = "black"    # the colour the blink passes through
 
 [captions]
-font = "fonts/PublicSans-Italic.ttf"    # Regular, Medium and SemiBold are also in fonts/
-size = 44                 # px at 1080x1920; change per episode in edit.toml
+font = "fonts/PublicSans-SemiBold.ttf"  # Regular, Medium and Italic are also in fonts/ (v1: Italic 44)
+size = 58                 # px at 1080x1920; change per episode in edit.toml
 colour = "#FFFFFF"
+reveal = "word"           # "word": the phrase shows dim, each word brightens as it's spoken; "phrase": v1
+upcoming_alpha = 0.34     # brightness of words not yet spoken (reveal = "word")
 centre_y = 1400           # vertical centre of the caption block, px from the top
-max_width = 440           # lines wrap past this width (px); narrow keeps clear of the side UI
+max_width = 620           # lines wrap past this width (px); keeps clear of the side UI
 line_spacing = 1.25
 max_lines = 2             # a phrase that needs more lines becomes two captions
 hold_s = 0.35             # how long a caption stays after its last word
 bridge_gap_s = 0.6        # gaps shorter than this are bridged (no flicker between phrases)
-shadow = 0                # 0 = off. Otherwise a soft shadow radius in px
+shadow = 6                # 0 = off. Otherwise a soft shadow radius in px
 
 [ethereal]
 # Approximation of CapCut's "Ethereal" voice filter, dialled back (wet 0.22, 2.0 s tail;
@@ -67,3 +111,10 @@ width = 0.8               # stereo spread of the tail (0 = mono)
 [whisper]
 model = "small.en"        # "medium.en" is more accurate but slower
 compute_type = "int8"
+
+[cutdown]
+# assemble.py --loop: a short seamless loop of the visual with the music and tones, no voice
+# or captions, to post separately for reach.
+length_s = 12.0
+start_s = -1              # -1: pick the brightest, most active stretch automatically
+xfade_s = 1.0

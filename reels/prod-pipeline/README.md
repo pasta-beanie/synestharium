@@ -9,6 +9,7 @@ In Claude Code, from the `synestharium` folder:
 /reel Emergence Already Lost Once
 /reel <any new topic>
 /reel continue 18           # pick up a half-made reel
+/reel-stats                 # how every reel is performing (from Buffer)
 ```
 
 Topic ideas live in the Obsidian vault (`obsidian/`), as `## <number>. <Title>` entries
@@ -17,15 +18,18 @@ reel gets a **Made:** line under its entry, and a `made.txt` in its own folder (
 copy is the lasting record, so made entries can be cleaned out of the vault).
 
 1. Makes the next numbered folder in `reels/`.
-2. Writes the script from the topic entry and `brief.md`. **Stops for your approval.**
+2. Takes your script (you write every script; Claude never does), saves it verbatim, reports
+   its length, and proposes the on-screen hook title. **Stops for your approval.**
 3. Narrates it with your local voice (dry).
-4. Writes phrase-by-phrase captions and works out the timing.
+4. Writes the captions and works out the timing.
 5. Visual: if there's a TouchDesigner render in `assets/td-inbox/`, it takes the oldest one
    and moves it into the reel folder. If the inbox is empty, Claude Code builds the visual
    in code (reel 21 is the reference, kept in `reference/reel21/`), and **stops for your approval** of a low-res preview.
-6. Renders a preview with the Ethereal voice, music, captions and logo, and drafts the post
-   caption (`post.txt`). **Stops for your approval.**
-7. Renders the final to `reels/<N>/out/`, checks it (`reel.py check`), and marks it made.
+6. Renders a preview (hook title, Ethereal voice, ducked music with beat tones, word-by-word
+   captions, loop ending) and drafts the post caption (`post.txt`). **Stops for your approval.**
+7. Renders the final and a short visual-only loop to `reels/<N>/out/`, checks both
+   (`reel.py check`), and marks the reel made (`reel.py made`, which also records it in
+   `reels/catalog.json` for `/reel-stats`).
 
 The command itself is `.claude/commands/reel.md` (the only copy). The fixed steps are in
 `reel.py`, `assemble.py` and `render_visual.py`, and you can run them by hand too.
@@ -41,10 +45,13 @@ Run from the `synestharium` folder. A reel can be given as `reels/17` or just `1
 | `reel.py visual reels/17` | take the oldest TouchDesigner render from the inbox, if any |
 | `reel.py status [reels/17]` | which stage each reel has reached, what's next, what's out of date |
 | `reel.py check reels/17` | QA the final render, captions and `post.txt` (exit code 1 on a FAIL) |
-| `reel.py made reels/17` | write `made.txt` and the vault's Made line |
+| `reel.py made reels/17` | write `made.txt`, the vault's Made line and the catalog entry |
+| `reel.py catalog` | record every made reel that still has a folder in `reels/catalog.json` |
+| `reel.py stats [--import <file>] [--platform instagram]` | performance per reel from Buffer metrics (`/reel-stats` fetches them) |
 | `assemble.py reels/17 --captions` | captions and `_build/timing.json` only |
 | `assemble.py reels/17 --preview` | 540×960 preview |
 | `assemble.py reels/17` | final, 1080×1920 at 60 fps |
+| `assemble.py reels/17 --cutdown` | ~11 s seamless visual-only loop with music and tones, for a separate post |
 | `render_visual.py reels/17 [--preview \| --contact \| --stills 12,30]` | render a code-built visual from `visual/sim.py` |
 | `reel.py prune [--days 7] [--dry-run]` | **permanently** delete reel folders untouched for that long (runs daily) |
 
@@ -61,7 +68,8 @@ All of these are `python3 reels/prod-pipeline/<script> ...`.
 | `edit.toml` | this reel's overrides (caption size, music, ...) |
 | `post.txt` | the post caption: title, background, 5 hashtags |
 | `made.txt` | written by `reel.py made` when the reel is finished |
-| `out/` | preview and final |
+| `out/` | preview, final and the short loop (`_loop.mp4`) |
+| `visual/beats.json` | the visual's beats (from `sim.BEATS`), which become tones in the mix |
 | `_build/` | working files: Whisper words, timing, and a record of what each render was made from |
 
 ## Safety nets
@@ -86,7 +94,29 @@ All of these are `python3 reels/prod-pipeline/<script> ...`.
   them to tell when a render no longer matches its inputs.
 - **`check`** catches a wrong size, fps or pixel format, a wrong length (override with
   `[check] length_s` in `edit.toml`, as reel 23 does), missing audio, loudness away from
-  −15.5 LUFS (±1), a stale final, captions over 2 lines, and a malformed `post.txt`.
+  `[mix] target_lufs` (±1), a stale final, a loop seam that doesn't match, captions over 2
+  lines, and a malformed `post.txt`. It also warns about a weak opening (too dark or too
+  still in the first 1.5 s), a script over 110 words, a missing short loop and missing beats.
+
+## Pipeline v2 (from reel 42)
+
+Built from the Instagram numbers for reels 17 to 41: people watched 11 to 24 s of ~65 s
+reels, and visual-only posts reached 2 to 5 times more people. `reel.py catalog` records
+which version made each reel, so `/reel-stats` can compare them.
+
+| | v1 (reels 17-41) | v2 |
+|---|---|---|
+| Opening | visual only, often near-black | hook title on screen from frame one; the visual brief and `check` require a bright, moving frame one |
+| Length | 135-145 words, ~65 s | a suggestion for your scripts: 80-110 words, 35-50 s (a target to test, not a law) |
+| Ending | 2 s settle, then 3 s logo card | dissolves back into frame one so it loops; small logo watermark |
+| Captions | Italic 44 px, whole phrase | SemiBold 58 px, phrase shown dim, each word brightens as it's spoken |
+| Sound | music at a constant level | music dips under the voice; soft tones on the visual's beats; mix set to −15 LUFS |
+| Renderer | glowing dots | adds lines, bloom and motion blur |
+| Reach | one post | plus a ~11 s seamless visual-only loop (`--cutdown`) |
+
+Everything is a setting: an older reel's look comes back with `[ending] mode = "logo"`,
+`[captions] reveal = "phrase"`, `[tones] enabled = false`, `[music] duck_db = 0`, and
+`BLOOM = 0`, `MOTION_BLUR = 1` in `sim.py`.
 
 ---
 
@@ -96,13 +126,17 @@ The CapCut edit for TouchDesigner reels, as one command.
 
 ## What it does
 
-| CapCut step | Here |
+| Step | Here (settings in `defaults.toml`) |
 |---|---|
-| Trim the visual | Narration length + 2 s, then the logo |
+| Trim the visual | Narration length + 2 s (`[timing]`) |
+| Hook title | `[title]`: SemiBold 68 px, on screen from frame one for 2.8 s, then fades. Text from `[title] text`, else `post.txt`'s first line |
 | Ethereal voice filter, dialled back | A bright, airy stereo reverb (wet 0.22, 2.0 s tail) blended with the dry voice (approximation, tunable in `[ethereal]`) |
-| Music | `waves.mp3` at −12.5 dB by default, constant level, 2 s fade in and out across the whole reel. Set `[music] file = ""` in `edit.toml` for none |
-| Logo | `seed-of-life.mp4` at 57% scale, Position Y 268, after a blink transition |
-| Captions | Public Sans Italic, 44 px, phrase by phrase, mid-bottom, no animation |
+| Music | `waves.mp3` at −12.5 dB, dipping 5 dB under the voice (`duck_db`), short fades. Set `[music] file = ""` for none |
+| Tones | `[tones]`: a soft bell on each visual beat (`visual/beats.json` or `[tones] times`), A minor pentatonic, with reverb |
+| Loudness | `[mix] target_lufs`: the whole mix is set to −15 LUFS, then peak-limited |
+| Captions | `[captions]`: Public Sans SemiBold 58 px, mid-bottom; the phrase shows dim and each word brightens as it's spoken (`reveal = "phrase"` for v1) |
+| Ending | `[ending] mode = "loop"`: the last 1.4 s dissolve into frame one, plus a small logo watermark (`[watermark]`). `"logo"` gives v1's blink into the Seed of Life card |
+| Short loop | `--cutdown`, `[cutdown]`: ~11 s of the busiest stretch, end crossfaded into its start, music and tones only |
 
 Full-range TouchDesigner renders (MJPEG `.mov`, `yuvj420p`) are converted to standard
 limited-range `yuv420p`.

@@ -20,3 +20,9 @@ vocabulary, cause and effect legible with the sound off.
 Render it like any reel:
 
     python3 reels/prod-pipeline/render_visual.py reels/prod-pipeline/reference/reel21 --contact
+
+## top: the best-performing scripts
+
+`top/observer_inside_experiment.txt` (about 101,000 Instagram views, 1,940 shares, 2,843
+saves; posted 2026-11-25) and `top/personality_attractor.txt` (about 7,000 views). The
+script brief explains what to learn from them. `/reel-stats` has the current numbers.

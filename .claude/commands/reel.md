@@ -1,6 +1,6 @@
 ---
-description: Make a complete Synestharium reel from a topic (script, narration, visual, edit, captions) and its post caption
-argument-hint: <topic number or title from the Obsidian vault, or a new topic>
+description: Make a complete Synestharium reel from Ben's script (title, narration, visual, edit, captions, short loop) and its post caption
+argument-hint: <topic number or title from the Obsidian vault, or a new topic> (Ben supplies the script)
 allowed-tools: Bash(python3 reels/:*), Bash(ffmpeg:*), Bash(ffprobe:*), Bash(ls:*), Bash(mkdir:*), Read, Write, Edit, Glob, Grep, WebSearch, WebFetch
 ---
 
@@ -19,8 +19,8 @@ every `.md` note in it (skip `.obsidian/`) for an entry matching the argument:
 
 An entry is everything under its heading up to the next `## ` heading, or the whole note
 if it matched by file name. If one matches, read the whole entry. It's the creative brief for this
-reel: use its hook, core idea, anchors, twist, evidence status and closing question for
-the script, and its visual direction for the visual. If the entry already has a **Made:**
+reel: its visual direction is the concept for the visual, and its anchors and evidence
+status inform the post caption. (The script is Ben's; see step 2.) If the entry already has a **Made:**
 line, tell Ben which reel it was and ask whether to make another one before going on.
 (Made entries are often cleaned out of the vault, so also run `reel.py status` and look
 for a reel with that title marked `made`.)
@@ -28,7 +28,7 @@ for a reel with that title marked `made`.)
 If nothing matches, treat the argument as a new free topic.
 
 Run every command from the synestharium folder (the one containing `assets/` and `reels/`).
-There are three checkpoints where you stop and wait for Ben: after the script, after the
+There are three checkpoints where you stop and wait for Ben: after his script and your title, after the
 low-res visual preview (only when you build the visual yourself), and after the full preview
 (which also approves the post caption). Everything else runs without asking.
 
@@ -51,18 +51,28 @@ python3 reels/prod-pipeline/reel.py init "<entry title, or the free topic>"
 It prints the new folder, `reels/<N>`. Use that path below. Pass the entry's title exactly
 as its heading has it (without the number): `reel.py made` uses it to find the entry later.
 
-## 2. Script (checkpoint 1)
+## 2. Script and title (checkpoint 1)
 
-1. Read `reels/prod-pipeline/brief.md`. Follow it exactly. With a topic entry, build
-   the script from the entry: its opening hook and closing question are starting points
-   to tighten for speech, not lines to copy word for word. Quotes from sources may be used
-   if they're short and attributed out loud. Never read out links or citations.
-2. Check any fact, name, date or study you plan to use with a web search unless you're
-   certain of it.
-3. Write `reels/<N>/script.txt` in the format the brief describes.
-4. Show Ben the script in full, with its word count, an estimated length (about 2.3 words
-   per second), a suggested on-screen title, and one line on which pillar it belongs to.
-5. **Stop and wait.** Revise until Ben approves. Save each revision to `script.txt`.
+**Ben writes every script himself. Never write, draft, rewrite, tighten or suggest
+alternative wording for a script, even if asked to "make a reel" from a topic alone.**
+
+1. If Ben hasn't given the script yet (pasted in the message, or as a file path), ask him
+   for it and stop. If the reel folder already has a `script.txt` that Ben wrote, use it.
+2. Save it to `reels/<N>/script.txt` exactly as given (plain text, one paragraph per beat;
+   only strip markdown or stage directions if Ben's text has them, and say so).
+3. Report, without editing anything: its word count, the estimated length (about 2.2 words
+   per second), and one line on which pillar it fits. If a fact, name or date in it looks
+   wrong, say so in one line with your source; changing it is Ben's call.
+4. Propose the on-screen title (this is yours to write, see "On-screen title" in
+   `reels/prod-pipeline/brief.md`). It's the hook: on screen from frame one for the first
+   3 seconds, before most people turn the sound on, and also the post and YouTube title.
+5. **Stop and wait** for Ben's go-ahead on the script and the title. If he sends a revised
+   script, save it verbatim to `script.txt`.
+6. Once approved, put the title in `reels/<N>/edit.toml`:
+   ```
+   [title]
+   text = "<the approved title>"
+   ```
 
 ## 3. Narration
 
@@ -191,8 +201,19 @@ for a minute, with no scenes, and the process behind the idea not legible withou
   `timing.json`) and of the platform UI (top 250 px, bottom 400 px). Captions sit
   mid-bottom, so the visual's centre of interest belongs above them.
 - Timing: use `words.json` to land key visual moments on key words of the script. The last
-  2 seconds after the narration should settle rather than build: the assembler blinks into
-  the logo there.
+  2 seconds after the narration should settle back toward the opening composition: the
+  assembler dissolves the end into frame one (`loop_xfade_s` in `timing.json`), so the reel
+  replays seamlessly. The closer the end already is to frame one, the cleaner the loop.
+- Opening: frame one is the hook. Something large, bright and already moving: at least
+  ~3% of the frame lit, visible motion within the first half second. Never an empty or
+  near-black frame. The title sits in `title_band_px` until `title_until_s`; keep the
+  focal point clear of it there. `reel.py check` measures this.
+- Sound: list the visual's key moments in `sim.py` as `BEATS` (6 to 12 of them: a shape
+  closing, a split, a snap into symmetry). Each becomes a soft tone in the mix, so sound
+  lands with motion. Mark beats only where something visibly happens.
+- Renderer: besides `dots(t)`, `sim.py` can return `lines(t)` (soft capsules: strokes,
+  filaments, connections) instead of chains of dots. Bloom and motion blur are on by
+  default; leave them on unless the brief needs a crisper look.
 - Rendering is offline and deterministic: frame by frame, fixed seeds, no wall-clock time.
   `sim.py` is Python with NumPy; the shared renderer does the GLSL and the ffmpeg pipe.
   Run any helper scripts of your own from the synestharium folder as
@@ -205,8 +226,9 @@ for a minute, with no scenes, and the process behind the idea not legible withou
 python3 reels/prod-pipeline/assemble.py reels/<N> --preview
 ```
 
-Extract 4 to 6 stills from `reels/<N>/out/*_preview.mp4` across the reel (include one
-during the captions and one on the logo) and look at them. Check that the captions are
+Extract 4 to 6 stills from `reels/<N>/out/*_preview.mp4` across the reel (include frame
+one with the title, one during the captions, and the last frame, which should match frame
+one) and look at them. Check that the captions are
 readable over the visual. If they aren't, set `[captions] size`, `centre_y` or `shadow` in
 `reels/<N>/edit.toml` and render the preview again.
 
@@ -222,6 +244,11 @@ Common changes and where they go:
 | Caption text, line break or timing | edit `captions.srt` |
 | Caption size or position | `[captions]` in `edit.toml` |
 | Different music bed | `[music] file` in `edit.toml` |
+| On-screen title text or timing | `[title] text`, `hold_s` in `edit.toml` |
+| Logo card ending instead of the loop | `[ending] mode = "logo"` in `edit.toml` |
+| Tones louder, quieter or off | `[tones] gain_db` / `enabled` in `edit.toml`; beats in `sim.py` |
+| Music dips more or less under the voice | `[music] duck_db` in `edit.toml` |
+| Short loop from a different stretch | `[cutdown] start_s` in `edit.toml` |
 | Trim in-point of a TD render | `[timing] visual_in_s` in `edit.toml` |
 | A script change | edit `script.txt`, then redo steps 3 and 4 (with `--recaption`) |
 | Visual changes | update `visual/brief.md`, edit the code in `visual/`, re-render `visual.mp4` |
@@ -230,13 +257,21 @@ Common changes and where they go:
 
 ```
 python3 reels/prod-pipeline/assemble.py reels/<N>
+python3 reels/prod-pipeline/assemble.py reels/<N> --cutdown
 python3 reels/prod-pipeline/reel.py check reels/<N>
 ```
 
+`--cutdown` makes `out/<name>_loop.mp4`: a ~11 s seamless loop of the visual's busiest
+stretch with the music and tones, no voice or captions. Ben posts it separately: on
+Instagram, visual-only loops reach 2 to 5 times more people than the narrated reels, and
+some of them come over to the full reel. Set `[cutdown] start_s` in `edit.toml` to choose
+the stretch yourself.
+
 `check` verifies the final's size, fps, pixel format, length, audio and loudness, that it
-was rendered from the current captions, narration, visual and settings, and that
-`post.txt` has the right shape (title of 100 characters or fewer, 5 lowercase hashtags, no
-markdown or emoji). Fix every FAIL and render again. Mention any WARN to Ben.
+was rendered from the current captions, narration, visual and settings, that the loop
+seam is clean, how strong the opening is, the script length, the short loop and beats,
+and that `post.txt` has the right shape (title of 100 characters or fewer, 5 lowercase
+hashtags, no markdown or emoji). Fix every FAIL and render again. Mention any WARN to Ben.
 
 Then mark it made:
 
@@ -244,12 +279,14 @@ Then mark it made:
 python3 reels/prod-pipeline/reel.py made reels/<N>
 ```
 
-This writes `reels/<N>/made.txt` and, if the reel came from a topic entry, adds
+This writes `reels/<N>/made.txt`, records the reel in `reels/catalog.json` (kept after the
+folder is pruned, so `/reel-stats` can compare reels later) and, if the reel came from a
+topic entry, adds
 `- **Made:** reel <N>, <date>` at the end of that entry in the vault. If it says no entry
 matched but the reel did come from one, run it again with `--entry <number>`.
 
-Reply with the final file's path and length, then the full `post.txt` caption in a plain
-fenced code block so Ben can copy it. Ben uploads the reel himself (Instagram, YouTube
+Reply with the final file's path and length, the short loop's path, then the full
+`post.txt` caption in a plain fenced code block so Ben can copy it. Ben uploads the reel himself (Instagram, YouTube
 Shorts, TikTok): end with a one-line reminder to turn on the AI-generated label on each
 platform, and that the title line doubles as the YouTube title.
 

@@ -9,6 +9,8 @@ also run them by hand from the synestharium folder.
     python3 reels/prod-pipeline/reel.py status [reels/17]               # which stage each reel is at, what's next
     python3 reels/prod-pipeline/reel.py check reels/17                  # QA the final render and post.txt
     python3 reels/prod-pipeline/reel.py made reels/17                   # add the Made line to its topic entry
+    python3 reels/prod-pipeline/reel.py catalog                         # record made reels in reels/catalog.json
+    python3 reels/prod-pipeline/reel.py stats [--import <buffer.json>]  # how each reel performed
     python3 reels/prod-pipeline/reel.py prune [--days 7] [--dry-run]    # PERMANENTLY delete reel folders untouched that long
 
 TouchDesigner renders go in assets/td-inbox/. A reel that uses one moves it into its
@@ -24,6 +26,8 @@ import shutil
 import subprocess
 import sys
 from pathlib import Path
+
+import numpy as np
 
 HERE = Path(__file__).resolve().parent          # reels/prod-pipeline
 REELS = HERE.parent                             # reels/
@@ -171,6 +175,7 @@ def files(d):
         "visual": visuals[0] if visuals else None,
         "preview": out / f"{name}_preview.mp4",
         "final": out / f"{name}_{cfg['width']}x{cfg['height']}.mp4",
+        "loop": out / f"{name}_loop.mp4",
         "post": d / "post.txt",
         "made": d / "made.txt",
     }
@@ -255,8 +260,11 @@ def reel_state(d):
         ("preview", f["preview"].exists(), f"assemble.py reels/{d.name} --preview (checkpoint 3)"),
         ("post", f["post"].exists(), "write post.txt and show it with the preview"),
         ("final", f["final"].exists(), f"assemble.py reels/{d.name}"),
+        ("cutdown", f["loop"].exists(), f"assemble.py reels/{d.name} --cutdown"),
         ("checked", False, f"reel.py check reels/{d.name}"),
     ]
+    if is_made(d) and f["final"].exists():
+        return "made", None, warn
     reached = "folder"
     for name, done, nxt in steps:
         if not done:
@@ -308,16 +316,20 @@ def cmd_made(args):
     d = reel_dir(args.reel)
     n = d.name
     today = datetime.date.today().isoformat()
+    record = d / "made.txt"
     if not files(d)["final"].exists():
         sys.exit(f"Reel {n} has no final render yet.")
     if made_line_for(n):
+        if not record.exists():
+            record.write_text(f"made {today}\ntopic: {reel_title(d) or ''}\n", encoding="utf-8")
+        record_in_catalog(d)
         print(f"Already marked: reel {n} has a Made line in {made_line_for(n).relative_to(ROOT)}")
         return
     hit = find_entry(number=args.entry) if args.entry else find_entry(title=reel_title(d))
-    record = d / "made.txt"
     if not hit:
         if not record.exists():
             record.write_text(f"made {today}\ntopic: {reel_title(d) or '(free topic)'}\n", encoding="utf-8")
+        record_in_catalog(d)
         print(f"Marked reel {n} as made ({record.relative_to(ROOT)}). No topic entry matches "
               f"'{reel_title(d)}', so nothing changed in the vault; if it came from one, pass --entry <number>.")
         return
@@ -335,6 +347,7 @@ def cmd_made(args):
         made = "\n" + made                      # a list item after a paragraph needs a blank line
     lines.insert(j, made)
     note.write_text("".join(lines), encoding="utf-8")
+    record_in_catalog(d)
     print(f"Added to {note.relative_to(ROOT)}, under '{lines[start].strip()}':\n  {made.strip()}")
 
 
@@ -405,18 +418,62 @@ def cmd_check(args):
                  f"but check the platform limits you post to")
         if a:
             lufs = loudness(final)
-            lo, hi = args.lufs - 1.0, args.lufs + 1.0
+            target = args.lufs if args.lufs is not None else float(cfg.get("mix", {}).get("target_lufs", -15.5))
+            lo, hi = target - 1.0, target + 1.0
             if lufs is None:
                 warn("couldn't measure loudness")
             elif lo <= lufs <= hi:
-                ok(f"loudness {lufs:.1f} LUFS (reels 17-41: -15.0 to -16.0)")
+                ok(f"loudness {lufs:.1f} LUFS (target {target:g})")
             else:
-                warn(f"loudness {lufs:.1f} LUFS, outside {lo:.0f} to {hi:.0f} (reels 17-41: -15.0 to -16.0)")
+                warn(f"loudness {lufs:.1f} LUFS, outside {lo:g} to {hi:g}")
         stale = render_stale(d, f, "final")
         if stale:
             fail(f"final was rendered before changes to {', '.join(stale)}: render it again")
         else:
             ok("final matches its current inputs")
+
+    # ---- engagement (pipeline v2)
+    tm = timing(d)
+    if f["visual"]:
+        om = opening_metrics(f["visual"], float(cfg["timing"].get("visual_in_s", 0)))
+        if om is None:
+            warn("couldn't measure the opening")
+        elif om[0] >= 2.5 or om[1] >= 0.8:
+            ok(f"opening: {om[0]:.1f}% of frame one lit, motion {om[1]:.2f} in the first 1.5 s")
+        else:
+            warn(f"weak opening: {om[0]:.1f}% of frame one lit, motion {om[1]:.2f} in the first 1.5 s "
+                 f"(aim for >2.5% lit or >0.8 motion: something large and moving on frame one)")
+    nw = script_words(d)
+    if nw is not None:
+        if nw > 110:
+            warn(f"script is {nw} words (v2 suggests 80 to 110, 35 to 50 s; Ben's call)")
+        else:
+            ok(f"script {nw} words")
+    if tm.get("narration_s") and tm["narration_s"] > 50:
+        warn(f"narration is {tm['narration_s']:.0f}s (v2 suggests 35 to 50 s)")
+    if tm.get("ending") == "loop" and final.exists():
+        a0, a1 = gray_frames(final, [0.0, -0.02])
+        if a0 is not None and a1 is not None:
+            keep = np.ones(a0.shape[0], bool)
+            tb = tm.get("title_band_px")
+            if tb:                              # the title is only on the first frame
+                s_ = a0.shape[0] / o["height"]
+                keep[max(0, int((tb[0] - 30) * s_)):int((tb[1] + 30) * s_)] = False
+            seam = float(np.abs(a0[keep] - a1[keep]).mean())
+            (ok if seam < 1.5 else fail)(f"loop seam: last frame differs from the first by {seam:.2f}"
+                                         + ("" if seam < 1.5 else " (should be under 1.5): it won't loop cleanly"))
+    if tm.get("pipeline_version", 1) >= 2:
+        if f["loop"].exists():
+            ok(f"short loop for reach: {f['loop'].name} ({duration(f['loop']):.1f}s)")
+        else:
+            warn(f"no short loop yet: assemble.py reels/{d.name} --cutdown")
+        if f["visual"] and f["visual"].stem == "visual":
+            bj = d / "visual" / "beats.json"
+            nb = len(json.loads(bj.read_text())) if bj.exists() else 0
+            if nb:
+                ok(f"{nb} visual beats with tones")
+            else:
+                warn("no BEATS in sim.py, so no tones land with the visual")
 
     # ---- captions
     if f["captions"].exists():
@@ -473,6 +530,194 @@ def cmd_check(args):
     warns = sum(1 for l, _ in res if l == "WARN")
     print(f"Reel {d.name}: {'FAILED' if fails else 'passed'} ({fails} fail, {warns} warn)")
     sys.exit(1 if fails else 0)
+
+
+# ----------------------------------------------------------------------------- engagement metrics
+
+def gray_frames(path, times, w=270, h=480):
+    out = []
+    for t in times:
+        args = ["-sseof", str(t)] if t < 0 else ["-ss", str(t)]
+        r = subprocess.run(["ffmpeg", "-v", "error", *args, "-i", str(path), "-frames:v", "1",
+                            "-vf", f"scale={w}:{h}", "-f", "rawvideo", "-pix_fmt", "gray", "-"],
+                           capture_output=True)
+        out.append(np.frombuffer(r.stdout, np.uint8).reshape(h, w).astype(np.float32)
+                   if len(r.stdout) == w * h else None)
+    return out
+
+
+def opening_metrics(visual, vis_in=0.0):
+    """How strong the visual's first 1.5 s is: % of frame one lit, and mean frame change.
+    Reels 17-41 ranged 0-3% lit and 0-4.9 motion; the strongest openings had >2.5% or >0.8."""
+    fr = gray_frames(visual, [vis_in + 0.03, vis_in + 0.5, vis_in + 1.0, vis_in + 1.5])
+    if any(x is None for x in fr):
+        return None
+    lit = float((fr[0] > 40).mean() * 100)
+    motion = float(np.mean([np.abs(fr[i + 1] - fr[i]).mean() for i in range(3)]))
+    return round(lit, 2), round(motion, 3)
+
+
+def script_words(d):
+    s = d / "script.txt"
+    return len(s.read_text(encoding="utf-8").split()) if s.exists() else None
+
+
+def timing(d):
+    t = d / "_build" / "timing.json"
+    return json.loads(t.read_text()) if t.exists() else {}
+
+
+# ----------------------------------------------------------------------------- catalog
+
+CATALOG = REELS / "catalog.json"          # every reel made, kept after its folder is pruned
+
+
+def load_catalog():
+    return json.loads(CATALOG.read_text()) if CATALOG.exists() else {}
+
+
+def catalog_entry(d):
+    f = files(d)
+    tm = timing(d)
+    cfg = load_cfg(d)
+    made = (d / "made.txt").read_text(encoding="utf-8").split("\n")[0].replace("made ", "") \
+        if (d / "made.txt").exists() else None
+    post_title = None
+    if f["post"].exists():
+        lines = f["post"].read_text(encoding="utf-8").strip().splitlines()
+        post_title = lines[0].strip() if lines else None
+    om = opening_metrics(f["visual"], float(cfg["timing"].get("visual_in_s", 0))) if f["visual"] else None
+    return {
+        "reel": int(d.name),
+        "title": post_title or reel_title(d),
+        "topic": reel_title(d),
+        "made": made,
+        "length_s": round(duration(f["final"]), 2) if f["final"].exists() else None,
+        "narration_s": tm.get("narration_s"),
+        "words": script_words(d),
+        "pipeline": tm.get("pipeline_version", 1),
+        "ending": tm.get("ending", "logo"),
+        "captions": cfg["captions"].get("reveal", "phrase") if tm.get("pipeline_version", 1) >= 2 else "phrase",
+        "visual": "touchdesigner" if f["visual"] and f["visual"].stem != "visual" else "code",
+        "opening_lit_pct": om[0] if om else None,
+        "opening_motion": om[1] if om else None,
+        "cutdown": f["loop"].exists(),
+    }
+
+
+def record_in_catalog(d):
+    e = save_catalog_entry(d)
+    print(f"Recorded reel {d.name} in {CATALOG.relative_to(ROOT)}: {e['length_s']}s, {e['words']} words, "
+          f"pipeline v{e['pipeline']}")
+
+
+def save_catalog_entry(d):
+    cat = load_catalog()
+    cat[d.name] = catalog_entry(d)
+    CATALOG.write_text(json.dumps(dict(sorted(cat.items(), key=lambda kv: int(kv[0]))), indent=1) + "\n")
+    return cat[d.name]
+
+
+def cmd_catalog(args):
+    """(Re)record every made reel that still has its folder."""
+    n = 0
+    for d in sorted((p for p in REELS.iterdir() if p.is_dir() and p.name.isdigit()), key=lambda p: int(p.name)):
+        if is_made(d) and files(d)["final"].exists():
+            save_catalog_entry(d); n += 1
+    print(f"catalog: {n} reels recorded in {CATALOG.relative_to(ROOT)} ({len(load_catalog())} in total)")
+
+
+# ----------------------------------------------------------------------------- stats
+
+STATS = REELS / "stats.json"              # Buffer post metrics, imported by `reel.py stats --import`
+
+
+def norm_title(s):
+    return re.sub(r"[^a-z0-9]", "", (s or "").lower().replace("’", "'"))
+
+
+def read_buffer_posts(path):
+    """Posts from a Buffer list_posts result: the MCP's saved file ([{type, text}]), its JSON
+    text, or a plain list of posts."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    if isinstance(data, list) and data and isinstance(data[0], dict) and "text" in data[0] and "type" in data[0]:
+        data = json.loads(data[0]["text"])
+    if isinstance(data, dict):
+        data = data.get("edges", data.get("posts", []))
+    posts = []
+    for e in data:
+        p = e.get("node", e)
+        m = p.get("metrics")
+        if isinstance(m, list):
+            m = {x.get("type") or x.get("name"): x.get("value") for x in m}
+        posts.append({
+            "id": p["id"], "service": p.get("channelService"), "sent": p.get("sentAt"),
+            "title": (p.get("text") or "").strip().split("\n")[0].strip(),
+            "metrics": m or {}, "metrics_at": p.get("metricsUpdatedAt"),
+        })
+    return posts
+
+
+def cmd_stats(args):
+    stats = json.loads(STATS.read_text()) if STATS.exists() else {}
+    if args.import_file:
+        new = 0
+        for path in args.import_file:
+            for p in read_buffer_posts(path):
+                new += p["id"] not in stats
+                stats[p["id"]] = p
+        STATS.write_text(json.dumps(stats, indent=1) + "\n")
+        print(f"imported: {len(stats)} posts in {STATS.relative_to(ROOT)} ({new} new)")
+    if not stats:
+        sys.exit("No stats yet: run /reel-stats in Claude Code (or reel.py stats --import <file>).")
+    cat = load_catalog()
+    by_title = {}
+    for p in stats.values():
+        by_title.setdefault(norm_title(p["title"]), []).append(p)
+
+    def row(e, p):
+        m = p["metrics"]
+        v, avg = m.get("views"), m.get("averageTimeWatched")
+        pct = f"{100 * avg / e['length_s']:3.0f}%" if avg and e.get("length_s") else "   -"
+        return (f"{v or 0:>6} {avg or 0:>6.1f}s {pct} {m.get('saves', 0) or 0:>5} {m.get('shares', 0) or 0:>5}"
+                f" {m.get('reach', 0) or 0:>6}")
+
+    print(f"{'reel':>4} {'v':>1} {'len':>4} {'words':>5}  {'platform':<9} {'views':>6} {'avg':>7} {'watch':>4} "
+          f"{'saves':>5} {'share':>5} {'reach':>6}  title")
+    groups = {}
+    matched = set()
+    for key, e in sorted(cat.items(), key=lambda kv: int(kv[0])):
+        posts = by_title.get(norm_title(e["title"]), [])
+        for p in posts:
+            matched.add(p["id"])
+        posts = [p for p in posts if not args.platform or p["service"] == args.platform]
+        if not posts:
+            continue
+        for p in sorted(posts, key=lambda p: p["service"] or ""):
+            print(f"{e['reel']:>4} {e['pipeline']:>1} {e['length_s'] or 0:>4.0f} {e['words'] or 0:>5}  "
+                  f"{p['service'] or '?':<9} {row(e, p)}  {e['title'][:44]}")
+            if p["service"] == "instagram" and p["metrics"].get("views"):
+                g = groups.setdefault(e["pipeline"], [])
+                avg = p["metrics"].get("averageTimeWatched") or 0
+                g.append((p["metrics"]["views"], avg, avg / e["length_s"] if e.get("length_s") else 0,
+                          p["metrics"].get("saves") or 0, p["metrics"].get("reach") or 0))
+    other = [p for p in stats.values() if p["id"] not in matched and p["metrics"].get("views")
+             and (not args.platform or p["service"] == args.platform)]
+    if other:
+        print(f"\nOther posts (no reel match, e.g. visual-only): {len(other)}")
+        for p in sorted(other, key=lambda p: -(p["metrics"].get("views") or 0))[:10]:
+            m = p["metrics"]
+            print(f"  {p['service'] or '?':<9} {m.get('views', 0):>6} views  {m.get('averageTimeWatched') or 0:>5.1f}s avg"
+                  f"  {(p['sent'] or '')[:10]}  {p['title'][:40] or '(no caption)'}")
+    if groups:
+        print("\nInstagram by pipeline version (mean per reel):")
+        for v, g in sorted(groups.items()):
+            a = np.array(g, dtype=float)
+            saves_k = 1000 * a[:, 3].sum() / max(1, a[:, 4].sum())
+            print(f"  v{v}: {len(g):>2} reels  {a[:, 0].mean():6.0f} views  {a[:, 1].mean():5.1f}s avg watch"
+                  f"  {100 * a[:, 2].mean():3.0f}% watched  {saves_k:4.1f} saves per 1k reached")
+    fresh = max((p.get("metrics_at") or "" for p in stats.values()), default="")
+    print(f"\nmetrics as of {fresh[:16] or '?'} (Buffer refreshes daily; recent posts are still climbing)")
 
 
 # ----------------------------------------------------------------------------- prune
@@ -535,12 +780,18 @@ def main():
     p.set_defaults(fn=cmd_status)
     p = sub.add_parser("check", help="QA the final render, captions and post.txt")
     p.add_argument("reel")
-    p.add_argument("--lufs", type=float, default=-15.5, help="target loudness (default -15.5, ±1)")
+    p.add_argument("--lufs", type=float, help="target loudness (default: [mix] target_lufs, ±1)")
     p.set_defaults(fn=cmd_check)
     p = sub.add_parser("made", help="add the Made line to the reel's topic entry")
     p.add_argument("reel")
     p.add_argument("--entry", help="topic number, if the title doesn't match a heading")
     p.set_defaults(fn=cmd_made)
+    p = sub.add_parser("catalog", help="record every made reel in reels/catalog.json")
+    p.set_defaults(fn=cmd_catalog)
+    p = sub.add_parser("stats", help="per-reel post performance from imported Buffer metrics")
+    p.add_argument("--import", dest="import_file", nargs="+", help="Buffer list_posts result file(s) to add")
+    p.add_argument("--platform", choices=["instagram", "tiktok", "youtube"])
+    p.set_defaults(fn=cmd_stats)
     p = sub.add_parser("prune", help="permanently delete reel folders untouched for --days days")
     p.add_argument("--days", type=float, default=7)
     p.add_argument("--dry-run", action="store_true", help="only list what would be deleted")

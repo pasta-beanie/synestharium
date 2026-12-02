@@ -1,6 +1,8 @@
 # Synestharium script brief
 
-Read this before writing any reel script.
+Ben's reference for writing reel scripts. Ben writes every script; Claude never writes or
+rewrites one. Claude uses this brief only for the on-screen title and the post caption, and
+to describe a script (word count, length), never to change it.
 
 ## What Synestharium is
 
@@ -29,13 +31,46 @@ Language must be directed and pointed: tell the truth plainly. Vague abstract li
 the most common failure. "A mind that never felt lack would stop noticing anything" is the
 kind of line to avoid. Every sentence should say something concrete.
 
-## Structure (about 45 to 60 seconds, 100 to 140 words)
+## Structure (about 35 to 50 seconds, 80 to 110 words)
 
-1. **Opening** that challenges an assumption. One or two sentences. It has to grip.
+Reels 17 to 41 all ran 135 to 145 words (about 65 s), and Instagram viewers watched 11 to
+24 s of them on average. v2 aims shorter so more people reach the turn and the ending;
+`/reel-stats` compares the two. A longer script is fine when every line earns its place:
+the best performer so far ran 167 words (see below).
+
+1. **Opening** that challenges an assumption. The first sentence is at most about 10 words,
+   concrete, and usually about the viewer ("You have never experienced reality from the
+   outside."). It has to grip in the first two seconds, sound off or on.
 2. **Scientific foundation.** Accurate and concise. Name the real finding, researcher or
    mechanism where it helps (for example "In 1982, physicist John Hopfield showed...").
-3. **Philosophical expansion.** What the finding might mean.
-4. **Emotional resolution.** A loving observation or an unresolved question.
+3. **The recognisable mechanism.** One everyday situation where the viewer can see the idea
+   working in their own life ("If you expect hostility, you may become defensive. Your
+   defensiveness may provoke hostility..."). This is what people share and save.
+4. **Emotional resolution.** A loving observation or an unresolved question. It can echo
+   the opening line, so the reel loops naturally into its own beginning.
+
+## On-screen title
+
+The title is on screen from frame one for about 3 seconds, before most viewers turn the
+sound on, and it's also the post title and the YouTube title. It's the hook, not a label.
+
+- At most about 50 characters (100 is the hard YouTube limit).
+- A claim or a question about the viewer or about reality, not a topic name: "The Observer
+  Is Inside the Experiment", not "Second-Order Cybernetics".
+- It must be true to the script: no promise the reel doesn't keep.
+
+## What has worked
+
+`reference/top/` holds the scripts of the best-performing reels so far. Read them before
+writing; learn the moves, don't copy the lines.
+
+- `observer_inside_experiment.txt`: about 101,000 Instagram views, 1,940 shares, 2,843 saves
+  (posted 2026-11-25; every other reel got under 2,000 views). A six-word claim as the
+  opening, the viewer as the subject, one named researcher, and an everyday mechanism the
+  viewer recognises in themselves.
+- `personality_attractor.txt`: about 7,000 views at 76 words.
+
+Run `/reel-stats` (or `reel.py stats`) for the current numbers.
 
 ## Rules
 

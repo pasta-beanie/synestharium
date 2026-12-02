@@ -8,18 +8,22 @@ Takes an episode folder containing
     the script              (.txt, optional but gives perfect caption spelling)
     edit.toml               (optional per-episode overrides of defaults.toml)
 
-and builds the finished reel:
-    visual trimmed to narration + 2 s tail
+and builds the finished reel (pipeline v2):
+    the hook title on screen from frame one, fading after a few seconds
     Ethereal-style voice filter on the narration
-    music bed from [music] in defaults.toml (waves.mp3 at -12.5 dB), constant level with 2 s fades
-    phrase-by-phrase Public Sans captions, mid-bottom, no animation
-    blink transition into the Seed of Life logo (57% scale, Y 268)
+    music bed (waves.mp3 by default) ducked under the voice, plus soft tones on the
+    visual's beats (visual/beats.json), the whole mix set to [mix] target_lufs
+    word-by-word Public Sans captions, mid-bottom
+    a seamless loop ending: the visual dissolves back into its first frame, with a small
+    logo watermark ([ending] mode = "logo" restores v1's blink into the logo card)
 
 Usage
     python3 assemble.py path/to/episode              # full quality
     python3 assemble.py path/to/episode --preview    # quick 540x960 check
     python3 assemble.py path/to/episode --captions   # only (re)write captions.srt
     python3 assemble.py path/to/episode --recaption  # ignore an existing captions.srt
+    python3 assemble.py path/to/episode --cutdown    # short seamless loop, music only, for reach
+    python3 assemble.py path/to/episode --force      # carry on even if inputs look out of date
 
 Captions are written to captions.srt in the episode folder the first time.
 Edit that file to fix a word, a line break or a timing, then re-run: your edits
@@ -41,7 +45,7 @@ import tomllib
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageFont
 
 HERE = Path(__file__).resolve().parent
 SR = 48000
@@ -273,23 +277,18 @@ def split_phrases(text, font, cc):
     return [q for p in phrases for q in split(p)]
 
 
-def build_captions(words, script_text, font, cc):
-    """Align script phrases to Whisper word times. Returns [(start, end, text)]."""
-    if script_text:
-        phrases = split_phrases(script_text, font, cc)
-    else:  # no script: use Whisper's own words and punctuation
-        phrases = split_phrases(" ".join(w["w"] for w in words), font, cc)
+def align_times(tokens, words):
+    """Whisper word times for each display token: [(start, end)], narration clock.
 
-    flat = [(pi, w) for pi, p in enumerate(phrases) for w in p]
-    a = [norm(w) for _, w in flat]
+    Tokens that Whisper heard differently get times interpolated from their neighbours."""
+    a = [norm(w) for w in tokens]
     b = [norm(w["w"]) for w in words]
     sm = difflib.SequenceMatcher(None, a, b, autojunk=False)
-    times = [None] * len(flat)
+    times = [None] * len(tokens)
     for blk in sm.get_matching_blocks():
         for k in range(blk.size):
             ww = words[blk.b + k]
             times[blk.a + k] = (ww["s"], ww["e"])
-    # fill unmatched words by interpolating between neighbours
     known = [i for i, t in enumerate(times) if t]
     if not known:
         sys.exit("Couldn't line the script up with the narration. Is it the right script?")
@@ -305,6 +304,18 @@ def build_captions(words, script_text, font, cc):
                 frac = (i - prev) / (nxt - prev)
                 tt = times[prev][1] + frac * (times[nxt][0] - times[prev][1])
                 times[i] = (tt, tt)
+    return times
+
+
+def build_captions(words, script_text, font, cc):
+    """Align script phrases to Whisper word times. Returns [(start, end, text)]."""
+    if script_text:
+        phrases = split_phrases(script_text, font, cc)
+    else:  # no script: use Whisper's own words and punctuation
+        phrases = split_phrases(" ".join(w["w"] for w in words), font, cc)
+
+    flat = [(pi, w) for pi, p in enumerate(phrases) for w in p]
+    times = align_times([w for _, w in flat], words)
 
     caps = []
     for pi, p in enumerate(phrases):
@@ -390,6 +401,331 @@ def render_caption(text, font, cc, W, H, path):
     img.save(path)
 
 
+# ----------------------------------------------------------------------------- v2: audio
+
+PIPELINE_VERSION = 2      # v1: reels 17-41 (logo card, phrase captions, flat music)
+
+
+def reverb(mono, ec, wet, seed=7):
+    """Stereo reverb tail of a mono signal (the Ethereal IR), wet only, len + 0.5 s."""
+    rng = np.random.default_rng(seed)
+    rt60 = float(ec["decay_s"])
+    n_ir = int(SR * min(rt60 * 1.2, 6.0))
+    t = np.arange(n_ir) / SR
+    env = 10 ** (-3 * t / rt60)
+    pre = np.zeros(int(SR * ec["predelay_ms"] / 1000))
+    width = float(ec.get("width", 0.8))
+    common = np.concatenate([pre, rng.standard_normal(n_ir) * env])
+    irs = [common * (1 - width) + np.concatenate([pre, rng.standard_normal(n_ir) * env]) * width
+           for _ in range(2)]
+    n = len(mono) + len(irs[0]) - 1
+    nfft = 1 << (n - 1).bit_length()
+    f = np.fft.rfftfreq(nfft, 1 / SR)
+    hp = float(ec["wet_highpass_hz"]); lp = float(ec["wet_lowpass_hz"])
+    band = (1j * f / hp / (1 + 1j * f / hp)) * (1 / (1 + 1j * f / lp))
+    D = np.fft.rfft(mono, nfft)
+    out = []
+    for ir in irs:
+        ir = ir / np.sqrt(np.sum(ir ** 2))
+        out.append(np.fft.irfft(D * np.fft.rfft(ir, nfft) * band, nfft)[:len(mono) + int(SR * 0.5)])
+    return wet * np.stack(out, axis=1)
+
+
+def load_beats(ep, cfg, vis_in=0.0):
+    """[(t, strength, pitch_index or None)] on the reel clock."""
+    beats = []
+    f = ep / "visual" / "beats.json"
+    if f.exists():
+        for b in json.loads(f.read_text()):
+            b = b if isinstance(b, (list, tuple)) else [b]
+            t = float(b[0]) - vis_in
+            strength = float(b[1]) if len(b) > 1 else 1.0
+            pitch = int(b[2]) if len(b) > 2 and b[2] is not None else None
+            beats.append((t, strength, pitch))
+    for t in cfg.get("tones", {}).get("times", []):
+        beats.append((float(t), 1.0, None))
+    return sorted(b for b in beats if b[0] >= 0)
+
+
+def synth_tones(beats, n, tc):
+    """Soft bell tones (mono) for each beat: a sine with two quiet overtones, fast attack."""
+    out = np.zeros(n)
+    pitches = [float(p) for p in tc["pitches_hz"]]
+    dur = int(SR * float(tc["decay_s"]) * 2.5)
+    t = np.arange(dur) / SR
+    env = np.minimum(t / 0.008, 1.0) * np.exp(-t / float(tc["decay_s"]) * 3.0)
+    amp = 10 ** (float(tc["gain_db"]) / 20)
+    for i, (bt, strength, pitch) in enumerate(beats):
+        f0 = pitches[pitch % len(pitches)] if pitch is not None else pitches[(i * 2) % len(pitches)]
+        tone = (np.sin(2 * np.pi * f0 * t) + 0.22 * np.sin(2 * np.pi * 2 * f0 * t) * np.exp(-t * 2.5)
+                + 0.07 * np.sin(2 * np.pi * 3.01 * f0 * t) * np.exp(-t * 5)) * env
+        k = int(bt * SR)
+        if k >= n:
+            continue
+        m = min(dur, n - k)
+        out[k:k + m] += amp * max(0.0, min(strength, 1.5)) * tone[:m]
+    return out
+
+
+def duck_curve(dry, off_samples, n, mc):
+    """Music gain (0..1) that dips while the voice speaks, with attack and release."""
+    duck = float(mc.get("duck_db", 0))
+    if duck <= 0:
+        return np.ones(n)
+    hop = SR // 100                                         # 10 ms
+    v = np.zeros(n)
+    v[off_samples:off_samples + len(dry)] = dry[:max(0, n - off_samples)]
+    frames = len(v) // hop
+    rms = np.sqrt(np.mean(v[:frames * hop].reshape(frames, hop) ** 2, axis=1) + 1e-12)
+    active = (rms > 0.12 * np.percentile(rms[rms > 1e-6], 95) if np.any(rms > 1e-6) else rms * 0).astype(float)
+    a = np.exp(-1 / max(1, mc.get("duck_attack_ms", 120) / 10))
+    r = np.exp(-1 / max(1, mc.get("duck_release_ms", 700) / 10))
+    env = np.zeros(frames); e = 0.0
+    for i in range(frames):
+        k = a if active[i] > e else r
+        e = k * e + (1 - k) * active[i]
+        env[i] = e
+    env = np.interp(np.arange(n), np.arange(frames) * hop + hop / 2, env)
+    return 1 - (1 - 10 ** (-duck / 20)) * env
+
+
+def lufs(path):
+    r = subprocess.run(["ffmpeg", "-nostats", "-i", str(path), "-af", "ebur128", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    m = re.findall(r"I:\s+(-?[\d.]+) LUFS", r.stderr)
+    return float(m[-1]) if m else None
+
+
+def make_mix(cfg, narration, voice_wav, music, beats, off, total, loop_mode, build):
+    """voice + ducked music + beat tones, set to [mix] target_lufs. Writes mix.wav and bed.wav
+    (everything but the voice, same gain) and returns their paths."""
+    n = int(round(total * SR))
+    off_n = int(round(off * SR))
+    mc, tc = cfg["music"], cfg.get("tones", {})
+    voice = read_audio(voice_wav, 2)
+    vox = np.zeros((n, 2))
+    m = max(0, min(len(voice), n - off_n))
+    vox[off_n:off_n + m] = voice[:m]
+    bed = np.zeros((n, 2))
+    if music is not None:
+        r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{mc['start_s']:.3f}", "-i", str(music),
+                            "-f", "f32le", "-ac", "2", "-ar", str(SR), "-"], capture_output=True)
+        mus = np.frombuffer(r.stdout, dtype=np.float32).reshape(-1, 2)
+        if len(mus) < n:                                    # loop a short bed
+            mus = np.tile(mus, (n // max(1, len(mus)) + 1, 1))
+        mus = mus[:n] * 10 ** (float(mc["gain_db"]) / 20)
+        dry = read_audio(narration, 1)[:, 0]
+        mus = mus * duck_curve(dry, off_n, n, mc)[:, None]
+        t = np.arange(n) / SR
+        fade = np.minimum(1, t / max(1e-3, mc["fade_in_s"]))
+        fade *= np.minimum(1, (total - t) / max(1e-3, mc["fade_out_s"]))
+        bed += mus * np.clip(fade, 0, 1)[:, None]
+    if tc.get("enabled", True) and beats:
+        tones = synth_tones(beats, n, tc)
+        wet = reverb(tones, cfg["ethereal"], float(tc.get("reverb_wet", 0.45)), seed=11)[:n]
+        bed[:len(wet)] += wet
+        bed += tones[:, None] * (1 - float(tc.get("reverb_wet", 0.45)) * 0.5)
+    mix = vox + bed
+    tmp = build / "mix_raw.wav"
+    write_audio(tmp, mix)
+    level = lufs(tmp)
+    gain = 10 ** ((float(cfg["mix"]["target_lufs"]) - level) / 20) if level is not None else 1.0
+    write_audio(build / "mix.wav", mix * gain)
+    write_audio(build / "bed.wav", bed * gain)
+    tmp.unlink()
+    return build / "mix.wav", build / "bed.wav"
+
+
+# ----------------------------------------------------------------------------- v2: picture
+
+def caption_word_times(caps, words, off):
+    """For each caption: (display lines, [start time of each word]) on the reel clock."""
+    toks, owner = [], []
+    for ci, (_, _, text) in enumerate(caps):
+        for w in text.split():
+            toks.append(w); owner.append(ci)
+    times = align_times(toks, words) if toks else []
+    out = [[] for _ in caps]
+    for (s, _), ci in zip(times, owner):
+        out[ci].append(s + off)
+    res = []
+    for (s, e, _), ws in zip(caps, out):
+        prev = s
+        fixed = []
+        for t in ws:                                        # inside the caption, never backwards
+            t = min(max(t, prev), e)
+            fixed.append(t); prev = t
+        if fixed:
+            fixed[0] = s
+        res.append(fixed)
+    return res
+
+
+def caption_band(cc):
+    h = int(cc["size"] * 7 + 4 * cc.get("shadow", 0)) // 2 * 2
+    top = int(cc["centre_y"] - h / 2)
+    return top, h
+
+
+def render_caption_state(text, lit, font, cc, W, band_top, band_h, path):
+    """One caption image (band only): the first `lit` words full, the rest at upcoming_alpha."""
+    lines = wrap(text, font, cc["max_width"])
+    asc, desc = font.getmetrics()
+    lh = int((asc + desc) * cc["line_spacing"])
+    block_h = lh * (len(lines) - 1) + asc + desc
+    top = int(cc["centre_y"] - block_h / 2) - band_top
+    img = Image.new("RGBA", (W, band_h), (0, 0, 0, 0))
+    placed = []
+    for li, ln in enumerate(lines):
+        ws = ln.split()
+        x0 = W / 2 - font.getlength(ln) / 2
+        for j, w in enumerate(ws):
+            x = x0 + (font.getlength(" ".join(ws[:j]) + " ") if j else 0)
+            placed.append((x, top + li * lh, w))
+    if cc.get("shadow", 0):
+        sh = Image.new("RGBA", (W, band_h), (0, 0, 0, 0))
+        d = ImageDraw.Draw(sh)
+        for x, y, w in placed:
+            d.text((x, y + 2), w, font=font, fill=(0, 0, 0, 210), anchor="la")
+        img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(cc["shadow"])))
+    col = ImageColor.getrgb(cc["colour"])
+    dim = int(255 * float(cc.get("upcoming_alpha", 0.34)))
+    d = ImageDraw.Draw(img)
+    for k, (x, y, w) in enumerate(placed):
+        d.text((x, y), w, font=font, fill=(*col, 255 if k < lit else dim), anchor="la")
+    img.save(path)
+
+
+def caption_track(caps, word_times, font, cc, W, total, build):
+    """Captions as one concat-demuxer image track (band-sized PNGs with durations).
+    Returns (concat list path, overlay y)."""
+    band_top, band_h = caption_band(cc)
+    d = build / "captions"; d.mkdir(exist_ok=True)
+    for old in d.glob("*.png"):
+        old.unlink()
+    blank = d / "blank.png"
+    Image.new("RGBA", (W, band_h), (0, 0, 0, 0)).save(blank)
+    segs = []                                              # (path, start, end)
+    for ci, ((s, e, text), wts) in enumerate(zip(caps, word_times)):
+        if cc.get("reveal", "word") == "word" and wts:
+            for k, t in enumerate(wts):
+                t_end = wts[k + 1] if k + 1 < len(wts) else e
+                if t_end - t < 1e-3:
+                    continue
+                p = d / f"c{ci:03}_{k:02}.png"
+                render_caption_state(text, k + 1, font, cc, W, band_top, band_h, p)
+                segs.append((p, t, t_end))
+        else:
+            p = d / f"c{ci:03}.png"
+            render_caption_state(text, 10 ** 6, font, cc, W, band_top, band_h, p)
+            segs.append((p, s, e))
+    lines, t = ["ffconcat version 1.0"], 0.0
+    for p, s, e in sorted(segs, key=lambda x: x[1]):
+        s = max(s, t)
+        if e <= s:
+            continue
+        if s - t > 1e-3:
+            lines += [f"file '{blank}'", f"duration {s - t:.4f}"]
+        lines += [f"file '{p}'", f"duration {e - s:.4f}"]
+        t = e
+    lines += [f"file '{blank}'", f"duration {max(0.05, total - t):.4f}", f"file '{blank}'"]
+    lst = build / "captions.ffconcat"
+    lst.write_text("\n".join(lines) + "\n")
+    return lst, band_top
+
+
+def title_text(ep, cfg):
+    t = str(cfg.get("title", {}).get("text", "")).strip()
+    if t:
+        return t
+    post = ep / "post.txt"
+    if post.exists():
+        first = post.read_text(encoding="utf-8").strip().splitlines()
+        if first and first[0].strip():
+            return first[0].strip()
+    edit = ep / "edit.toml"
+    if edit.exists():
+        m = re.match(r"#\s*Reel\s+\d+:\s*(.+)", edit.read_text(encoding="utf-8").splitlines()[0])
+        if m:
+            return m.group(1).strip()
+    return ""
+
+
+def render_title(text, tc, W, H, path):
+    font = ImageFont.truetype(str(resolve_font(tc["font"])), int(tc["size"]))
+    lines = wrap(text, font, tc["max_width"])
+    asc, desc = font.getmetrics()
+    lh = int((asc + desc) * 1.18)
+    block_h = lh * (len(lines) - 1) + asc + desc
+    top = int(tc["centre_y"] - block_h / 2)
+    img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    if tc.get("shadow", 0):
+        sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(sh)
+        for i, ln in enumerate(lines):
+            d.text((W / 2, top + i * lh + 3), ln, font=font, fill=(0, 0, 0, 230), anchor="ma")
+        img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(tc["shadow"])))
+    d = ImageDraw.Draw(img)
+    for i, ln in enumerate(lines):
+        d.text((W / 2, top + i * lh), ln, font=font, fill=(255, 255, 255, 255), anchor="ma")
+    img.save(path)
+
+
+def resolve_font(rel):
+    p = Path(rel)
+    return p if p.is_absolute() else (HERE / p)
+
+
+def render_watermark(logo, wc, path):
+    """The logo at its brightest frame as a small white-on-transparent mark."""
+    dur = probe_duration(logo)
+    best = None
+    for k in range(1, 8):                                   # the logo animates: take its peak
+        t = dur * k / 8
+        r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{t:.3f}", "-i", str(logo), "-frames:v", "1",
+                            "-vf", f"scale={int(wc['width_px']) * 3}:-2:flags=area",
+                            "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True)
+        if r.returncode or not r.stdout:
+            continue
+        w3 = int(wc["width_px"]) * 3
+        a = np.frombuffer(r.stdout, np.uint8).reshape(-1, w3).astype(np.float32)
+        if best is None or a.mean() > best.mean():
+            best = a
+    if best is None:
+        return None
+    a = np.clip((best - 16) / 219, 0, 1)                    # video black is 16, white 235
+    im = Image.fromarray((a * 255).astype(np.uint8)).resize(
+        (int(wc["width_px"]), max(2, round(a.shape[0] / 3))), Image.LANCZOS)
+    a = np.asarray(im).astype(np.float32)
+    a = a / max(1.0, a.max()) * 255 * float(wc["opacity"])  # thin lines stay visible when small
+    out = Image.new("RGBA", im.size, (255, 255, 255, 0))
+    out.putalpha(Image.fromarray(a.astype(np.uint8)))
+    out.save(path)
+    return path
+
+
+def pick_cutdown_start(visual, vis_in, length, main_dur, tail):
+    """Start of the brightest, busiest `length` s of the visual (skipping its first second
+    and the settle at the end)."""
+    fps, w, h = 6, 135, 240
+    r = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{vis_in:.3f}", "-i", str(visual),
+                        "-t", f"{main_dur:.3f}", "-vf", f"fps={fps},scale={w}:{h}",
+                        "-f", "rawvideo", "-pix_fmt", "gray", "-"], capture_output=True)
+    fr = np.frombuffer(r.stdout, np.uint8).reshape(-1, h, w).astype(np.float32)
+    if len(fr) < 3:
+        return 0.0
+    bright = fr.mean(axis=(1, 2))
+    motion = np.concatenate([[0], np.abs(np.diff(fr, axis=0)).mean(axis=(1, 2))])
+    score = bright / (bright.max() + 1e-6) + motion / (motion.max() + 1e-6)
+    win = int(length * fps)
+    lo, hi = fps, len(fr) - win - int(tail * fps)
+    if hi <= lo:
+        return max(0.0, (main_dur - length) / 2)
+    sums = np.convolve(score, np.ones(win), "valid")
+    k = lo + int(np.argmax(sums[lo:hi]))
+    return k / fps
+
+
 # ----------------------------------------------------------------------------- guards
 
 def staleness(ep, narration, script, args):
@@ -431,6 +767,8 @@ def main():
     ap.add_argument("--captions", action="store_true", help="only write captions.srt")
     ap.add_argument("--recaption", action="store_true", help="regenerate captions.srt")
     ap.add_argument("--force", action="store_true", help="carry on even if inputs look out of date")
+    ap.add_argument("--cutdown", action="store_true",
+                    help="short seamless loop of the visual with music and tones, for a separate post")
     args = ap.parse_args()
 
     for tool in ("ffmpeg", "ffprobe"):
@@ -446,6 +784,8 @@ def main():
     build = ep / "_build"; build.mkdir(exist_ok=True)
     outdir = ep / "out"; outdir.mkdir(exist_ok=True)
 
+    if args.cutdown and (args.preview or args.captions):
+        sys.exit("--cutdown can't be combined with --preview or --captions")
     visual, narration, script = find_inputs(ep, cfg, need_visual=not args.captions)
     problems = staleness(ep, narration, script, args)
     if problems:
@@ -469,18 +809,30 @@ def main():
     print(f"  script    {script.name if script else '(none: using Whisper text)'}")
 
     # ---- timing
+    ending = cfg.get("ending", {})
+    loop_mode = ending.get("mode", "loop") == "loop"
     nar_dur = probe_duration(narration)
     off = float(tm["narration_offset_s"])
     main_dur = off + nar_dur + float(tm["tail_s"])
-    logo_dur = probe_duration(logo)
+    logo_dur = 0.0 if loop_mode else probe_duration(logo)
     total = main_dur + logo_dur
-    print(f"  narration {nar_dur:.2f}s -> main {main_dur:.2f}s + logo {logo_dur:.2f}s = {total:.2f}s")
+    print(f"  narration {nar_dur:.2f}s -> visual {main_dur:.2f}s"
+          + (f" + logo {logo_dur:.2f}s" if logo_dur else ", loops back to frame one") + f" = {total:.2f}s")
     # timing facts for anything that builds a visual to fit this reel
+    band_top, band_h = caption_band(cc)
     (build / "timing.json").write_text(json.dumps({
         "narration_s": round(nar_dur, 3), "narration_offset_s": off,
         "visual_s": round(main_dur, 3), "logo_s": round(logo_dur, 3), "total_s": round(total, 3),
         "width": W, "height": H, "fps": FPS,
+        "ending": "loop" if loop_mode else "logo",
+        "loop_xfade_s": float(ending.get("loop_xfade_s", 1.4)) if loop_mode else 0.0,
         "caption_band_px": [int(cc["centre_y"] - cc["size"] * 1.6), int(cc["centre_y"] + cc["size"] * 1.6)],
+        "title_band_px": [int(cfg["title"]["centre_y"] - cfg["title"]["size"] * 1.4),
+                          int(cfg["title"]["centre_y"] + cfg["title"]["size"] * 1.4)]
+                         if cfg.get("title", {}).get("enabled", True) else None,
+        "title_until_s": float(cfg["title"]["hold_s"]) + float(cfg["title"]["fade_s"])
+                         if cfg.get("title", {}).get("enabled", True) else 0.0,
+        "pipeline_version": PIPELINE_VERSION,
         "words": "words.json (Whisper word times, narration clock)",
     }, indent=1))
 
@@ -518,76 +870,98 @@ def main():
     elif code_built and vis_dur - vis_in > main_dur + 0.25:
         print(f"  ! {visual.name} is {vis_dur - vis_in - main_dur:.2f}s longer than needed: it was probably "
               f"rendered for an older narration, so its beats may be early")
-    caps = [(s, min(e, main_dur - lc["blink_s"] / 2), t) for s, e, t in caps if s < main_dur]
-    cap_pngs = []
-    for i, (s, e, t) in enumerate(caps):
-        p = build / f"cap_{i:03}.png"
-        render_caption(t, font, cc, W, H, p)
-        cap_pngs.append((p, s, e))
 
-    # ---- voice
+    # ---- audio: voice + ducked music + beat tones, at the target loudness
     print("  voice     applying Ethereal filter")
     voice = build / "narration_ethereal.wav"
     ethereal(narration, voice, cfg["ethereal"])
+    beats = load_beats(ep, cfg, vis_in)
+    print(f"  mix       music{' (ducked)' if music and cfg['music'].get('duck_db', 0) else ''}"
+          f"{f', {len(beats)} beat tones' if beats and cfg.get('tones', {}).get('enabled', True) else ''}"
+          f", {cfg['mix']['target_lufs']} LUFS")
+    mix_wav, bed_wav = make_mix(cfg, narration, voice, music, beats, off, total, loop_mode, build)
 
-    # ---- logo geometry (CapCut: fit to canvas, then scale; Y is up from centre)
-    r = run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-             "stream=width,height", "-of", "csv=p=0", str(logo)])
-    lw0, lh0 = map(int, r.stdout.strip().split(",")[:2])
-    fit = min(W / lw0, H / lh0)
-    lw = int(round(lw0 * fit * lc["scale"] / 2) * 2)
-    lh = int(round(lh0 * fit * lc["scale"] / 2) * 2)
-    lx = int(round(W / 2 + lc.get("x", 0) - lw / 2))
-    ly = int(round(H / 2 - lc["y"] - lh / 2))
-    half = lc["blink_s"] / 2
-    bc = lc.get("blink_colour", "black")
+    if args.cutdown:
+        return render_cutdown(ep, cfg, visual, vis_in, bed_wav, main_dur, logo, build, outdir, args, narration, srt)
+
+    # ---- captions as one image track
+    end_cap = main_dur - (float(ending.get("loop_xfade_s", 1.4)) if loop_mode else lc["blink_s"] / 2)
+    caps = [(s, min(e, end_cap), t) for s, e, t in caps if s < end_cap]
+    words = transcribe(narration, build, cfg["whisper"])
+    wts = caption_word_times(caps, words, off)
+    cap_list, cap_y = caption_track(caps, wts, font, cc, W, total, build)
 
     # ---- ffmpeg graph
     cmd = ["ffmpeg", "-y", "-v", "error", "-stats"]
     if loop:
         cmd += ["-stream_loop", "-1"]
-    cmd += ["-ss", f"{vis_in:.3f}", "-i", str(visual)]            # 0
-    cmd += ["-i", str(logo)]                                      # 1
-    cmd += ["-i", str(voice)]                                     # 2
-    cap0 = 3
-    if music is not None:
-        cmd += ["-ss", f"{mc['start_s']:.3f}", "-i", str(music)]  # 3
-        cap0 = 4
-    for p, _, _ in cap_pngs:                                      # cap0..
-        cmd += ["-i", str(p)]
-
+    cmd += ["-ss", f"{vis_in:.3f}", "-i", str(visual)]                         # 0 visual
+    cmd += ["-i", str(mix_wav)]                                                # 1 audio
+    cmd += ["-f", "concat", "-safe", "0", "-i", str(cap_list)]                 # 2 captions
+    nxt = 3
     g = []
     # out_range=tv: TouchDesigner MJPEG renders are full-range (yuvj420p); convert them so the
     # final is ordinary limited-range yuv420p rather than full-range flagged output
     g.append(f"[0:v]fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase:out_range=tv,"
-             f"crop={W}:{H},setsar=1,trim=duration={main_dur:.3f},setpts=PTS-STARTPTS,format=yuv420p[v0]")
-    last = "v0"
-    for i, (_, s, e) in enumerate(cap_pngs):
-        g.append(f"[{last}][{cap0 + i}:v]overlay=0:0:enable='between(t,{s:.3f},{e:.3f})':format=auto[c{i}]")
-        last = f"c{i}"
-    g.append(f"[{last}]fade=t=out:st={main_dur - half:.3f}:d={half:.3f}:color={bc},format=yuv420p[vmain]")
-    g.append(f"[1:v]fps={FPS},scale={lw}:{lh}:out_range=tv,pad={W}:{H}:{lx}:{ly}:black,setsar=1,"
-             f"trim=duration={logo_dur:.3f},setpts=PTS-STARTPTS,"
-             f"fade=t=in:st=0:d={half:.3f}:color={bc},format=yuv420p[vlogo]")
-    g.append("[vmain][vlogo]concat=n=2:v=1:a=0[vcat]")
+             f"crop={W}:{H},setsar=1,trim=duration={main_dur:.3f},setpts=PTS-STARTPTS,format=yuv420p,settb=1/{FPS}[vb]")
+    if loop_mode:
+        x = float(ending.get("loop_xfade_s", 1.4))
+        g.append("[vb]split[va][vs]")
+        g.append(f"[vs]trim=end_frame=1,loop=loop=-1:size=1,setpts=N/{FPS}/TB,trim=duration={x:.3f},settb=1/{FPS}[vfz]")
+        g.append(f"[va][vfz]xfade=transition=fade:duration={x:.3f}:offset={main_dur - x:.3f}[v0]")
+    else:
+        g.append("[vb]null[v0]")
+    g.append(f"[2:v]fps={FPS},format=rgba[capv]")
+    g.append(f"[v0][capv]overlay=0:{cap_y}:format=auto:eof_action=pass[v1]")
+    last = "v1"
+
+    tcfg = cfg.get("title", {})
+    ttext = title_text(ep, cfg) if tcfg.get("enabled", True) else ""
+    if ttext:
+        tpng = build / "title.png"
+        render_title(ttext, tcfg, W, H, tpng)
+        hold, fade = float(tcfg["hold_s"]), float(tcfg["fade_s"])
+        cmd += ["-loop", "1", "-framerate", str(FPS), "-t", f"{hold + fade:.3f}", "-i", str(tpng)]
+        g.append(f"[{nxt}:v]format=rgba,fade=t=out:st={hold:.3f}:d={fade:.3f}:alpha=1[ti]")
+        g.append(f"[{last}][ti]overlay=0:0:format=auto:eof_action=pass[v2]")
+        last = "v2"; nxt += 1
+        print(f"  title     \"{ttext}\" for {hold + fade:.1f}s")
+
+    wc = cfg.get("watermark", {})
+    if loop_mode and wc.get("enabled", True):
+        wpng = render_watermark(logo, wc, build / "watermark.png")
+        if wpng:
+            cmd += ["-loop", "1", "-framerate", str(FPS), "-t", f"{total:.3f}", "-i", str(wpng)]
+            g.append(f"[{nxt}:v]format=rgba[wm]")
+            g.append(f"[{last}][wm]overlay=(W-w)/2:{int(wc['centre_y'])}-h/2:format=auto:eof_action=pass[v3]")
+            last = "v3"; nxt += 1
+
+    if loop_mode:
+        g.append(f"[{last}]format=yuv420p[vcat]")
+    else:
+        r = run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
+                 "stream=width,height", "-of", "csv=p=0", str(logo)])
+        lw0, lh0 = map(int, r.stdout.strip().split(",")[:2])
+        fit = min(W / lw0, H / lh0)
+        lw = int(round(lw0 * fit * lc["scale"] / 2) * 2)
+        lh = int(round(lh0 * fit * lc["scale"] / 2) * 2)
+        lx = int(round(W / 2 + lc.get("x", 0) - lw / 2))
+        ly = int(round(H / 2 - lc["y"] - lh / 2))
+        half = lc["blink_s"] / 2
+        bc = lc.get("blink_colour", "black")
+        cmd += ["-i", str(logo)]
+        g.append(f"[{last}]fade=t=out:st={main_dur - half:.3f}:d={half:.3f}:color={bc},format=yuv420p[vmain]")
+        g.append(f"[{nxt}:v]fps={FPS},scale={lw}:{lh}:out_range=tv,pad={W}:{H}:{lx}:{ly}:black,setsar=1,"
+                 f"trim=duration={logo_dur:.3f},setpts=PTS-STARTPTS,"
+                 f"fade=t=in:st=0:d={half:.3f}:color={bc},format=yuv420p[vlogo]")
+        g.append("[vmain][vlogo]concat=n=2:v=1:a=0[vcat]")
+        nxt += 1
     if args.preview:
         p = cfg["preview"]
         g.append(f"[vcat]scale={p['width']}:{p['height']},fps={p['fps']}[vout]")
     else:
         g.append("[vcat]null[vout]")
-
-    off_ms = int(off * 1000)
-    g.append(f"[2:a]aresample={SR},adelay={off_ms}:all=1,apad,atrim=duration={total:.3f}[nar]")
-    if music is not None:
-        g.append(f"[3:a]aresample={SR},aformat=channel_layouts=stereo,apad,atrim=duration={total:.3f},"
-                 f"asetpts=PTS-STARTPTS,volume={mc['gain_db']}dB,"
-                 f"afade=t=in:st=0:d={mc['fade_in_s']},"
-                 f"afade=t=out:st={total - mc['fade_out_s']:.3f}:d={mc['fade_out_s']}[mus]")
-        g.append("[nar][mus]amix=inputs=2:normalize=0:duration=longest,"
-                 f"alimiter=limit=0.95:level=0,atrim=duration={total:.3f}[aout]")
-    else:
-        g.append(f"[nar]aformat=channel_layouts=stereo,alimiter=limit=0.95:level=0,"
-                 f"atrim=duration={total:.3f}[aout]")
+    g.append(f"[1:a]alimiter=limit=0.95:level=0,atrim=duration={total:.3f}[aout]")
 
     graph = ";".join(g)
     (build / "graph.txt").write_text(";\n".join(g))   # for debugging
@@ -607,6 +981,66 @@ def main():
         render_manifest(cfg, visual, narration, srt), indent=1))
     print(f"Done: {out}")
 
+
+def render_cutdown(ep, cfg, visual, vis_in, bed_wav, main_dur, logo, build, outdir, args, narration, srt):
+    """A short seamless loop of the visual with the music and tones (no voice, captions or title)."""
+    o, cut, wc = cfg["output"], cfg["cutdown"], cfg.get("watermark", {})
+    W, H, FPS = o["width"], o["height"], o["fps"]
+    L = float(cut["length_s"]); X = float(cut["xfade_s"])
+    L = min(L, main_dur - 0.5)
+    a = float(cut.get("start_s", -1))
+    if a < 0:
+        a = pick_cutdown_start(visual, vis_in, L, main_dur, float(cfg["timing"]["tail_s"]))
+    a = max(0.0, min(a, main_dur - L))
+    print(f"  cutdown   {L - X:.1f}s seamless loop from {a:.1f}s-{a + L:.1f}s of the visual")
+
+    # audio: the bed (music + tones) over the same stretch, end crossfaded into its start
+    bed = read_audio(bed_wav, 2)
+    i0, n, xn = int(a * SR), int(L * SR), int(X * SR)
+    seg = bed[i0:i0 + n]
+    if len(seg) < n:
+        seg = np.concatenate([seg, np.zeros((n - len(seg), 2))])
+    outa = seg[xn:].copy()
+    ramp = np.linspace(0, 1, xn)[:, None]
+    outa[-xn:] = seg[n - xn:] * np.sqrt(1 - ramp) + seg[:xn] * np.sqrt(ramp)
+    tmp = build / "cutdown_raw.wav"
+    write_audio(tmp, outa)
+    level = lufs(tmp)
+    target = float(cfg["mix"]["target_lufs"]) - 1.0
+    gain = 10 ** ((target - level) / 20) if level is not None and level > -70 else 1.0
+    cut_wav = build / "cutdown.wav"
+    write_audio(cut_wav, outa * gain)
+    tmp.unlink()
+
+    cmd = ["ffmpeg", "-y", "-v", "error", "-stats", "-ss", f"{vis_in + a:.3f}", "-t", f"{L + 0.2:.3f}",
+           "-i", str(visual), "-i", str(cut_wav)]
+    g = [f"[0:v]fps={FPS},scale={W}:{H}:force_original_aspect_ratio=increase:out_range=tv,crop={W}:{H},"
+         f"setsar=1,trim=duration={L:.3f},setpts=PTS-STARTPTS,format=yuv420p,settb=1/{FPS},split[s1][s2]",
+         f"[s1]trim=start={X:.3f},setpts=PTS-STARTPTS[b1]",
+         f"[s2]trim=end={X:.3f},setpts=PTS-STARTPTS[b2]",
+         f"[b1][b2]xfade=transition=fade:duration={X:.3f}:offset={L - 2 * X:.3f}[v0]"]
+    last = "v0"
+    if wc.get("enabled", True):
+        wpng = render_watermark(logo, wc, build / "watermark.png")
+        if wpng:
+            cmd += ["-loop", "1", "-framerate", str(FPS), "-t", f"{L:.3f}", "-i", str(wpng)]
+            g.append(f"[2:v]format=rgba[wm]")
+            g.append(f"[v0][wm]overlay=(W-w)/2:{int(wc['centre_y'])}-h/2:format=auto:eof_action=pass[v1]")
+            last = "v1"
+    g.append(f"[{last}]format=yuv420p[vout]")
+    out = outdir / f"{o.get('name', ep.name)}_loop.mp4"
+    cmd += ["-filter_complex", ";".join(g), "-map", "[vout]", "-map", "1:a",
+            "-c:v", "libx264", "-preset", o["preset"], "-crf", str(o["crf"]), "-pix_fmt", "yuv420p",
+            "-color_range", "tv", "-c:a", "aac", "-b:a", o["audio_bitrate"], "-movflags", "+faststart",
+            "-t", f"{L - X:.3f}", str(out)]
+    print(f"  rendering {out.name}")
+    r = subprocess.run(cmd)
+    if r.returncode != 0:
+        sys.exit("ffmpeg failed (see above)")
+    m = render_manifest(cfg, visual, narration, srt)
+    m["cutdown"] = {"start_s": round(a, 3), "length_s": round(L - X, 3)}
+    (build / "render_loop.json").write_text(json.dumps(m, indent=1))
+    print(f"Done: {out}")
 
 if __name__ == "__main__":
     main()
