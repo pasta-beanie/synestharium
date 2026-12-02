@@ -131,7 +131,7 @@ The CapCut edit for TouchDesigner reels, as one command.
 | Step | Here (settings in `defaults.toml`) |
 |---|---|
 | Trim the visual | Narration length + 2 s (`[timing]`) |
-| Hook title | `[title]`: SemiBold 68 px, on screen from frame one for 2.8 s, then fades. Text from `[title] text`, else `post.txt`'s first line |
+| Hook title | `[title]`: cinematic (Medium 38 px, spaced capitals, faint glow, hairline rule), on screen from frame one for 2.8 s, then fades. Text from `[title] text`, else `post.txt`'s first line. Font, size, case and tracking can be set per line for a two-tier title |
 | Ethereal voice filter, dialled back | A bright, airy stereo reverb (wet 0.22, 2.0 s tail) blended with the dry voice (approximation, tunable in `[ethereal]`) |
 | Music | `waves.mp3` at −12.5 dB, dipping 5 dB under the voice (`duck_db`), short fades. Set `[music] file = ""` for none |
 | Tones | `[tones]`: a soft bell on each visual beat (`visual/beats.json` or `[tones] times`), A minor pentatonic, with reverb |

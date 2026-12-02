@@ -64,11 +64,19 @@ centre_y = 300            # px from the top: just under the platform's top UI
 [title]
 # The hook title, on screen from frame one for the first seconds (most people start muted).
 # Text: [title] text in edit.toml, else post.txt's first line, else the reel's title.
+# Cinematic by default (Ben, reel 42): spaced capitals, lighter weight, faint glow, a
+# hairline rule underneath. Per line, font/size/case/tracking can be lists, and '|' in the
+# text forces a line break, for a two-tier title.
 enabled = true
 text = ""
-font = "fonts/PublicSans-SemiBold.ttf"
-size = 68
-max_width = 860
+font = "fonts/PublicSans-Medium.ttf"
+size = 38
+case = "upper"            # "upper" or "as_is"
+tracking = 0.2            # letter spacing, in em
+glow = 14                 # soft halo radius in px (0 = off)
+glow_strength = 0.5
+rule = 110                # hairline under the title, px wide (0 = off)
+max_width = 900
 centre_y = 470
 hold_s = 2.8              # fully visible from frame one for this long
 fade_s = 0.5
