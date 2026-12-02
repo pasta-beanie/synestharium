@@ -16,6 +16,12 @@ Each entry starts with a `## <number>. <Title>` heading. Fields (leave out any y
 - **Closing question:**
 - **Overlap:** how it relates to existing reels
 
+Then, under the fields:
+
+- `### Narration` (or `### Script`): Ben's script, one paragraph per beat. `/reel` copies it
+  word for word into the reel's `script.txt` (links keep their text; the URL is dropped).
+- `### Code-based visual brief` (optional): a starting point for the visual.
+
 ---
 
 ## 4. Emergence Already Lost Once

@@ -1,7 +1,7 @@
 # Synestharium script brief
 
-Ben's reference for writing reel scripts. Ben writes every script; Claude never writes or
-rewrites one. Claude uses this brief only for the on-screen title and the post caption, and
+Ben's reference for writing reel scripts. Ben writes every script, in the topic's entry in
+`obsidian/topics.md` under `### Narration`; Claude never writes or rewrites one. Claude uses this brief only for the on-screen title and the post caption, and
 to describe a script (word count, length), never to change it.
 
 ## What Synestharium is
@@ -82,7 +82,7 @@ Run `/reel-stats` (or `reel.py stats`) for the current numbers.
 - Facts must be checkable. If you're not sure of a date, name or number, look it up or
   leave it out.
 
-## Format of script.txt
+## Format of the script (`### Narration` in topics.md, copied to script.txt)
 
 - Plain text, no markdown, no title, no stage directions.
 - One paragraph per beat, separated by blank lines. Paragraph breaks become longer pauses.

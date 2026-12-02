@@ -18,8 +18,9 @@ reel gets a **Made:** line under its entry, and a `made.txt` in its own folder (
 copy is the lasting record, so made entries can be cleaned out of the vault).
 
 1. Makes the next numbered folder in `reels/`.
-2. Takes your script (you write every script; Claude never does), saves it verbatim, reports
-   its length, and proposes the on-screen hook title. **Stops for your approval.**
+2. Copies your script from the entry's `### Narration` section in topics.md into `script.txt`
+   word for word (you write every script; Claude never does), reports its length, and
+   proposes the on-screen hook title. **Stops for your approval.**
 3. Narrates it with your local voice (dry).
 4. Writes the captions and works out the timing.
 5. Visual: if there's a TouchDesigner render in `assets/td-inbox/`, it takes the oldest one
@@ -40,7 +41,8 @@ Run from the `synestharium` folder. A reel can be given as `reels/17` or just `1
 
 | command | what |
 |---|---|
-| `reel.py init "<title>"` | new numbered reel folder |
+| `reel.py init "<title>" --entry 29` | new numbered reel folder, linked to its topics.md entry |
+| `reel.py script reels/17 [--entry 29]` | your script: the topic entry's `### Narration` → `script.txt`, verbatim |
 | `reel.py narrate reels/17` | `script.txt` → `narration.wav` (dry voice) |
 | `reel.py visual reels/17` | take the oldest TouchDesigner render from the inbox, if any |
 | `reel.py status [reels/17]` | which stage each reel has reached, what's next, what's out of date |

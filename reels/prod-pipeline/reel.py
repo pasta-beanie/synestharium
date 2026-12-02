@@ -4,6 +4,7 @@ Fixed steps of the /reel pipeline. Claude Code's /reel command calls these; you 
 also run them by hand from the synestharium folder.
 
     python3 reels/prod-pipeline/reel.py init "memory reconsolidation"   # new numbered reel folder
+    python3 reels/prod-pipeline/reel.py script reels/17                 # Ben's script: topics.md entry -> script.txt
     python3 reels/prod-pipeline/reel.py narrate reels/17                # script.txt -> narration.wav
     python3 reels/prod-pipeline/reel.py visual reels/17                 # take a TD render from the inbox, if any
     python3 reels/prod-pipeline/reel.py status [reels/17]               # which stage each reel is at, what's next
@@ -78,8 +79,9 @@ def cmd_init(args):
     d.mkdir()
     LAST_REEL.write_text(f"{n}\n")
     slug = slugify(args.topic)
+    entry_line = f"# Topic entry: {args.entry}\n" if args.entry else ""
     (d / "edit.toml").write_text(
-        f"# Reel {n}: {args.topic}\n"
+        f"# Reel {n}: {args.topic}\n{entry_line}"
         f"# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.\n\n"
         f"[output]\nname = \"{n}_{slug}\"\n")
     print(d)
@@ -236,6 +238,8 @@ def reel_state(d):
     """(stage reached, next step, [warnings]) from the files alone."""
     f = files(d)
     warn = []
+    if not is_made(d) and script_drift(d):
+        warn.append(f"the script in topics.md has changed since script.txt: reel.py script reels/{d.name}")
     if newer(f["script"], f["narration"]):
         warn.append("script.txt changed after narration.wav: re-narrate, then --captions --recaption")
     if newer(f["narration"], f["captions"]):
@@ -252,7 +256,7 @@ def reel_state(d):
             warn.append(f"the {key} was rendered before changes to {', '.join(why)}: render it again")
 
     steps = [
-        ("script", f["script"].exists(), "write script.txt (checkpoint 1)"),
+        ("script", f["script"].exists(), f"reel.py script reels/{d.name} (Ben's script from topics.md)"),
         ("narration", f["narration"].exists(), f"reel.py narrate reels/{d.name}"),
         ("captions", f["captions"].exists() and f["timing"].exists(),
          f"assemble.py reels/{d.name} --captions"),
@@ -311,6 +315,86 @@ def find_entry(title=None, number=None):
     return None
 
 
+def reel_entry(d):
+    """The topic entry number init recorded ('# Topic entry: N' in edit.toml), if any."""
+    edit = d / "edit.toml"
+    if edit.exists():
+        m = re.search(r"^#\s*Topic entry:\s*(\d+)", edit.read_text(encoding="utf-8"), re.M)
+        if m:
+            return m.group(1)
+    return None
+
+
+def entry_for(d, number=None):
+    number = number or reel_entry(d)
+    return find_entry(number=number) if number else find_entry(title=reel_title(d))
+
+
+SCRIPT_HEAD = re.compile(r"^###\s+(script|narration)\s*$", re.I)
+
+
+def entry_script(lines, start, end):
+    """Ben's script from an entry's '### Script' (or '### Narration') section, as plain text.
+    Only markdown is removed (links keep their text); the words are untouched."""
+    i = next((k for k in range(start + 1, end) if SCRIPT_HEAD.match(lines[k].strip())), None)
+    if i is None:
+        return None
+    body = []
+    for ln in lines[i + 1:end]:
+        if ln.startswith("### ") or ln.startswith("## ") or ln.strip() == "---":
+            break
+        body.append(ln.rstrip("\n"))
+    text = "\n".join(body)
+    text = re.sub(r"\[([^\]]+)\]\([^)]*\)", r"\1", text)          # [text](url) -> text
+    text = re.sub(r"(\*\*|__)(.+?)\1", r"\2", text)                  # bold
+    text = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"\1", text)  # *italic*
+    text = re.sub(r"^\s*>\s?", "", text, flags=re.M)                 # quotes
+    text = re.sub(r"\n{3,}", "\n\n", text).strip()
+    return text + "\n" if text else None
+
+
+def cmd_script(args):
+    """Copy Ben's script from the reel's topic entry into script.txt, verbatim."""
+    d = reel_dir(args.reel)
+    hit = entry_for(d, args.entry)
+    if not hit:
+        sys.exit(f"No topic entry matches reel {d.name} ('{reel_title(d)}'). Pass --entry <number>.")
+    note, lines, start, end = hit
+    head = lines[start].strip()
+    text = entry_script(lines, start, end)
+    if not text:
+        sys.exit(f"'{head}' in {note.relative_to(ROOT)} has no '### Script' or '### Narration' section yet.\n"
+                 f"Ben adds the script there; then run this again.")
+    if args.entry and not reel_entry(d):
+        edit = d / "edit.toml"
+        first, _, rest = edit.read_text(encoding="utf-8").partition("\n")
+        edit.write_text(f"{first}\n# Topic entry: {args.entry}\n{rest}", encoding="utf-8")
+    out = d / "script.txt"
+    words = len(text.split())
+    if out.exists() and out.read_text(encoding="utf-8") == text:
+        print(f"script.txt already matches {head} ({words} words)")
+        return
+    changed = out.exists()
+    out.write_text(text, encoding="utf-8")
+    print(f"{'Updated' if changed else 'Wrote'} {out.relative_to(ROOT)} from '{head}' in "
+          f"{note.relative_to(ROOT)}: {words} words, about {words / 2.2:.0f} s of narration")
+    if changed and (d / "narration.wav").exists():
+        print("  the narration is now out of date: reel.py narrate, then assemble.py --captions --recaption")
+
+
+def script_drift(d):
+    """True when the entry's script no longer matches script.txt (None if it can't tell)."""
+    f = d / "script.txt"
+    if not f.exists():
+        return None
+    hit = entry_for(d)
+    if not hit:
+        return None
+    note, lines, start, end = hit
+    text = entry_script(lines, start, end)
+    return None if text is None else text != f.read_text(encoding="utf-8")
+
+
 def cmd_made(args):
     import datetime
     d = reel_dir(args.reel)
@@ -325,7 +409,7 @@ def cmd_made(args):
         record_in_catalog(d)
         print(f"Already marked: reel {n} has a Made line in {made_line_for(n).relative_to(ROOT)}")
         return
-    hit = find_entry(number=args.entry) if args.entry else find_entry(title=reel_title(d))
+    hit = entry_for(d, args.entry)
     if not hit:
         if not record.exists():
             record.write_text(f"made {today}\ntopic: {reel_title(d) or '(free topic)'}\n", encoding="utf-8")
@@ -768,7 +852,12 @@ def main():
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("init", help="make the next numbered reel folder")
     p.add_argument("topic")
+    p.add_argument("--entry", help="the topic entry's number in the vault")
     p.set_defaults(fn=cmd_init)
+    p = sub.add_parser("script", help="copy Ben's script from the topic entry into script.txt")
+    p.add_argument("reel")
+    p.add_argument("--entry", help="topic number, if the reel title doesn't match a heading")
+    p.set_defaults(fn=cmd_script)
     p = sub.add_parser("narrate", help="render script.txt to narration.wav (dry voice)")
     p.add_argument("reel")
     p.set_defaults(fn=cmd_narrate)

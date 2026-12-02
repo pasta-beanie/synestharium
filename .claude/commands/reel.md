@@ -1,6 +1,6 @@
 ---
-description: Make a complete Synestharium reel from Ben's script (title, narration, visual, edit, captions, short loop) and its post caption
-argument-hint: <topic number or title from the Obsidian vault, or a new topic> (Ben supplies the script)
+description: Make a complete Synestharium reel from a topics.md entry and Ben's script in it (title, narration, visual, edit, captions, short loop) and its post caption
+argument-hint: <topic number or title in obsidian/topics.md> (the script is in its ### Narration section)
 allowed-tools: Bash(python3 reels/:*), Bash(ffmpeg:*), Bash(ffprobe:*), Bash(ls:*), Bash(mkdir:*), Read, Write, Edit, Glob, Grep, WebSearch, WebFetch
 ---
 
@@ -19,8 +19,9 @@ every `.md` note in it (skip `.obsidian/`) for an entry matching the argument:
 
 An entry is everything under its heading up to the next `## ` heading, or the whole note
 if it matched by file name. If one matches, read the whole entry. It's the creative brief for this
-reel: its visual direction is the concept for the visual, and its anchors and evidence
-status inform the post caption. (The script is Ben's; see step 2.) If the entry already has a **Made:**
+reel: its `### Narration` section is Ben's script (step 2), its **Visual direction** (and
+its `### Code-based visual brief`, when there is one) is the concept for the visual, and its
+anchors and evidence status inform the post caption. If the entry already has a **Made:**
 line, tell Ben which reel it was and ask whether to make another one before going on.
 (Made entries are often cleaned out of the vault, so also run `reel.py status` and look
 for a reel with that title marked `made`.)
@@ -45,30 +46,40 @@ says the mismatch is intended.
 ## 1. New reel folder
 
 ```
-python3 reels/prod-pipeline/reel.py init "<entry title, or the free topic>"
+python3 reels/prod-pipeline/reel.py init "<entry title, or the free topic>" --entry <number>
 ```
 
 It prints the new folder, `reels/<N>`. Use that path below. Pass the entry's title exactly
-as its heading has it (without the number): `reel.py made` uses it to find the entry later.
+as its heading has it (without the number) and its number as `--entry` (leave `--entry`
+out only for a free topic): `reel.py script` and `reel.py made` use them to find the entry.
 
 ## 2. Script and title (checkpoint 1)
 
-**Ben writes every script himself. Never write, draft, rewrite, tighten or suggest
-alternative wording for a script, even if asked to "make a reel" from a topic alone.**
+**Ben writes every script himself, in the topic's entry in `obsidian/topics.md`, under a
+`### Narration` (or `### Script`) heading. Never write, draft, rewrite, tighten or suggest
+alternative wording for a script.**
 
-1. If Ben hasn't given the script yet (pasted in the message, or as a file path), ask him
-   for it and stop. If the reel folder already has a `script.txt` that Ben wrote, use it.
-2. Save it to `reels/<N>/script.txt` exactly as given (plain text, one paragraph per beat;
-   only strip markdown or stage directions if Ben's text has them, and say so).
-3. Report, without editing anything: its word count, the estimated length (about 2.2 words
-   per second), and one line on which pillar it fits. If a fact, name or date in it looks
-   wrong, say so in one line with your source; changing it is Ben's call.
-4. Propose the on-screen title (this is yours to write, see "On-screen title" in
+1. Copy it into the reel:
+
+   ```
+   python3 reels/prod-pipeline/reel.py script reels/<N>
+   ```
+
+   It finds the entry (by the number `init` recorded, else by title), copies the section
+   verbatim into `script.txt` (markdown links keep their text, the URL is dropped; nothing
+   else changes), and prints the word count and estimated length. If the entry has no
+   script section yet, tell Ben it's missing from that entry and stop. If the reel came
+   from a free topic with no entry, ask Ben which entry holds the script (`--entry <n>`).
+2. Report, without editing anything: the word count, the estimated length, and one line on
+   which pillar it fits. If a fact, name or date in it looks wrong, say so in one line with
+   your source; changing it is Ben's call, in topics.md.
+3. Propose the on-screen title (this is yours to write, see "On-screen title" in
    `reels/prod-pipeline/brief.md`). It's the hook: on screen from frame one for the first
    3 seconds, before most people turn the sound on, and also the post and YouTube title.
-5. **Stop and wait** for Ben's go-ahead on the script and the title. If he sends a revised
-   script, save it verbatim to `script.txt`.
-6. Once approved, put the title in `reels/<N>/edit.toml`:
+4. **Stop and wait** for Ben's go-ahead on the script and the title. If he changes the
+   script in topics.md, run `reel.py script reels/<N>` again (`reel.py status` warns when
+   topics.md and `script.txt` differ).
+5. Once approved, put the title in `reels/<N>/edit.toml`:
    ```
    [title]
    text = "<the approved title>"
@@ -146,6 +157,8 @@ before the brief exists.
 
 **A. Visual brief.** Copy `reels/prod-pipeline/visual-brief.md` to
 `reels/<N>/visual/brief.md`, then fill it in **one section per edit**, saving after each.
+If the topic entry has a `### Code-based visual brief`, start from it: carry its decisions
+into the matching sections rather than inventing new ones.
 For the beat sheet, pull times from `words.json` with a short Python one-liner rather
 than working them out in your head. Aim for conceptual depth: a viewer
 watching with the sound off should understand the process the reel is about, intuitively.
