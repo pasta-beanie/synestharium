@@ -1,0 +1,21 @@
+# Reel 42: Can the Universe Compute Without a Computer?
+# Topic entry: 62
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "42_can_the_universe_compute_without_a"
+
+[title]
+text = "Can the Universe Compute Without a Computer?"
+# cinematic treatment (Ben): spaced capitals, lighter weight, faint glow, hairline rule
+font = "fonts/PublicSans-Medium.ttf"
+size = 38
+case = "upper"
+tracking = 0.2            # em
+glow = 14
+glow_strength = 0.5
+rule = 110                # px
+max_width = 900
+
+[captions]
+font = "fonts/PublicSans-Italic.ttf"    # italic (Ben)

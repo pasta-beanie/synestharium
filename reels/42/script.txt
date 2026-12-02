@@ -1,0 +1,13 @@
+A river follows fluid dynamics. That does not automatically mean it is solving a problem.
+
+To call something a computation, we need to say what enters, what changes, and how an answer is read.
+
+In 2002, Wolfgang Maass and colleagues proposed liquid state machines. Inputs perturb a recurrent neural circuit. Its changing activity carries traces of recent inputs, and trained readouts extract information for a task.
+
+The liquid need not be literal water. The important feature is useful transient dynamics.
+
+This gives computation a form beyond a sequence of settled internal states. It does not establish that the universe is one enormous computer.
+
+Perhaps the mystery begins where a physical change becomes an answer.
+
+What must we specify before calling a natural process a computation?

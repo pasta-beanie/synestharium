@@ -651,23 +651,79 @@ def title_text(ep, cfg):
     return ""
 
 
+def _line_style(tc, i, n):
+    """Style for title line i of n: per-line lists in [title] override the single values."""
+    def pick(key, default):
+        v = tc.get(key, default)
+        return v[min(i, len(v) - 1)] if isinstance(v, list) else v
+    return {"font": pick("font", "fonts/PublicSans-SemiBold.ttf"), "size": int(pick("size", 68)),
+            "case": pick("case", "as_is"), "tracking": float(pick("tracking", 0.0))}
+
+
+def _text_w(txt, font, track_px):
+    return sum(font.getlength(ch) for ch in txt) + track_px * max(0, len(txt) - 1)
+
+
+def _draw_tracked(d, x_centre, y, txt, font, track_px, fill):
+    if track_px == 0:
+        d.text((x_centre, y), txt, font=font, fill=fill, anchor="ma")
+        return
+    x = x_centre - _text_w(txt, font, track_px) / 2
+    for ch in txt:
+        d.text((x, y), ch, font=font, fill=fill, anchor="la")
+        x += font.getlength(ch) + track_px
+
+
 def render_title(text, tc, W, H, path):
-    font = ImageFont.truetype(str(resolve_font(tc["font"])), int(tc["size"]))
-    lines = wrap(text, font, tc["max_width"])
-    asc, desc = font.getmetrics()
-    lh = int((asc + desc) * 1.18)
-    block_h = lh * (len(lines) - 1) + asc + desc
+    """The hook title. '|' in the text forces a line break, and font, size, case and
+    tracking (in em) can be lists, one value per line, for a two-tier title. Optional
+    glow (a soft halo) and rule (a hairline under the title, px wide)."""
+    parts = [x.strip() for x in text.split("|")] if "|" in text else None
+    if parts is None:
+        st = _line_style(tc, 0, 1)
+        f0 = ImageFont.truetype(str(resolve_font(st["font"])), st["size"])
+        t0 = text.upper() if st["case"] == "upper" else text
+        parts = wrap(t0, f0, tc["max_width"]) if st["tracking"] == 0 else [t0]
+        if st["tracking"] and _text_w(t0, f0, st["tracking"] * st["size"]) > tc["max_width"]:
+            ws = t0.split()
+            tr = st["tracking"] * st["size"]
+            k = min(range(1, len(ws)), key=lambda k: max(_text_w(" ".join(ws[:k]), f0, tr),
+                                                        _text_w(" ".join(ws[k:]), f0, tr)))
+            parts = [" ".join(ws[:k]), " ".join(ws[k:])]
+    rows = []
+    for i, ln in enumerate(parts):
+        st = _line_style(tc, i, len(parts))
+        font = ImageFont.truetype(str(resolve_font(st["font"])), st["size"])
+        txt = ln.upper() if st["case"] == "upper" else ln
+        asc, desc = font.getmetrics()
+        rows.append((txt, font, st["tracking"] * st["size"], asc + desc))
+    gap = float(tc.get("line_gap", 0.18))
+    block_h = sum(h for *_, h in rows) + sum(int(h * gap) for *_, h in rows[:-1])
     top = int(tc["centre_y"] - block_h / 2)
+    ys, y = [], top
+    for *_, h in rows:
+        ys.append(y); y += h + int(h * gap)
+
+    def layer(fill):
+        im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(im)
+        for (txt, font, tr, _), yy in zip(rows, ys):
+            _draw_tracked(d, W / 2, yy, txt, font, tr, fill)
+        rule = int(tc.get("rule", 0))
+        if rule:
+            ry = top + block_h + int(tc.get("rule_gap", 22))
+            d.line([(W / 2 - rule / 2, ry), (W / 2 + rule / 2, ry)], fill=fill, width=2)
+        return im
+
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     if tc.get("shadow", 0):
-        sh = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-        d = ImageDraw.Draw(sh)
-        for i, ln in enumerate(lines):
-            d.text((W / 2, top + i * lh + 3), ln, font=font, fill=(0, 0, 0, 230), anchor="ma")
-        img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(tc["shadow"])))
-    d = ImageDraw.Draw(img)
-    for i, ln in enumerate(lines):
-        d.text((W / 2, top + i * lh), ln, font=font, fill=(255, 255, 255, 255), anchor="ma")
+        sh = layer((0, 0, 0, 230)).filter(ImageFilter.GaussianBlur(tc["shadow"]))
+        img = Image.alpha_composite(img, sh)
+    if tc.get("glow", 0):
+        g = layer((255, 255, 255, int(255 * float(tc.get("glow_strength", 0.6)))))
+        g = g.filter(ImageFilter.GaussianBlur(tc["glow"]))
+        img = Image.alpha_composite(img, g)
+    img = Image.alpha_composite(img, layer((255, 255, 255, 255)))
     img.save(path)
 
 

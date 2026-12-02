@@ -1,0 +1,133 @@
+1
+00:00:00,000 --> 00:00:02,630
+A river follows
+fluid dynamics.
+
+2
+00:00:03,580 --> 00:00:04,760
+That does not
+automatically
+
+3
+00:00:04,760 --> 00:00:06,930
+mean it is solving
+a problem.
+
+4
+00:00:08,280 --> 00:00:10,010
+To call something
+a computation,
+
+5
+00:00:10,380 --> 00:00:12,000
+we need to say
+what enters,
+
+6
+00:00:12,000 --> 00:00:13,040
+what changes,
+
+7
+00:00:13,040 --> 00:00:14,690
+and how
+an answer is read.
+
+8
+00:00:16,100 --> 00:00:17,430
+In 2002,
+
+9
+00:00:17,820 --> 00:00:18,980
+Wolfgang Maass
+and colleagues
+
+10
+00:00:18,980 --> 00:00:21,050
+proposed liquid
+state machines.
+
+11
+00:00:22,060 --> 00:00:22,900
+Inputs perturb
+
+12
+00:00:22,900 --> 00:00:24,650
+a recurrent
+neural circuit.
+
+13
+00:00:25,600 --> 00:00:27,320
+Its changing
+activity carries
+
+14
+00:00:27,320 --> 00:00:29,130
+traces of recent
+inputs,
+
+15
+00:00:29,520 --> 00:00:30,760
+and trained
+readouts extract
+
+16
+00:00:30,760 --> 00:00:32,470
+information for a task.
+
+17
+00:00:33,800 --> 00:00:35,970
+The liquid need not
+be literal water.
+
+18
+00:00:36,860 --> 00:00:37,980
+The important feature
+
+19
+00:00:37,980 --> 00:00:40,270
+is useful transient
+dynamics.
+
+20
+00:00:41,560 --> 00:00:42,740
+This gives
+computation
+
+21
+00:00:42,740 --> 00:00:43,980
+a form beyond
+
+22
+00:00:43,980 --> 00:00:46,410
+a sequence of settled
+internal states.
+
+23
+00:00:47,280 --> 00:00:49,100
+It does not establish
+that the universe
+
+24
+00:00:49,100 --> 00:00:51,290
+is one enormous
+computer.
+
+25
+00:00:52,740 --> 00:00:54,580
+Perhaps the mystery
+begins where
+
+26
+00:00:54,580 --> 00:00:56,730
+a physical change
+becomes an answer.
+
+27
+00:00:57,420 --> 00:01:00,080
+What must we specify
+before calling
+
+28
+00:01:00,080 --> 00:01:02,250
+a natural process
+a computation?

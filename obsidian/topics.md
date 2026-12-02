@@ -1005,6 +1005,8 @@ What must we specify before calling a natural process a computation?
 
 **11. Review log.** Brief completed; animation not built or rendered. Pending production checks: contact sheet with at least two frames per scene, native-resolution line inspection, caption/UI clearance, phone-size playback, sound-off test and timing against the actual recording. No production QA is claimed.
 
+- **Made:** reel 42, 2026-12-02
+
 
 ---
 

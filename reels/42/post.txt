@@ -1,0 +1,5 @@
+Can the Universe Compute Without a Computer?
+
+In 2002, Wolfgang Maass, Thomas Natschläger and Henry Markram proposed liquid state machines: inputs perturb a recurrent circuit, its changing activity holds traces of recent inputs, and a trained readout turns those traces into answers. The "liquid" is a dynamical analogy, not water, and the model says nothing about whether the cosmos computes. The answers in this visual are computed the same way: a readout trained on simulated ripples, right 94% of the time on sequences it had never seen.
+
+#liquidstatemachine #reservoircomputing #computation #neuroscience #philosophy
