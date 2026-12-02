@@ -9,6 +9,7 @@ also run them by hand from the synestharium folder.
     python3 reels/prod-pipeline/reel.py status [reels/17]               # which stage each reel is at, what's next
     python3 reels/prod-pipeline/reel.py check reels/17                  # QA the final render and post.txt
     python3 reels/prod-pipeline/reel.py made reels/17                   # add the Made line to its topic entry
+    python3 reels/prod-pipeline/reel.py prune [--days 7] [--dry-run]    # PERMANENTLY delete reel folders untouched that long
 
 TouchDesigner renders go in assets/td-inbox/. A reel that uses one moves it into its
 own folder, so the inbox only ever holds renders that haven't been used yet.
@@ -61,11 +62,17 @@ def reel_dir(arg):
     return d
 
 
+LAST_REEL = REELS / "last_reel.txt"     # highest reel number ever used: folders get pruned
+
+
 def cmd_init(args):
     nums = [int(p.name) for p in REELS.iterdir() if p.is_dir() and p.name.isdigit()]
+    if LAST_REEL.exists() and LAST_REEL.read_text().strip().isdigit():
+        nums.append(int(LAST_REEL.read_text().strip()))
     n = max(nums, default=0) + 1
     d = REELS / str(n)
     d.mkdir()
+    LAST_REEL.write_text(f"{n}\n")
     slug = slugify(args.topic)
     (d / "edit.toml").write_text(
         f"# Reel {n}: {args.topic}\n"
@@ -468,6 +475,49 @@ def cmd_check(args):
     sys.exit(1 if fails else 0)
 
 
+# ----------------------------------------------------------------------------- prune
+
+def last_activity(d):
+    """Newest modification time of the folder or anything in it."""
+    newest = d.stat().st_mtime
+    for root, dirs, fs in os.walk(d):
+        for name in dirs + fs:
+            try:
+                newest = max(newest, os.lstat(os.path.join(root, name)).st_mtime)
+            except FileNotFoundError:
+                pass
+    return newest
+
+
+def cmd_prune(args):
+    """Permanently delete reel folders nobody has touched for --days days."""
+    import datetime
+    import time
+    cutoff = time.time() - args.days * 86400
+    log = REELS / "prune.log"
+    removed = []
+    for d in sorted((p for p in REELS.iterdir() if p.name.isdigit()), key=lambda p: int(p.name)):
+        if d.is_symlink() or not d.is_dir() or d.resolve().parent != REELS.resolve():
+            continue                            # only real numbered folders directly in reels/
+        last = last_activity(d)
+        if last >= cutoff:
+            continue
+        age = (time.time() - last) / 86400
+        label = f"reel {d.name} ({reel_title(d) or 'untitled'}), untouched for {age:.1f} days"
+        if args.dry_run:
+            print(f"would delete {label}")
+            continue
+        shutil.rmtree(d)
+        removed.append(label)
+        print(f"deleted {label}")
+    if removed:
+        stamp = datetime.datetime.now().isoformat(timespec="seconds")
+        with open(log, "a", encoding="utf-8") as f:
+            f.writelines(f"{stamp}  deleted {r}\n" for r in removed)
+    elif not args.dry_run:
+        print(f"nothing to delete (no reel folder untouched for {args.days:g} days)")
+
+
 def main():
     ap = argparse.ArgumentParser(description="Synestharium reel steps")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -491,6 +541,10 @@ def main():
     p.add_argument("reel")
     p.add_argument("--entry", help="topic number, if the title doesn't match a heading")
     p.set_defaults(fn=cmd_made)
+    p = sub.add_parser("prune", help="permanently delete reel folders untouched for --days days")
+    p.add_argument("--days", type=float, default=7)
+    p.add_argument("--dry-run", action="store_true", help="only list what would be deleted")
+    p.set_defaults(fn=cmd_prune)
     args = ap.parse_args()
     args.fn(args)
 

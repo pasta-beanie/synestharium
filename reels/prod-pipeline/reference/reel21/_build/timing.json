@@ -1,0 +1,15 @@
+{
+ "narration_s": 65.655,
+ "narration_offset_s": 0.0,
+ "visual_s": 67.655,
+ "logo_s": 3.0,
+ "total_s": 70.655,
+ "width": 1080,
+ "height": 1920,
+ "fps": 60,
+ "caption_band_px": [
+  1350,
+  1449
+ ],
+ "words": "words.json (Whisper word times, narration clock)"
+}

@@ -22,7 +22,7 @@ copy is the lasting record, so made entries can be cleaned out of the vault).
 4. Writes phrase-by-phrase captions and works out the timing.
 5. Visual: if there's a TouchDesigner render in `assets/td-inbox/`, it takes the oldest one
    and moves it into the reel folder. If the inbox is empty, Claude Code builds the visual
-   in code (reel 21 is the reference), and **stops for your approval** of a low-res preview.
+   in code (reel 21 is the reference, kept in `reference/reel21/`), and **stops for your approval** of a low-res preview.
 6. Renders a preview with the Ethereal voice, music, captions and logo, and drafts the post
    caption (`post.txt`). **Stops for your approval.**
 7. Renders the final to `reels/<N>/out/`, checks it (`reel.py check`), and marks it made.
@@ -46,6 +46,7 @@ Run from the `synestharium` folder. A reel can be given as `reels/17` or just `1
 | `assemble.py reels/17 --preview` | 540×960 preview |
 | `assemble.py reels/17` | final, 1080×1920 at 60 fps |
 | `render_visual.py reels/17 [--preview \| --contact \| --stills 12,30]` | render a code-built visual from `visual/sim.py` |
+| `reel.py prune [--days 7] [--dry-run]` | **permanently** delete reel folders untouched for that long (runs daily) |
 
 All of these are `python3 reels/prod-pipeline/<script> ...`.
 
@@ -64,6 +65,13 @@ All of these are `python3 reels/prod-pipeline/<script> ...`.
 | `_build/` | working files: Whisper words, timing, and a record of what each render was made from |
 
 ## Safety nets
+
+- **Reel folders are temporary.** A daily scheduled task (`prune-old-reels`) runs
+  `reel.py prune`, which permanently deletes any numbered reel folder nobody has touched for
+  7 days: finals included, so download or upload what you need within the week. Git history
+  keeps each reel's script, captions, post text and visual code. `reels/last_reel.txt` keeps
+  reel numbers counting up, deletions are logged in `reels/prune.log`, and everything the
+  pipeline relies on lives in `prod-pipeline/` (see `reference/README.md`).
 
 - **Git.** The `synestharium` folder is a git repository. Pipeline code, configs, briefs, reel scripts,
   captions and post text are tracked; media and build output aren't (see `.gitignore`;

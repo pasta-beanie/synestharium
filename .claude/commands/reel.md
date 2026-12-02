@@ -100,6 +100,8 @@ python3 reels/prod-pipeline/reel.py visual reels/<N>
 
 Philosophy: quality comes from iterating in small steps, not from planning everything
 up front. Reel 21's kaleidoscope visual is the standard Ben approved: match or beat it.
+It lives in `reels/prod-pipeline/reference/reel21/` (see `reference/README.md`); numbered
+reel folders are deleted after a week, so never rely on one.
 
 **Work in small steps, never the whole visual in one go.** Each step should be one short
 read, one file edit or one render. Don't plan the full brief or the full sim in your head
@@ -120,11 +122,11 @@ Its docstring lists what `sim.py` must define (`W`, `H`, `DUR`, `TIMING`, `REEL`
 needs a change, make it in `render_visual.py` for every reel (keep the defaults
 unchanged unless Ben agrees), never in a per-reel copy.
 
-**Read only what you need from reel 21:**
-- In `reels/21/visual/sim.py`, read only the module docstring and the `dots(t)`
-  interface (roughly the first 60 lines). Don't read the rest.
-- Don't open `sim_mandala.py` or `sim_particles.py`, and don't read reel 21's
-  `brief.md` in full: skim its scene table at most.
+**Read only what you need from the reel 21 reference:**
+- In `reels/prod-pipeline/reference/reel21/visual/sim.py`, read only the module docstring
+  and the `dots(t)` interface (roughly the first 60 lines). Don't read the rest.
+- Don't read its `visual/brief.md` in full: skim its scene table at most.
+- To see the result, Read `reference/reel21/out/reel21_contact_sheet.png`.
 
 **Keep the scope small:** 3 to 4 visual elements, 3 to 5 scenes, and about 12 beats in
 the beat sheet. Fewer, clearer ideas beat many.
