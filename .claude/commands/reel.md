@@ -177,9 +177,10 @@ the whole thing against the brief:
 
 - Render a contact sheet with at least two frames per scene and Read it. Compare it to the
   brief, scene by scene: does each scene show its step clearly, does each element look the
-  same wherever it appears, can you see the cause and effect, are the scenes clearly
-  different from each other, and would the sound-off test pass? Is the first frame already
-  alive, do the satisfying moments land, is any stretch static for more than about 3 s?
+  same wherever it appears, can you see the cause and effect, does each scene develop the
+  one idea, and would the sound-off test pass? Is the first frame already alive and
+  legible, do the satisfying moments land and get a beat to register, is any stretch
+  outside those holds static for more than about 3 s?
   Fix what fails and render
   the sheet again. Note what you changed in the brief's **Review log**.
 - Look at one or two full-res stills too: line weight, grain and glow only show there.
@@ -202,7 +203,7 @@ for a minute, with no scenes, and the process behind the idea not legible withou
 - Put all code in `reels/<N>/visual/`. The only file you write at the top level of the reel
   folder is the finished `reels/<N>/visual.mp4`. Previews, stills and contact sheets stay
   inside `visual/`, because the assembler treats any video at the top level as the visual.
-- Silent, H.264, yuv420p, CRF 16 or lower, at the `width`, `height` and `fps` in
+- Silent, H.264, yuv420p10le (the v3 look's 10-bit intermediate; yuv420p for v2), CRF 16 or lower, at the `width`, `height` and `fps` in
   `timing.json`, and exactly `visual_s` seconds long.
 - If the topic entry has a **Visual direction**, that is the brief for the visual.
   Follow its concept. Everything below still applies.
@@ -213,14 +214,21 @@ for a minute, with no scenes, and the process behind the idea not legible withou
 - Layout: keep the focal point clear of the caption band (`caption_band_px` in
   `timing.json`) and of the platform UI (top 250 px, bottom 400 px). Captions sit
   mid-bottom, so the visual's centre of interest belongs above them.
-- Timing: use `words.json` to land key visual moments on key words of the script. The last
-  2 seconds after the narration should settle back toward the opening composition: the
-  assembler dissolves the end into frame one (`loop_xfade_s` in `timing.json`), so the reel
-  replays seamlessly. The closer the end already is to frame one, the cleaner the loop.
+- Timing: use `words.json` to land key visual moments on key words of the script. The
+  payoff lands and holds (about 1 s) before the last `loop_xfade_s` (in `timing.json`),
+  when the assembler dissolves the end into frame one; nothing important happens inside
+  the dissolve. Return to the opening composition only when returning is the idea (a
+  cycle, a recurrence, a reset); the closer the end is to frame one, the cleaner the loop.
+  Otherwise end on the payoff and set `[ending] mode = "logo"` in `edit.toml`.
 - Opening: frame one is the hook. Something large, bright and already moving: at least
   ~3% of the frame lit, visible motion within the first half second. Never an empty or
-  near-black frame. The title sits in `title_band_px` until `title_until_s`; keep the
-  focal point clear of it there. `reel.py check` measures this.
+  near-black frame. The title sits in `title_band_px` until `title_until_s`: the visual
+  must stay fully clear of it there (Ben's default since reel 45). Nothing lit, glow
+  included, from 30 px above the band to 45 px below it (the underline). Fit the opening
+  between the title and the caption band (hold a lower or smaller framing until the title
+  is gone, then ease into the main layout), and, when the reel loops, end on that same
+  framing.
+  `reel.py check` measures both and fails a visual that touches the title.
 - Sound: list the visual's key moments in `sim.py` as `BEATS` (6 to 12 of them: a shape
   closing, a split, a snap into symmetry). Each becomes a soft tone in the mix, so sound
   lands with motion. Mark beats only where something visibly happens.

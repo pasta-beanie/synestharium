@@ -13,12 +13,12 @@
             "state": {
               "type": "markdown",
               "state": {
-                "file": "topics.md",
+                "file": "The Human Condition.md",
                 "mode": "source",
                 "source": false
               },
               "icon": "lucide-file",
-              "title": "topics"
+              "title": "The Human Condition"
             }
           }
         ]
@@ -190,7 +190,11 @@
   },
   "active": "4974e6f5e5567d68",
   "lastOpenFiles": [
+    "The Digital Soul.md",
+    "Patterns of Existence.md",
+    "Beyond the Self.md",
     "topics.md",
+    "The Inner Universe.md",
     "file:/Users/ben/Library/CloudStorage/Dropbox/art/synestharium/topics.md",
     "Welcome.md"
   ]

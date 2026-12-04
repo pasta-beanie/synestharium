@@ -1,0 +1,69 @@
+1
+00:00:00,000 --> 00:00:03,010
+Your feed learns from choices
+it helped arrange.
+
+2
+00:00:04,420 --> 00:00:07,330
+A recommendation system
+selects what you see.
+
+3
+00:00:08,160 --> 00:00:10,150
+You choose
+from that selection.
+
+4
+00:00:11,040 --> 00:00:14,090
+Your choice then helps
+determine what appears next.
+
+5
+00:00:15,280 --> 00:00:18,390
+Allison Chaney and colleagues
+simulated this loop.
+
+6
+00:00:19,200 --> 00:00:21,000
+Consumption could become
+more alike
+
+7
+00:00:21,000 --> 00:00:24,950
+even when the users' underlying
+preferences stayed fixed.
+
+8
+00:00:26,260 --> 00:00:29,330
+That does not prove a platform
+has changed your desires.
+
+9
+00:00:30,440 --> 00:00:33,000
+It exposes a problem
+with treating every click
+
+10
+00:00:33,000 --> 00:00:35,890
+as independent evidence
+of what you wanted.
+
+11
+00:00:37,240 --> 00:00:40,620
+You may click another familiar
+video because it is there,
+
+12
+00:00:40,620 --> 00:00:42,770
+while alternatives
+never reach you.
+
+13
+00:00:43,980 --> 00:00:45,100
+How much
+of your portrait
+
+14
+00:00:45,100 --> 00:00:47,150
+comes from the options
+you were given?

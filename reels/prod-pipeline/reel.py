@@ -332,6 +332,7 @@ def entry_for(d, number=None):
 
 
 SCRIPT_HEAD = re.compile(r"^###\s+(script|narration)\s*$", re.I)
+META_LINE = re.compile(r"^\s*[-*]\s+\*\*[^*]+:\*\*")   # '- **Label:** value' metadata bullet
 
 
 def entry_script(lines, start, end):
@@ -343,6 +344,8 @@ def entry_script(lines, start, end):
     body = []
     for ln in lines[i + 1:end]:
         if ln.startswith("### ") or ln.startswith("## ") or ln.strip() == "---":
+            break
+        if META_LINE.match(ln):          # '- **Intellectual anchor:** ...' etc. is entry metadata
             break
         body.append(ln.rstrip("\n"))
     text = "\n".join(body)
@@ -528,6 +531,16 @@ def cmd_check(args):
         else:
             warn(f"weak opening: {om[0]:.1f}% of frame one lit, motion {om[1]:.2f} in the first 1.5 s "
                  f"(aim for >2.5% lit or >0.8 motion: something large and moving on frame one)")
+        if tm and tm.get("title_band_px"):
+            tc = title_clearance(f["visual"], tm, float(cfg["timing"].get("visual_in_s", 0)))
+            if tc is None:
+                warn("couldn't measure the title band")
+            elif tc[0] <= 0.2:
+                ok(f"title clear of the visual (peak {tc[0]:.2f}% of the title band lit, at {tc[1]:.1f} s)")
+            else:
+                fail(f"the visual overlaps the title: {tc[0]:.1f}% of the title band lit at {tc[1]:.1f} s "
+                     f"(keep everything, glow included, out of rows {tc[2]}-{tc[3]} px until "
+                     f"{tm['title_until_s']:.1f} s: move or shrink the opening, or set [title] centre_y)")
     nw = script_words(d)
     if nw is not None:
         if nw > 110:
@@ -640,6 +653,26 @@ def opening_metrics(visual, vis_in=0.0):
     lit = float((fr[0] > 40).mean() * 100)
     motion = float(np.mean([np.abs(fr[i + 1] - fr[i]).mean() for i in range(3)]))
     return round(lit, 2), round(motion, 3)
+
+
+TITLE_MARGIN_PX = (30, 45)   # above / below title_band_px (below covers the underline)
+
+
+def title_clearance(visual, tm, vis_in=0.0):
+    """Peak % of the title band (plus margins) lit (>40 of 255) while the title is on screen.
+    Returns (peak %, time of peak, band top px, band bottom px)."""
+    H = int(tm.get("height", 1920))
+    y0 = max(int(tm["title_band_px"][0]) - TITLE_MARGIN_PX[0], 0)
+    y1 = min(int(tm["title_band_px"][1]) + TITLE_MARGIN_PX[1], H)
+    until = float(tm.get("title_until_s", 3.3))
+    ts = [0.03] + [until * k / 6 for k in range(1, 7)]
+    fr = gray_frames(visual, [vis_in + t for t in ts])
+    if any(x is None for x in fr):
+        return None
+    r0, r1 = int(y0 / H * 480), int(np.ceil(y1 / H * 480))
+    vals = [float((x[r0:r1] > 40).mean() * 100) for x in fr]
+    i = int(np.argmax(vals))
+    return round(vals[i], 2), ts[i], y0, y1
 
 
 def script_words(d):

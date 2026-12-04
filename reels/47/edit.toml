@@ -1,0 +1,9 @@
+# Reel 47: Certainty Is the Enemy of Curiosity
+# Topic entry: 65
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "47_certainty_is_the_enemy_of_curiosity"
+
+[title]
+text = "Certainty Is the Enemy of Curiosity"

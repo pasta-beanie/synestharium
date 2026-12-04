@@ -1,0 +1,9 @@
+# Reel 49: Memory Does Not Require a Brain
+# Topic entry: 25
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "49_memory_does_not_require_a_brain"
+
+[title]
+text = "Memory Does Not Require a Brain"

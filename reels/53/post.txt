@@ -1,0 +1,5 @@
+Who Owns the Information Inside Your Brain?
+
+In 2023, Jerry Tang, Alexander Huth and colleagues decoded the gist of stories from fMRI scans of three volunteers. Each decoder needed about 16 hours of training data from one person, failed on anyone else, and could be resisted by thinking of something else. "I don't have my driver's license yet" came back as "She has not even started to learn to drive yet." The authors themselves called for rules to protect mental privacy.
+
+#braindecoding #mentalprivacy #neuroethics #neuroscience #philosophy

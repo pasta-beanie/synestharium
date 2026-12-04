@@ -10,8 +10,9 @@ assets = "../../assets"
 width = 1080
 height = 1920
 fps = 60
-crf = 16                  # H.264 quality (lower = better)
-preset = "veryfast"       # "slow" for a slightly smaller file at the same quality
+crf = 15                  # H.264 quality (lower = better)
+preset = "slow"           # previews always use veryfast
+tune = "grain"            # x264 -tune: keeps the fine grain and dark gradients intact ("" = none)
 audio_bitrate = "320k"
 
 [preview]
@@ -78,9 +79,45 @@ glow_strength = 0.5
 rule = 110                # hairline under the title, px wide (0 = off)
 max_width = 900
 centre_y = 470
+backdrop = 0.0            # soft obsidian pill behind the title, opacity (0 = off)
 hold_s = 2.8              # fully visible from frame one for this long
 fade_s = 0.5
 shadow = 10
+
+[typography]
+# Kerning: letter pairs spaced as the font intends (AV, TO, WA ...), measured with skia-python
+# and drawn with Pillow. false = the v2 spacing (each letter's own advance only).
+kerning = true
+
+[hud]
+# A minimal instrument layer (hud.py): corner hairlines, timecode, chapter + progress hairline,
+# and live readouts from the visual (sim.py READOUTS(t) -> [(label, value), ...]). Off by
+# default: Synestharium's bar is a compact figure in a lot of empty black.
+enabled = false
+opacity = 0.25            # hairlines
+label_alpha = 0.45
+value_alpha = 0.8
+font = "fonts/PublicSans-Regular.ttf"
+size = 18
+tracking = 0.16           # em
+fps = 4                   # how often the band and readouts update
+margin_x = 72             # px from the left / right edge
+top = 300                 # px from the top (clear of the platform's top UI)
+bottom = 430              # px from the bottom (clear of the platform's bottom UI)
+bracket = 28              # corner bracket arm, px
+band = "top"              # timecode + progress: "top" (under the top brackets, clear of the
+                          # captions) or "bottom"
+timecode = true
+progress = true
+readouts = true
+number_format = "{:+.3f}"
+
+[hud.landscape]           # applied when the frame is wider than tall (YouTube)
+band = "bottom"
+margin_x = 64
+top = 60
+bottom = 60
+size = 16
 
 [logo]
 file = "{assets}/seed-of-life.mp4"
@@ -109,6 +146,8 @@ max_lines = 2             # a phrase that needs more lines becomes two captions
 hold_s = 0.35             # how long a caption stays after its last word
 bridge_gap_s = 0.6        # gaps shorter than this are bridged (no flicker between phrases)
 shadow = 6                # 0 = off. Otherwise a soft shadow radius in px
+backdrop = 0.0            # soft obsidian pill behind each line, opacity (0 = off): for type
+                          # over bright bloom. backdrop_blur = its softness in px
 
 [ethereal]
 # Approximation of CapCut's "Ethereal" voice filter, dialled back (wet 0.22, 2.0 s tail;

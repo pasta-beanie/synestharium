@@ -1,0 +1,9 @@
+# Reel 57: A Perfect World Might Be an Empty One
+# Topic entry: 76
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "57_a_perfect_world_might_be_an_empty_one"
+
+[title]
+text = "A Perfect World Might Be an Empty One"

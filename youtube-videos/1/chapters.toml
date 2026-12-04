@@ -1,0 +1,37 @@
+# Chapters, in order. Each starts at the first word of `starts` (matched against
+# script.txt). Titles come from the script's headings. See youtube.py's docstring.
+
+[[chapter]]
+title = "The Invisible Architect"
+starts = "There is something unsettling about the human"
+visual = "ch01.py"
+
+[[chapter]]
+title = "The Machinery of Meaning"
+starts = "Imagine walking through a forest. Something moves"
+visual = "ch02.py"
+
+[[chapter]]
+title = "When the World Becomes Personal"
+starts = "In 2003, psychiatrist Shitij Kapur proposed an"
+visual = "ch03.py"
+
+[[chapter]]
+title = "Revelation and Disintegration"
+starts = "Throughout human history, people have reported experiences"
+visual = "ch04.py"
+
+[[chapter]]
+title = "The Social Construction of Normality"
+starts = "Imagine being born into a different century."
+visual = "ch05.py"
+
+[[chapter]]
+title = "The Problem of Certainty"
+starts = "Human beings do not simply possess beliefs."
+visual = "ch06.py"
+
+[[chapter]]
+title = "Returning to the World"
+starts = "At the beginning of this film, we"
+visual = "ch07.py"

@@ -1,0 +1,102 @@
+# Synestharium long-form YouTube defaults (youtube.py).
+# Layered: defaults.toml (the reel template) < this file < the video's own edit.toml.
+# Only what differs from a reel is here. Paths are relative to this folder.
+
+[output]
+width = 1920
+height = 1080
+fps = 30                  # 60 doubles the render time (~40 min -> ~80 min for 25 min of video)
+crf = 17
+preset = "medium"
+audio_bitrate = "320k"
+
+[preview]
+width = 960
+height = 540
+fps = 24
+crf = 26
+
+[timing]
+tail_s = 12.0             # visual runs this long after the last word: room for YouTube's end screen
+narration_offset_s = 1.5  # a breath of visual before the first word
+fade_out_s = 3.0          # the picture fades to black over the last seconds
+
+[chapters]
+xfade_s = 3.0             # crossfade between chapter visuals, centred on each chapter's first word
+min_s = 10.0              # YouTube ignores chapter lists with a chapter shorter than 10 s
+
+[chapter_cards]
+# Each chapter's title appears small in the top-left corner as its first word is spoken.
+enabled = true
+font = "fonts/PublicSans-Medium.ttf"
+size = 24
+case = "upper"
+tracking = 0.24
+x = 110                   # left edge, px
+y = 96                    # top edge, px
+hold_s = 4.0
+fade_s = 0.8
+opacity = 0.85
+numbered = true           # "II   THE TITLE"
+
+[music]
+# Played in order and repeated, each joined to the next with a crossfade.
+files = ["{assets}/waves.mp3"]
+crossfade_s = 6.0
+gain_db = -14.0           # a little lower than a reel: 25 minutes of bed should sit back
+duck_db = 4.0
+fade_in_s = 2.0
+fade_out_s = 6.0
+
+[tones]
+gain_db = -24.0           # beats are sparser and quieter in long-form
+
+[mix]
+target_lufs = -14.0       # YouTube normalises to about -14 LUFS
+
+[title]
+# Ben's title, verbatim, on screen from frame one.
+centre_y = 300
+size = 52
+max_width = 1400
+hold_s = 4.5
+fade_s = 0.8
+rule = 140
+
+[captions]
+# Ben, after video 1's first preview: smaller and lighter than the reel captions
+font = "fonts/PublicSans-Regular.ttf"
+size = 27
+centre_y = 950
+max_width = 1300
+max_lines = 2
+glow = 6
+shadow = 6
+
+[watermark]
+enabled = true
+width_px = 64
+opacity = 0.28
+x = 1800                  # centre of the mark, px from the left
+centre_y = 96
+
+[thumbnail]
+width = 1280
+height = 720
+font = "fonts/PublicSans-SemiBold.ttf"
+size = 92                 # shrinks to fit max_width
+case = "upper"
+tracking = 0.08
+max_width = 1120
+max_lines = 3
+glow = 22
+glow_strength = 0.7
+darken = 0.55             # how much the frame behind the text is darkened (0 = none)
+
+[whisper]
+model = "small.en"
+compute_type = "int8"
+
+[render]
+motion_blur = 4           # full render; the preview uses 1
+crf = 15                  # chapter segments, before captions and titles go on

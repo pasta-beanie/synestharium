@@ -1,0 +1,86 @@
+1
+00:00:00,000 --> 00:00:03,170
+Your brain scan can become
+someone else's sentence.
+
+2
+00:00:04,760 --> 00:00:06,170
+In 2023,
+
+3
+00:00:06,520 --> 00:00:07,660
+Jerry Tang and colleagues
+
+4
+00:00:07,660 --> 00:00:09,440
+reconstructed
+aspects of meaning
+
+5
+00:00:09,440 --> 00:00:11,220
+from brain activity
+recorded
+
+6
+00:00:11,220 --> 00:00:13,910
+while participants
+listened to stories.
+
+7
+00:00:14,960 --> 00:00:16,840
+Their system used
+an MRI scanner
+
+8
+00:00:16,840 --> 00:00:19,690
+and extensive training
+with each person.
+
+9
+00:00:21,180 --> 00:00:23,670
+Cooperation mattered during
+training and decoding.
+
+10
+00:00:24,980 --> 00:00:28,230
+This was not unrestricted
+access to private thought.
+
+11
+00:00:29,580 --> 00:00:32,160
+Murakami imagines
+a brain used to process
+
+12
+00:00:32,160 --> 00:00:35,230
+information its owner
+cannot inspect.
+
+13
+00:00:36,400 --> 00:00:39,670
+Real research raises a more
+immediate ethical question:
+
+14
+00:00:40,360 --> 00:00:41,680
+consent to recording need not
+
+15
+00:00:41,680 --> 00:00:43,990
+mean consent
+to every later use.
+
+16
+00:00:45,140 --> 00:00:47,500
+Imagine agreeing
+to help a study,
+
+17
+00:00:47,500 --> 00:00:50,050
+then discovering a new
+purpose for your data.
+
+18
+00:00:51,320 --> 00:00:53,750
+Who should get to decide
+what happens next?

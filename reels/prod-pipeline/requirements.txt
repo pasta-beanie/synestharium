@@ -17,4 +17,5 @@ tokenizers==0.23.3
 huggingface-hub==2.2.0
 onnxruntime==1.32.0
 moderngl==5.13.0
+skia-python==144.1        # kerning for captions and titles (typeset.py); optional: without it text isn't kerned
 glcontext==3.1.0

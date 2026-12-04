@@ -36,3 +36,6 @@ reels/prune.log
 
 # ...but keep the reference reel's timing and words, which its sim.py needs
 !reels/prod-pipeline/reference/*/_build/
+
+# Keyframe contact sheets (render_visual --contact-sheet, youtube.py contact-sheet)
+debug_frames/
