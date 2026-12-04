@@ -12,6 +12,8 @@ Every video lives in youtube-videos/<N>/ (never pruned). Run from the synesthari
     python3 reels/prod-pipeline/youtube.py captions <N> [--recaption]  Whisper -> captions.srt, timing, chapters
     python3 reels/prod-pipeline/youtube.py chapters <N>               resolve chapters.toml against the narration
     python3 reels/prod-pipeline/youtube.py contact <N> [--chapter 3] [--per 6] [--times 0,12]
+    python3 reels/prod-pipeline/youtube.py contact-sheet <N> [--scene ch03]   full-res 0/25/50/75/100%
+                                                       keyframes per chapter -> debug_frames/ + inspection
     python3 reels/prod-pipeline/youtube.py stills <N> --at 95,600 [--full-res]       video-clock times
     python3 reels/prod-pipeline/youtube.py render <N> --preview [--chapter 3]          960x540 visual
     python3 reels/prod-pipeline/youtube.py render <N> [--chapter 3]                    full visual.mp4
@@ -91,6 +93,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
 import assemble as A          # noqa: E402  (captions, title, watermark, Whisper, loudness)
 import render_visual as RV    # noqa: E402  (the shared GPU renderer)
+import contact_sheet as A_CS  # noqa: E402  (keyframe sheets + self-inspection)
 
 ROOT = HERE.parent.parent
 VIDEOS = ROOT / "youtube-videos"
@@ -737,6 +740,38 @@ def cmd_contact(args):
     out.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(out)
     print(f"wrote {out}")
+
+
+def cmd_contact_sheet(args):
+    """Full-res keyframes at 0/25/50/75/100 % of each chapter (or --scene chNN[,chMM]) with
+    the full render's motion blur, into <video>/debug_frames/ with a grid and inspect.json."""
+    d = video_dir(args.video)
+    cfg = load_config(d)
+    o = cfg["output"]
+    V = Video(d, cfg, o["width"], o["height"], int(cfg["render"]["motion_blur"]))
+    T = {**V.timing, "height": o["height"]}
+    fps = int(o["fps"])
+    sel = range(len(V.ch))
+    if args.scene:
+        sel = [int(x.strip().lower().removeprefix("ch")) - 1 for x in args.scene.split(",")]
+        bad = [k + 1 for k in sel if not 0 <= k < len(V.ch)]
+        if bad:
+            sys.exit(f"no chapter {bad} (the video has {len(V.ch)})")
+    rows = []
+    for k in sel:
+        ch = V.ch[k]
+        frames = []
+        for pct, t in zip(A_CS.PCTS, A_CS.keyframe_times(ch["start_s"], ch["end_s"], fps)):
+            i = round(t * fps)
+            img = V.frame(i / fps, i, fps)
+            frames.append((pct, i / fps, img, A_CS.inspect(img, T, i / fps, o["height"] / V.timing["height"],
+                                                          RV.look_of(V.sim(k)))))
+        rows.append((f"ch{k + 1:02} {ch['title']}", frames))
+    name = "contact_sheet.png" if not args.scene else \
+        f"contact_sheet_{'-'.join(f'ch{k + 1:02}' for k in sel)}.png"
+    A_CS.save(d / "debug_frames", rows, T, name)
+    for k in list(V.rends):
+        V.rends.pop(k).release()
 
 
 def cmd_stills(args):
@@ -1456,6 +1491,8 @@ def main():
     p = sub.add_parser("chapters"); p.add_argument("video"); p.set_defaults(fn=cmd_chapters)
     p = sub.add_parser("contact"); p.add_argument("video"); p.add_argument("--chapter")
     p.add_argument("--per", type=int, default=6); p.add_argument("--times"); p.set_defaults(fn=cmd_contact)
+    p = sub.add_parser("contact-sheet"); p.add_argument("video"); p.add_argument("--scene")
+    p.set_defaults(fn=cmd_contact_sheet)
     p = sub.add_parser("stills"); p.add_argument("video"); p.add_argument("--at", required=True)
     p.add_argument("--full-res", action="store_true"); p.set_defaults(fn=cmd_stills)
     p = sub.add_parser("render"); p.add_argument("video"); p.add_argument("--preview", action="store_true")

@@ -8,6 +8,8 @@ A reel's visual is just its own reels/<N>/visual/sim.py; this file draws it:
     python3 reels/prod-pipeline/render_visual.py reels/<N> --contact --times 0,4.5,9
     python3 reels/prod-pipeline/render_visual.py reels/<N> --stills 18,30       stills (540x960; --full-res for 1080x1920)
     python3 reels/prod-pipeline/render_visual.py reels/<N> --preview            540x960@30 silent preview + contact sheet
+    python3 reels/prod-pipeline/render_visual.py reels/<N> --contact-sheet      0/25/50/75/100% keyframes at full
+                                                                                res -> reels/<N>/debug_frames/ + inspection
     python3 reels/prod-pipeline/render_visual.py reels/<N>                      full render: reels/<N>/visual.mp4
 
 Previews, stills and contact sheets go to reels/<N>/visual/out/. Every run also writes
@@ -91,6 +93,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 import audio  # noqa: E402  (AUDIO envelopes for sims)
+import contact_sheet as CS  # noqa: E402  (keyframe sheets + self-inspection)
 
 GLOW = 4.0          # scene px
 PAD = 14.0          # minimum quad half-size, scene px (grows with a dot's radius)
@@ -958,6 +961,25 @@ def contact(sim, out_dir, times=None):
     print(f"wrote {path}")
 
 
+def keyframe_sheet(sim, reel, subframes):
+    """--contact-sheet: five full-res keyframes (0/25/50/75/100 %) with the full render's
+    motion blur into reel/debug_frames/, a labelled grid and inspect.json (see
+    contact_sheet.py for what is measured)."""
+    T = sim.TIMING
+    fps = int(T.get("fps", 60))
+    r = Renderer(sim, sim.W, sim.H, subframes)
+    frames = []
+    try:
+        for pct, t in zip(CS.PCTS, CS.keyframe_times(0.0, sim.DUR, fps)):
+            i = round(t * fps)
+            img = r.frame(i / fps, i, fps)
+            frames.append((pct, i / fps, img, CS.inspect(img, {**T, "height": sim.H}, i / fps, 1.0, look_of(sim))))
+    finally:
+        r.release()
+    return CS.save(reel / "debug_frames", [(f"{reel.name} ({look_of(sim)})", frames)],
+                   {**T, "height": sim.H}, f"contact_sheet{look_tag(sim)}.png")
+
+
 def stills(sim, out_dir, times, full, subframes):
     w, h = (sim.W, sim.H) if full else (540, 960)
     r = Renderer(sim, w, h, subframes)
@@ -1000,6 +1022,8 @@ def main():
     ap.add_argument("--look", choices=["v2", "v3"], help="override sim.LOOK (v3: HDR monochrome core)")
     ap.add_argument("--look-param", action="append", default=[], metavar="KEY=VALUE",
                     help="override one v3 look parameter, e.g. --look-param bloom=1.2 (repeatable)")
+    ap.add_argument("--contact-sheet", action="store_true",
+                    help="0/25/50/75/100%% keyframes at full res + inspection -> debug_frames/")
     ap.add_argument("--eight-bit", action="store_true",
                     help="v3: encode visual.mp4 8-bit instead of the 10-bit intermediate")
     a = ap.parse_args()
@@ -1021,7 +1045,9 @@ def main():
         print(f"  {nb} beats -> visual/beats.json")
     if write_readouts(sim, reel):
         print("  READOUTS -> visual/readouts.json (shown when [hud] enabled)")
-    if a.contact:
+    if a.contact_sheet:
+        keyframe_sheet(sim, reel, mb)
+    elif a.contact:
         contact(sim, out_dir, floats(a.times) if a.times else None)
     elif a.stills:
         stills(sim, out_dir, floats(a.stills), a.full_res, mb)
