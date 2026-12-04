@@ -35,7 +35,8 @@ Optional in sim.py
     BLOOM       strength of the wide soft bloom (default 0.35; 0 = off, the v1 look)
     BLOOM_RADIUS  bloom spread in full-res px (default 28)
     MOTION_BLUR subframes per frame in the full render (default 4; 1 = off, the v1 look)
-    SHUTTER     fraction of a frame the shutter is open for motion blur (default 0.5)
+    SHUTTER     fraction of a frame the shutter is open for motion blur (default 0.5;
+                1.0 in v3 with trails, so the streaks of consecutive frames join up)
     LOOK        "v2" (default: the look described below) or "v3": the HDR monochrome core.
     LOOK_PARAMS dict of v3 knobs, overriding V3_DEFAULTS (see there). v3 only.
 
@@ -51,7 +52,12 @@ Depth (any look): dots(t) may return a 5th column z, and lines(t) a 7th (z for b
     or 7th and 8th (z0, z1), in scene px from the focal plane, + further away. With
     LOOK_PARAMS fog / size_fog, light falls off as exp(-fog*z) and size and glow as
     exp(-size_fog*z) (clamped to depth_max in front), so near geometry is bright and full,
-    far geometry recedes into charcoal. v3 does it per pixel (along a line too); v2 folds
+    far geometry recedes into charcoal.
+
+Phosphor trails (v3): LOOK_PARAMS trail_s > 0 keeps an afterimage of moving light that
+    halves every trail_s seconds (fast particles, Lissajous heads, waveforms leave decaying
+    streaks; still geometry is unchanged). Frames rendered out of order are warmed up from
+    the frames before them, so contact sheets and stills match the video. v3 does it per pixel (along a line too); v2 folds
     it into intensity and radius on the CPU.
 
 Deterministic: frame i is rendered at t = i / fps (motion blur samples fixed offsets around
@@ -242,6 +248,8 @@ V3_DEFAULTS = {
     "depth_max": 3.0,        # most a point in front of the focal plane (z < 0) can grow by
     "vignette": 0.15,        # how much the corners darken
     "grain": 0.008,          # +- grain amplitude, display units
+    "trail_s": 0.0,          # phosphor persistence: half-life of an afterimage in s (0 = off)
+    "trail_strength": 1.0,   # how bright trails are next to the live image (0..1)
 }
 
 V3_PROFILE = """
@@ -415,6 +423,24 @@ void main(){
 }
 """
 
+V3_TRAIL_FRAG = """
+#version 330
+in vec2 uv;
+uniform sampler2D uCur;         // this frame's light
+uniform sampler2D uPrev;        // the persistence history
+uniform float uDecay;           // per frame
+uniform float uStrength;
+layout(location = 0) out float hist;
+layout(location = 1) out float scene;
+void main(){
+  ivec2 p = ivec2(gl_FragCoord.xy);
+  float c = texelFetch(uCur, p, 0).r;
+  float h = max(c, texelFetch(uPrev, p, 0).r * uDecay);   // phosphor: holds the peak, decays
+  hist = h;
+  scene = c + uStrength * (h - c);
+}
+"""
+
 V3_POST_FRAG = """
 #version 330
 in vec2 uv;
@@ -498,6 +524,9 @@ class Renderer:
         self.sub = max(1, int(subframes))
         self.shutter = float(getattr(sim, "SHUTTER", SHUTTER))
         self.look = look_of(sim, look)
+        if (self.look == "v3" and not hasattr(sim, "SHUTTER")
+                and float(v3_params(sim, look_params)["trail_s"]) > 0):
+            self.shutter = 1.0     # trails: an open shutter makes consecutive frames' streaks join
         ctx = self.ctx = moderngl.create_standalone_context()
         if self.look == "v3":
             self.p = v3_params(sim, look_params)
@@ -575,6 +604,23 @@ class Renderer:
         self.acc.filter = lin
         self.acc.repeat_x = self.acc.repeat_y = False
         self.afbo = ctx.framebuffer(color_attachments=[self.acc])
+        self.scene_tex = self.acc
+        self.trail_s = max(0.0, float(p["trail_s"]))
+        if self.trail_s > 0:
+            # ping-pong history + the composited scene, written together (two attachments)
+            self.trail = ctx.program(vertex_shader=QUAD_VERT, fragment_shader=V3_TRAIL_FRAG)
+            self.tvao = ctx.simple_vertex_array(self.trail, self.quad, "pos")
+            self.trail["uCur"].value = 0
+            self.trail["uPrev"].value = 1
+            self.trail["uStrength"].value = float(p["trail_strength"])
+            self.hist = [ctx.texture((w, h), 1, dtype="f2") for _ in range(2)]
+            self.scene_tex = ctx.texture((w, h), 1, dtype="f2")
+            for t in self.hist + [self.scene_tex]:
+                t.filter = lin
+                t.repeat_x = t.repeat_y = False
+            self.tfbo = [ctx.framebuffer(color_attachments=[hh, self.scene_tex]) for hh in self.hist]
+            self.hi = 0                      # index of the current history
+            self.hist_t = self.hist_fps = None
         self.pre = ctx.program(vertex_shader=QUAD_VERT, fragment_shader=V3_PREFILTER_FRAG)
         self.down = ctx.program(vertex_shader=QUAD_VERT, fragment_shader=V3_DOWN_FRAG)
         self.up = ctx.program(vertex_shader=QUAD_VERT, fragment_shader=V3_UP_FRAG)
@@ -675,13 +721,48 @@ class Renderer:
         # Make this renderer's context current: with several renderers alive (youtube.py's
         # chapter crossfades), GL calls otherwise go to whichever context was created last.
         with self.ctx:
-            gain = self._accumulate(t, fps)
+            if self.look == "v3" and self.trail_s > 0:
+                gain = self._trail_frame(t, fps)
+            else:
+                gain = self._accumulate(t, fps)
             if self.look == "v3":
                 self._post_v3(gain * self.gain * float(self.p["exposure"]), fidx)
             else:
                 self._post_v2(gain, fidx)
             buf = np.frombuffer(self.ofbo.read(components=1, alignment=1), dtype=np.uint8)
         return np.ascontiguousarray(buf.reshape(self.h, self.w)[::-1])
+
+    # ---- phosphor trails (v3): stateful, so frames out of order are warmed up
+    def _trail_step(self, t, fps):
+        gain = self._accumulate(t, fps)
+        nxt = 1 - self.hi
+        self.tfbo[nxt].use()
+        self.acc.use(0)
+        self.hist[self.hi].use(1)
+        self.trail["uDecay"].value = 0.5 ** (1.0 / (self.trail_s * fps))
+        self.tvao.render(moderngl.TRIANGLE_STRIP)
+        self.hi = nxt
+        return gain
+
+    def _trail_frame(self, t, fps):
+        """Draw frame t with its trail. Consecutive frames (t = previous + 1/fps) carry the
+        history on; any other t (contact sheets, stills, a segment starting mid-video)
+        clears it and replays the frames before t until older light is under 1/1024, so a
+        frame looks the same however it was reached."""
+        step = 1.0 / fps
+        if not (self.hist_t is not None and self.hist_fps == fps
+                and abs(t - self.hist_t - step) < 1e-6):
+            for fbo in self.tfbo:
+                fbo.clear(0, 0, 0, 0)
+            n = math.ceil(10 * self.trail_s * fps)          # 10 half-lives
+            n = min(n, int(4 * fps))                         # at most 4 s of replay
+            if t >= 0:
+                n = min(n, int(math.floor(t * fps + 1e-6)))  # nothing before the start
+            for k in range(n, 0, -1):
+                self._trail_step(t - k * step, fps)
+        gain = self._trail_step(t, fps)
+        self.hist_t, self.hist_fps = t, fps
+        return gain
 
     def _post_v2(self, gain, fidx):
         if self.bloom_k > 0:
@@ -702,7 +783,7 @@ class Renderer:
     def _post_v3(self, expo, fidx):
         bloom = float(self.p["bloom"]) > 0
         if bloom:
-            src = self.acc
+            src = self.scene_tex
             for k, (tex, fbo) in enumerate(self.d):          # threshold + dual-Kawase down
                 fbo.use(); src.use(0)
                 prog, vao = (self.pre, self.prevao) if k == 0 else (self.down, self.dvao)
@@ -720,8 +801,8 @@ class Renderer:
                 src = tex
             self.bloom_tex = src
         self.ofbo.use()
-        self.acc.use(0)
-        (self.bloom_tex if bloom else self.acc).use(1)
+        self.scene_tex.use(0)
+        (self.bloom_tex if bloom else self.scene_tex).use(1)
         self.post["uBloomK"].value = (float(self.p["bloom"]) / self.levels) if bloom else 0.0
         self.post["uExpo"].value = expo
         self.post["uFrame"].value = int(fidx) & 0xFFFFFFFF
