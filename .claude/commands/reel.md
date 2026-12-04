@@ -202,7 +202,7 @@ for a minute, with no scenes, and the process behind the idea not legible withou
 - Put all code in `reels/<N>/visual/`. The only file you write at the top level of the reel
   folder is the finished `reels/<N>/visual.mp4`. Previews, stills and contact sheets stay
   inside `visual/`, because the assembler treats any video at the top level as the visual.
-- Silent, H.264, yuv420p, CRF 16 or lower, at the `width`, `height` and `fps` in
+- Silent, H.264, yuv420p10le (the v3 look's 10-bit intermediate; yuv420p for v2), CRF 16 or lower, at the `width`, `height` and `fps` in
   `timing.json`, and exactly `visual_s` seconds long.
 - If the topic entry has a **Visual direction**, that is the brief for the visual.
   Follow its concept. Everything below still applies.

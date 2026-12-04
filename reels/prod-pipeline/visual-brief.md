@@ -116,7 +116,9 @@ the 0.64x layout.
 
 Render approach, how scenes are switched or blended, rough cost per frame, what is reused.
 The shared renderer draws `dots(t)` and optional `lines(t)` (soft capsules for strokes and
-connections), with bloom and motion blur on by default (`BLOOM`, `MOTION_BLUR` in sim.py).
+connections), with bloom and motion blur on by default (`BLOOM`, `MOTION_BLUR` in sim.py),
+in the v3 look by default (HDR light, filmic roll-off, obsidian floor, grain; `LOOK = "v2"`
+for the previous look, `LOOK_PARAMS` for its knobs: see render_visual.py).
 
 ## 10. Risks
 

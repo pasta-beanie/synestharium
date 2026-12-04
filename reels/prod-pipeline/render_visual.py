@@ -45,12 +45,15 @@ Optional in sim.py
     MOTION_BLUR subframes per frame in the full render (default 4; 1 = off, the v1 look)
     SHUTTER     fraction of a frame the shutter is open for motion blur (default 0.5;
                 1.0 in v3 with trails, so the streaks of consecutive frames join up)
-    LOOK        "v2" (default: the look described below) or "v3": the HDR monochrome core.
+    LOOK        "v3" (default: the HDR monochrome core described below) or "v2": the
+                previous look (8-bit additive light, Gaussian bloom, pure black).
     LOOK_PARAMS dict of v3 knobs, overriding V3_DEFAULTS (see there). v3 only.
 
-The v3 look (opt-in, LOOK = "v3" or --look v3)
-    Intensities are linear light on a value budget: 0.02-0.06 substrate, 0.12-0.30
-    secondary structure, 0.65-1.0 hero geometry, 1.2-4+ energy peaks. They accumulate in an
+The v3 look (default; LOOK = "v2" or --look v2 for the old one)
+    Sim intensities map to linear light as exposure x I^intensity_gamma (1.5 x I^1.8 by
+    default, so sims written for v2 land on the value budget): I ~0.1-0.2 substrate
+    (light 0.02-0.08), 0.3-0.5 secondary structure (0.17-0.44), 0.7-0.9 hero geometry
+    (0.8-1.25), 1.0-2.0+ energy peaks (1.5-5). Light accumulates in an
     R16F buffer; light above BLOOM threshold feeds a 5-level dual-Kawase bloom (tight core +
     wide haze); then a soft vignette, a filmic shoulder (highlights roll into silver-white,
     never a hard clip), a neutral obsidian floor (never pure black), sRGB encoding, and
@@ -245,11 +248,11 @@ void main(){
 # ----------------------------------------------------------------------------- v3 look
 
 V3_DEFAULTS = {
-    "exposure": 1.0,         # scene light multiplier (after the sim's own gain)
+    "exposure": 1.5,         # scene light multiplier (after the sim's own gain)
     "halo": 0.5,             # per-dot halo strength (the bloom carries the wide glow)
-    "intensity_gamma": 1.0,  # sim intensity -> linear light as I^gamma. 1 for sims written
-                             # on the v3 value budget; ~2 for sims tuned on the v2 look
-    "bloom": 0.8,            # bloom strength
+    "intensity_gamma": 1.8,  # sim intensity -> linear light as I^gamma: 1.8 keeps dim
+                             # substrate dark and lets heroes and peaks reach the bloom
+    "bloom": 0.6,            # bloom strength
     "bloom_threshold": 0.95, # light above this (linear) blooms
     "bloom_knee": 0.5,       # soft knee around the threshold
     "bloom_levels": 5,       # mip levels: more = wider haze
@@ -514,8 +517,8 @@ def load_sim(reel: Path):
 
 
 def look_of(sim, look=None):
-    """The look to draw sim with: an explicit override, else sim.LOOK, else "v2"."""
-    lk = (look or getattr(sim, "LOOK", "v2") or "v2").lower()
+    """The look to draw sim with: an explicit override, else sim.LOOK, else "v3"."""
+    lk = (look or getattr(sim, "LOOK", "v3") or "v3").lower()
     if lk not in ("v2", "v3"):
         sys.exit(f"Unknown LOOK {lk!r} (v2 or v3)")
     return lk
@@ -992,9 +995,9 @@ def stills(sim, out_dir, times, full, subframes):
 
 
 def look_tag(sim):
-    """File-name suffix for outputs drawn in a non-default look ("" for v2)."""
+    """File-name suffix for outputs drawn in a non-default look ("" for v3)."""
     lk = look_of(sim)
-    return "" if lk == "v2" else f"_{lk}"
+    return "" if lk == "v3" else f"_{lk}"
 
 
 def look_param(s):
@@ -1019,7 +1022,7 @@ def main():
     ap.add_argument("--stills", help="comma-separated times")
     ap.add_argument("--full-res", action="store_true", help="stills at full resolution")
     ap.add_argument("--motion-blur", type=int, help="override subframes per frame")
-    ap.add_argument("--look", choices=["v2", "v3"], help="override sim.LOOK (v3: HDR monochrome core)")
+    ap.add_argument("--look", choices=["v2", "v3"], help="override sim.LOOK (default v3, the HDR monochrome core; v2 the previous look)")
     ap.add_argument("--look-param", action="append", default=[], metavar="KEY=VALUE",
                     help="override one v3 look parameter, e.g. --look-param bloom=1.2 (repeatable)")
     ap.add_argument("--contact-sheet", action="store_true",
