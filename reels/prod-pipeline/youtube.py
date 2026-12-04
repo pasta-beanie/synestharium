@@ -85,7 +85,7 @@ VIDEOS = ROOT / "youtube-videos"
 LAST = VIDEOS / "last_video.txt"
 CATALOG = VIDEOS / "catalog.json"
 SR = A.SR
-WORDS_PER_S = 2.4             # rough narration rate of the dry voice, for estimates only
+WORDS_PER_S = 1.8             # narration rate of the dry voice (video 1: 4271 words in 39.5 min)
 
 
 # ----------------------------------------------------------------------------- basics
