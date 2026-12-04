@@ -60,6 +60,10 @@ Phosphor trails (v3): LOOK_PARAMS trail_s > 0 keeps an afterimage of moving ligh
     the frames before them, so contact sheets and stills match the video. v3 does it per pixel (along a line too); v2 folds
     it into intensity and radius on the CPU.
 
+Motion: motion.py (next to this file, importable from any sim) has the easing curves, smooth
+keyframe Tracks (no dead stop at every key), pre-integrated critically damped Springs, drift,
+and spring-driven Camera2D / Camera3D (Camera3D.project gives the depth column above).
+
 Deterministic: frame i is rendered at t = i / fps (motion blur samples fixed offsets around
 it). Output is pure grey (chroma 128). Dots and lines are instanced quads with an analytic
 core + soft halo, summed additively in a float buffer, plus a separable-Gaussian bloom,
