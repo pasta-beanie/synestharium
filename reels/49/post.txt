@@ -1,0 +1,5 @@
+Memory Does Not Require a Brain
+
+In 2012, Chris Reid, Tanya Latty, Audrey Dussutour and Madeleine Beekman showed that the slime mould Physarum polycephalum avoids ground marked with its own extracellular slime. Offered two routes, it took the unmarked one in 39 of 40 trials, and pre-coating the floor made a U-shaped trap harder to escape. The avoidance is a tendency, not a wall: it crosses its slime when nothing unexplored is left. The visual is a simple navigation model, not a replay of the experiment.
+
+#slimemould #physarum #memory #biology #philosophy

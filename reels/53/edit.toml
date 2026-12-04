@@ -1,0 +1,9 @@
+# Reel 53: Who Owns the Information Inside Your Brain?
+# Topic entry: 75
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "53_who_owns_the_information_inside_your"
+
+[title]
+text = "Who Owns the Information Inside Your Brain?"

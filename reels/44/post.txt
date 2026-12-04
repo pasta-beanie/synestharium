@@ -1,0 +1,5 @@
+The Violence of Perfect Order
+
+In An Introduction to Cybernetics (1956), W. Ross Ashby stated the law of requisite variety: a regulator can only hold outcomes steady if it has at least as many distinct responses as the disturbances it faces. In his words, "only variety can destroy variety." The law is about regulatory capacity under stated conditions. It does not prove that all order is oppressive; calling enforced uniformity violence is an ethical reading, not part of the theorem.
+
+#requisitevariety #cybernetics #systemsthinking #complexity #philosophy

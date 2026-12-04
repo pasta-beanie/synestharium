@@ -1,0 +1,103 @@
+# The Inner Universe
+
+## 7. The Neurons That Remember You Keep Leaving
+
+### Narration
+
+A memory can persist while its neural pattern changes.
+
+Researchers studying mice have found representational drift: the activity associated with familiar places or smells shifts over time, even while behaviour remains stable.
+
+The finding does not mean every neuron is replaced, or that scientists have located your enduring self. It shows that reliable behaviour need not depend on an identical pattern of activity every day.
+
+Think of recognising a familiar melody played on a different instrument. The comparison is only an analogy, but it opens a question about continuity.
+
+What has to remain the same for something to remain yours?
+
+---
+
+## 14. Can Forgetting Make You More Intelligent?
+
+### Narration
+
+Remembering everything would not necessarily help you understand.
+
+Neuroscientists Blake Richards and Paul Frankland proposed that useful memory balances persistence with forgetting. Outdated details can obstruct adaptation, while retaining every incidental feature can make it harder to generalise.
+
+Their account does not mean ordinary forgetfulness proves intelligence, or that memory loss is harmless.
+
+Imagine learning a new route after your usual road closes. Yesterday's directions are accurate about yesterday. Following them perfectly can still take you the wrong way today.
+
+Perhaps understanding sometimes involves loosening a detail that once deserved your trust.
+
+Which memories still help you meet what has changed?
+
+---
+
+## 26. Can You Teach Your Skin to See?
+
+### Narration
+
+A camera image can reach you through your back.
+
+In 1969, Paul Bach-y-Rita and colleagues described a device that turned camera images into patterns of vibration against the skin.
+
+With training, blind participants learned to interpret forms and objects through those patterns.
+
+A shape in front of the camera became a pattern on the back. Information about space had arrived through touch.
+
+That does not mean the experience was identical to sight, or that ordinary vision had been restored.
+
+The remarkable part is the learning: a new signal became useful information about the world beyond the skin.
+
+What could become perceptible if you learned a new way of sensing it?
+
+---
+
+## 31. When Does Self-Awareness Become Self-Surveillance?
+
+### Narration
+
+Halfway through a conversation, you start checking your expression. Then your tone. Then whether you seem natural. You miss what the other person says.
+
+Noticing yourself can reveal a habit and create room to respond differently. But observation can also become another demand to get yourself right.
+
+Psychologists Paul Trapnell and Jennifer Campbell distinguished curiosity-driven reflection from rumination linked to perceived threats and losses. Their questionnaire research separated patterns of self-attention; it did not establish a universal boundary between helpful and harmful introspection.
+
+A thought log records what follows what. Here, the concern is how watching changes participation. The same inward glance might invite discovery or start another inspection.
+
+What changes in your attention when understanding yourself turns into checking yourself?
+
+---
+
+## 49. When Self-Awareness Becomes Self-Surveillance
+
+### Narration
+
+You keep checking yourself.
+
+You replay a conversation, hoping to understand what went wrong. Each replay ends with the same accusation, and no clearer next step.
+
+In their review of rumination, Susan Nolen-Hoeksema and colleagues describe evidence that repetitive dwelling on distress can worsen negative thinking and interfere with problem solving. They also distinguish it from more useful reflection. That does not make every returning thought harmful.
+
+Perhaps the tension is that checking can feel responsible even when it leaves you less able to respond. The hurt you are examining may be real; repetition does not make it imaginary.
+
+You might need understanding, support or action rather than another verdict on yourself.
+
+What does another round of checking make possible for you?
+
+---
+
+## 69. Looking Is Not the Same as Noticing
+
+### Narration
+
+You can look straight at someone and miss a change.
+
+Psychologists Daniel Simons and Daniel Levin tested this on pedestrians asked for directions. During a brief interruption, the person asking was replaced by someone else. Some pedestrians continued without noticing.
+
+That does not mean they had seen nothing. Detecting a change also requires comparing what was there before with what is there now.
+
+You might recognise a quieter version of this when someone points out a change in a familiar room. You had looked around. You had felt that you knew it.
+
+What might you notice if you looked again?

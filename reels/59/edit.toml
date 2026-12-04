@@ -1,0 +1,9 @@
+# Reel 59: When Does Healing Become Self-Rejection?
+# Topic entry: 29
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "59_when_does_healing_become_self_rejection"
+
+[title]
+text = "When Does Healing Become Self-Rejection?"

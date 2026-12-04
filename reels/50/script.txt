@@ -1,0 +1,11 @@
+Your feed learns from choices it helped arrange.
+
+A recommendation system selects what you see. You choose from that selection. Your choice then helps determine what appears next.
+
+Allison Chaney and colleagues simulated this loop. Consumption could become more alike even when the users' underlying preferences stayed fixed.
+
+That does not prove a platform has changed your desires. It exposes a problem with treating every click as independent evidence of what you wanted.
+
+You may click another familiar video because it is there, while alternatives never reach you.
+
+How much of your portrait comes from the options you were given?

@@ -1,0 +1,92 @@
+1
+00:00:00,000 --> 00:00:02,960
+A system can look
+perfectly ordered because
+
+2
+00:00:02,960 --> 00:00:05,350
+you have removed
+its ability to respond.
+
+3
+00:00:07,000 --> 00:00:09,120
+Imagine a building with one
+temperature setting
+
+4
+00:00:09,120 --> 00:00:11,770
+and no way to treat
+its rooms differently.
+
+5
+00:00:12,760 --> 00:00:16,190
+A sunny room overheats while
+a shaded room stays cold.
+
+6
+00:00:17,500 --> 00:00:21,700
+W. Ross Ashby’s law
+of requisite variety
+
+7
+00:00:21,700 --> 00:00:23,800
+connects successful
+regulation
+
+8
+00:00:23,800 --> 00:00:25,980
+to the range
+of responses available
+
+9
+00:00:25,980 --> 00:00:28,070
+for handling disturbances.
+
+10
+00:00:29,080 --> 00:00:32,100
+A single response
+cannot reliably meet
+
+11
+00:00:32,100 --> 00:00:34,830
+demands that require
+different responses.
+
+12
+00:00:36,460 --> 00:00:39,070
+The law does not prove
+that order is oppression.
+
+13
+00:00:40,040 --> 00:00:42,010
+That is an ethical question.
+
+14
+00:00:42,900 --> 00:00:45,060
+But it gives us a precise
+warning about
+
+15
+00:00:45,060 --> 00:00:47,470
+confusing uniformity
+with competence.
+
+16
+00:00:48,980 --> 00:00:51,800
+Perhaps a rule can make
+a system easier to inspect
+
+17
+00:00:51,800 --> 00:00:55,050
+while making the lives
+within it harder to sustain.
+
+18
+00:00:56,000 --> 00:00:59,520
+Whose necessary differences
+disappear when we decide
+
+19
+00:00:59,520 --> 00:01:02,090
+that everything should
+behave the same way?

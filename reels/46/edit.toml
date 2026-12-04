@@ -1,0 +1,9 @@
+# Reel 46: Intelligence Alone Will Not Save Humanity
+# Topic entry: 64
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "46_intelligence_alone_will_not_save"
+
+[title]
+text = "Intelligence Alone Will Not Save Humanity"
