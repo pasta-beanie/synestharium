@@ -339,12 +339,23 @@ out vec4 frag;
 void main(){
   vec2 a = vSeg.xy, b = vSeg.zw;
   vec2 ab = b - a, ap = vP - a;
-  float h = clamp(dot(ap, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
-  float d = length(ap - ab*h);
+  float hr = dot(ap, ab) / max(dot(ab, ab), 1e-6);
   float px = 1.0/uScale;
-  float fl = mix(vF.x, vF.y, h), fs = mix(vF.z, vF.w, h);
-  float w = max(vIW.y * fs, 0.6*px);
-  frag = vec4(vec3(uWeight * fl * shade(d, w, px, max(uGlow * fs, 0.25*px), vIW.x)), 1.0);
+  float h = clamp(hr, 0.0, 1.0);
+  float wgt = 1.0;
+  if (vIW.y < 0.0) {
+    // flat ends (as in v2): each end fades over ~1.5 px, so consecutive segments of a
+    // polyline sum to exactly 1 along the line (no beads, no gaps)
+    float L = length(ab), x = hr * L, r = 1.5 * px;
+    wgt = clamp(x / r + 0.5, 0.0, 1.0) - clamp((x - L) / r + 0.5, 0.0, 1.0);
+    if (wgt <= 0.0) discard;
+    h = hr;
+  }
+  float d = length(ap - ab*h);
+  float hz = clamp(hr, 0.0, 1.0);
+  float fl = mix(vF.x, vF.y, hz), fs = mix(vF.z, vF.w, hz);
+  float w = max(abs(vIW.y) * fs, 0.6*px);
+  frag = vec4(vec3(uWeight * wgt * fl * shade(d, w, px, max(uGlow * fs, 0.25*px), vIW.x)), 1.0);
 }
 """
 
