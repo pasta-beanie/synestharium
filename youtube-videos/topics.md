@@ -1,5 +1,7 @@
 # THE ARCHITECTURE OF MADNESS
 
+- **Made:** video 1, 2026-12-04
+
 ## I. The Invisible Architect
 
 There is something unsettling about the human mind.

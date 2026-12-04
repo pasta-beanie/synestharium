@@ -1,0 +1,4 @@
+made 2026-12-04
+title: The Architecture of Madness
+final: out/1_the_architecture_of_madness_1080p.mp4
+length: 39:45
