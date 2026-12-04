@@ -147,7 +147,7 @@ def build(t):
     draw_mesh(F, MESH, P, 1.0 - 0.35 * focus, 1.0, sal=sal)
     # the belief's confidence: a large soft halo, its size the feeling, not the fact
     ca = conf * window(t, 1, T_TEMPT + 6, 3)
-    F.dots(P[BEL], 0.9 * min(ca, 1.5), 2.6)
+    F.dots(P[BEL], 1.5 * min(ca, 1.5), 3.0)
     for q in range(3):
         F.ring(P[BEL], (16 + 26 * ca) * (1 + 0.45 * q), 0.22 * min(ca, 1.6) / (1 + q), 0.55)
 

@@ -342,7 +342,7 @@ def draw_halos(F, P, h, I=0.30, base_r=6.0):
     F.dots(p, 0.05 * s, 12.0)
 
 
-def draw_mesh(F, mesh, P, alpha=1.0, grow=1.0, sal=None, node_I=0.55, edge_I=0.2,
+def draw_mesh(F, mesh, P, alpha=1.0, grow=1.0, sal=None, node_I=0.95, edge_I=0.2,
               node_r=1.35, edge_hw=0.6, edge_alpha=None):
     """Nodes and edges at positions P. Ring edges are arcs about the origin. grow in [0,1]
     draws edges by mesh.edge_order. sal: per-node salience (fine rings + brighter edges)."""

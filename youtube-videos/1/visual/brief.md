@@ -33,17 +33,22 @@ fitted to the world and left open at its edges.
 | salience | significance assigned | a soft halo on a node, its edges brightened | can be given to any node, deserved or not |
 | other mesh | another mind | the same mesh drawn dimmer, from its own seed, over the same world | follows the same rule; where two meshes disagree, tethers show it |
 
+What carries across chapters is the mesh's behaviour more than its shape: nodes pulled
+between expectation and evidence, tethers lengthening when the map leaves the world, halos
+landing on whatever is given significance. The viewer can recognise that motion when the
+mesh is re-formed as a face (II), a web (III), a dissolving field (IV) or a lattice (V).
+
 ## 3. Chapters
 
-| # | Chapter | Length | Idea it shows | Dominant image | Opens on / ends on |
-|---|---|---|---|---|---|
-| 1 | The Invisible Architect | 4:41 | perception is constructed: inference from signal | the mesh growing over the world, signal streaming in; the whole map swinging between two readings | opens bright mid-construction between title and captions / ends fitted, a few nodes drifting off |
-| 2 | The Machinery of Meaning | 5:45 | pattern and salience; expectation can make a percept | a face drawn by the mesh out of noise; halos on a chosen few; a tone ring heard with no tone | opens fitted, one point darts / ends on cue and phantom rings |
-| 3 | When the World Becomes Personal | 5:07 | aberrant salience: explanation built on wrongly weighted experience | the explanation web: spokes from a hub to unprovoked halos, tethers stretched | opens fitted / ends with the web loosened and another mind beside it |
-| 4 | Revelation and Disintegration | 6:22 | experience vs interpretation | the mesh dissolved into a bright field; a glow that reaching lines never touch; glows arising and passing | opens fitted / ends re-formed beneath passing glows |
-| 5 | The Social Construction of Normality | 5:16 | frameworks, institutions, consensus vs truth | a hex lattice under the mesh that turns with each era; minds moving together off the world | opens on the lattice / ends between lattice and world (discernment) |
-| 6 | The Problem of Certainty | 5:13 | the feeling of certainty is not evidence | one belief: big halo, long tether, evaluator ring, defending arcs, four probes; then a perfect circle broken open | opens on the belief's halo / ends with the mesh open, soft halos |
-| 7 | Returning to the World | 7:39 | reality pushes back; correction is shared | corrections in waves, the world refusing an imposed shape, three linked meshes converging, the world brightening | opens on the opening's problem / ends on the opening's composition, fitted and open, fading |
+| # | Chapter | Length | Idea it shows | Dominant image | Opens on / ends on | Transition in |
+|---|---|---|---|---|---|---|
+| 1 | The Invisible Architect | 4:41 | perception is constructed: inference from signal | the mesh growing over the world, signal streaming in; the whole map swinging between two readings | opens bright mid-construction between title and captions / ends fitted, a few nodes drifting off | opens the film |
+| 2 | The Machinery of Meaning | 5:45 | pattern and salience; expectation can make a percept | a face drawn by the mesh out of noise; halos on a chosen few; a tone ring heard with no tone | opens fitted, one point darts / ends on cue and phantom rings | crossfade |
+| 3 | When the World Becomes Personal | 5:07 | aberrant salience: explanation built on wrongly weighted experience | the explanation web: spokes from a hub to unprovoked halos, tethers stretched | opens fitted / ends with the web loosened and another mind beside it | crossfade |
+| 4 | Revelation and Disintegration | 6:22 | experience vs interpretation | the mesh dissolved into a bright field; a glow that reaching lines never touch; glows arising and passing | opens fitted / ends re-formed beneath passing glows | crossfade |
+| 5 | The Social Construction of Normality | 5:16 | frameworks, institutions, consensus vs truth | a hex lattice under the mesh that turns with each era; minds moving together off the world | opens on the lattice / ends between lattice and world (discernment) | **clean cut** on "Imagine being born into a different century": a new frame of reference |
+| 6 | The Problem of Certainty | 5:13 | the feeling of certainty is not evidence | one belief: big halo, long tether, evaluator ring, defending arcs, four probes; then a perfect circle broken open | opens on the belief's halo / ends with the mesh open, soft halos | crossfade |
+| 7 | Returning to the World | 7:39 | reality pushes back; correction is shared | corrections in waves, the world refusing an imposed shape, three linked meshes converging, the world brightening | opens on the opening's problem / ends on the opening's composition, fitted and open, fading | crossfade |
 
 ## 4. Movements per chapter
 
@@ -114,3 +119,5 @@ A frame of world + mesh + signals costs about 0.6 ms in Python, far under 50 ms.
 - ch7: 100 s with nothing new after "wisdom": added open edges, retract-and-regrow on "construction needs to change", pull-back on "part of the mystery".
 - Whisper spellings (recognize, organized, "Mitchell Faucult", dropped "Faces"): chapter phrase lookups use Whisper's words; captions are the script's.
 - Ben on the first preview: low quality, not satisfying; captions too large and bold; the visual took most of the screen. Rebuilt the vocabulary: the mesh is now an ordered rose window (7 rings, 169 nodes, arcs along rings, spokes inward, growing ring by ring from the centre) over a disc of fine dust, about half the frame height, turning once per 15 minutes; salience is fine rings, not blobs; the experience and the arising glows are ripples; other minds are the same window at their own angle, so agreement is the windows merging. The face is the inner rings re-formed (outline, two eyes, mouth), kept upright. Captions 27 px Regular, glow 6 (edit.toml).
+- Full render (2026-12-04, against the updated template): the frame check flagged "no hero light" in every chapter (hero+peak about 0.03% of the frame), so nothing read as the brightest point. Mesh nodes 0.55 -> 0.95 (common.py `draw_mesh`): 0.05 to 0.17% hero+peak in chapters I, II and V, with edges and dust unchanged, so the hierarchy holds. IV -> V is now a clean cut on the first word (ch05 `MORPH`, chapter IV drawn until `CUT`), since the argument breaks there; the lattice is there at once and eases its pull on the mesh over the first line. Muted check: can you see what changed before the narration tells you? At the cut, yes: rose window, then lattice.
+- Still flagged after that: IV's dissolution and interpretation stretch and VI at 25% (hero+peak 0.04%). Those passages dim the mesh on purpose so one thing leads (the experience glow, the belief), so I brightened those cores (glow 0.9 -> 1.5, belief 0.9 -> 1.5) rather than the mesh, and accepted the flag.

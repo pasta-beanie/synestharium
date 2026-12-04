@@ -118,7 +118,7 @@ def build(t):
     if exp_a > 1e-3:
         thr = 0.85 + 0.15 * np.sin(2 * np.pi * t / 6.0) + 0.3 * pulse(t, T_MUSIC + 1, 1.5)
         # the experience: a bright core breathing out fine concentric ripples
-        F.dots(GLOW_C, 0.9 * exp_a * thr, 3.0)
+        F.dots(GLOW_C, 1.5 * exp_a * thr, 3.4)
         F.dots(GLOW_C, 0.06 * exp_a * thr, 16.0)
         for q in range(4):
             u = ((t - T_INTERP) / 6.0 + q / 4) % 1.0

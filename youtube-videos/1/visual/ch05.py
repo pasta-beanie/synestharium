@@ -144,12 +144,12 @@ def build(t):
     X = MESH.evidence(t - 1.0)
     s, rot = framework(t)
     # how strongly the inherited framework shapes the mesh
-    pw = kf(t, [(0, 0.35), (T_LANG, 0.55), (T_FAM + 4, 0.6), (T_HIST, 0.4), (T_FOUC, 0.45),
+    pw = kf(t, [(0, 0.38), (T_LANG, 0.55), (T_FAM + 4, 0.6), (T_HIST, 0.4), (T_FOUC, 0.45),
                 (T_AUTH + 3, 0.75), (T_MERELY + 2, 0.35), (T_CONS, 0.25), (T_INDEP, 0.3),
                 (T_DISC + 2, 0.22), (DUR, 0.2)])  # noqa: F821
     S = snap(X, s, rot)
     X = X + (S - X) * pw
-    grid_a = kf(t, [(0, 0.5), (T_LANG, 0.8), (T_FAM + 4, 0.8), (T_HIST, 0.45), (T_FOUC, 0.5),
+    grid_a = kf(t, [(0, 0.8), (T_LANG, 0.8), (T_FAM + 4, 0.8), (T_HIST, 0.45), (T_FOUC, 0.5),
                     (T_AUTH + 2, 1.3), (T_MERELY + 2, 0.5), (T_CONS, 0.35), (T_DISC, 0.45), (DUR, 0.4)])  # noqa: F821
 
     # the outlier does not fit the lattice and is held apart (its world tether stays short)
@@ -205,16 +205,26 @@ def build(t):
 
 GET = cached(build)
 
+# A clean cut, not a dissolve: the argument breaks here ("Imagine being born into a different
+# century"), a new frame of reference. Chapter IV holds until this chapter's first word, then
+# the lattice is simply there, already shaping the mesh.
+MORPH = True
+CUT = C["first_word_s"]
+
 
 def dots(t):
+    if t < CUT:
+        return PREV_DOTS(t)  # noqa: F821
     return GET(t).out_dots(), 1.0
 
 
 def lines(t):
+    if t < CUT:
+        return PREV_LINES(t)  # noqa: F821
     return GET(t).out_lines()
 
 
-BEATS = [(T_LANG + 0.3, 0.45), (T_EXPL + 0.3, 0.45), (T_UNDER + 0.3, 0.45),
+BEATS = [(CUT, 0.55), (T_LANG + 0.3, 0.45), (T_EXPL + 0.3, 0.45), (T_UNDER + 0.3, 0.45),
          (T_RELIG + 0.3, 0.4, 1), (T_SCI + 0.3, 0.4, 2), (T_FAM + 0.3, 0.4, 3),
          (T_MEDIC, 0.6), (T_TREAT, 0.5), (T_AUTH, 0.6), (T_CONS, 0.6), (T_TESTED, 0.6),
          (T_DISC, 0.7)]
