@@ -35,6 +35,26 @@ copy is the lasting record, so made entries can be cleaned out of the vault).
 The command itself is `.claude/commands/reel.md` (the only copy). The fixed steps are in
 `reel.py`, `assemble.py` and `render_visual.py`, and you can run them by hand too.
 
+## Long-form YouTube videos
+
+```
+/youtube The Architecture of Madness     # a '# ' heading in youtube-videos/topics.md
+```
+
+Each video is a `# <Title>` entry in `youtube-videos/topics.md`, and its `## ` headings are
+its chapters. The command copies the script verbatim, narrates it, builds a code-generated
+visual chapter by chapter (16:9, 1920×1080 at 30 fps, crossfading between chapters), and adds
+your title, word-by-word captions, chapter cards, the ducked music bed with beat tones (at
+−14 LUFS), a thumbnail and a description with chapter timestamps. It **stops once**, at a
+960×540 preview, then renders the final unattended (about 1.4 min per minute of video).
+Videos live in `youtube-videos/<N>/` and are never pruned.
+
+The command is `.claude/commands/youtube.md`; the steps are `youtube.py` (its docstring
+lists every subcommand and what a chapter visual defines), with settings in `youtube.toml`
+layered over `defaults.toml`, and the visual brief template in `youtube-visual-brief.md`.
+Chapter renders are cached: changing one chapter redraws only it and the crossfade into the
+next. The audio is mixed in blocks, so a 30-minute mix fits in this Mac's memory.
+
 ## The scripts
 
 Run from the `synestharium` folder. A reel can be given as `reels/17` or just `17`.

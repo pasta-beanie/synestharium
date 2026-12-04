@@ -1,0 +1,5 @@
+The Internet Is Learning What You Desire
+
+In 2018, Allison Chaney, Brandon Stewart and Barbara Engelhardt simulated recommendation systems retrained on clicks they had already shaped. Users' preferences were held fixed, yet their behaviour grew more alike without making them any better off. It is a simulation, not proof that platforms change what people desire. The visual sketches the loop, not the paper's model.
+
+#recommendersystems #algorithms #feedbackloop #technology #philosophy

@@ -1,0 +1,9 @@
+# Reel 58: You Do Not Need to Justify Your Existence
+# Topic entry: 66
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "58_you_do_not_need_to_justify_your"
+
+[title]
+text = "You Do Not Need to Justify Your Existence"

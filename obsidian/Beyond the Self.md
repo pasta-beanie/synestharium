@@ -1,0 +1,99 @@
+# Beyond the Self
+
+## 8. Memory Needs Someone Who Remembers
+
+### Narration
+
+You remember being there. Who connects then with now?
+
+The Kashmiri philosopher Utpaladeva challenged Buddhist accounts of memory without a lasting self. Passing traces between moments, he argued, could explain a later response. But remembering includes recognising an experience as one you previously had.
+
+He thought that recognition required continuous self-awareness.
+
+This was a philosophical argument with disputed premises, not proof of an immortal soul. It came from within a nondual tradition, where defending awareness did not mean defending the everyday ego.
+
+When an old song brings back a room you once knew, what makes that past feel like yours?
+
+---
+
+## 9. Thinking Will Not Get You There
+
+### Narration
+
+You understand the lesson. Your life stays the same.
+
+The ancient philosopher Iamblichus argued that thinking alone could not unite a person with the divine. He defended theurgy: sacred actions whose power, he believed, did not depend on the practitioner's understanding.
+
+That is a religious position, not evidence that rituals work. But it challenges an assumption familiar far beyond religion: that explaining a transformation is enough to undergo it.
+
+You might understand an apology perfectly and still struggle to offer one. Knowing what matters can leave the difficult act untouched.
+
+What do you understand that you have yet to practise?
+
+---
+
+## 10. Light Only Enters an Empty Room
+
+### Narration
+
+You prepare your reply before they finish speaking.
+
+In the Zhuangzi, a fictional Confucius teaches the fasting of the heart-mind. Yan Hui wants to confront a dangerous ruler. He is urged to loosen the judgments he brings, so he can respond to what he encounters.
+
+The teaching belongs to that political dialogue. It is not a scientific account of attention.
+
+But consider an ordinary disagreement. You can be so busy defending your intention that you miss what the other person says happened.
+
+Listening may begin with leaving something unanswered for a moment.
+
+What would you need to set down to hear them?
+
+---
+
+## 32. Can You Love Someone Without Needing Them?
+
+### Narration
+
+You want to choose someone freely. You also want their voice when the day falls apart.
+
+Attachment theory treats seeking support as part of human connection. In a study of married couples, Brooke Feeney and Roxanne Thrush found that availability, encouragement and noninterference predicted exploration. Support and independence were compatible in that setting; the study did not define love.
+
+Needing someone can give them power over you. Trying to need nobody can make closeness difficult too. And people differ in how much practical support they need; dependence does not measure the worth of their love.
+
+What kind of needing leaves room for both people to choose?
+
+---
+
+## 33. When Does Empathy Become Self-Erasure?
+
+### Narration
+
+You understand why someone hurt you. Now saying no feels almost cruel.
+
+Their pain may explain something real. Understanding it can interrupt a rush to judge. But your hurt does not disappear because theirs has a history.
+
+In a training study, Olga Klimecki and colleagues found that empathic resonance increased negative affect, while subsequent compassion training increased positive affect. That result concerns responses to others’ suffering; it does not tell us which relationships to leave or which boundaries to set.
+
+Sharing someone’s distress and caring about them may ask different things of us. Distance can protect care, but it can also become avoidance.
+
+How do you decide what compassion asks of you when your needs conflict with someone else’s?
+
+- **Made:** reel 52, 2026-12-03
+
+---
+
+## 68. You Can Ask What They Meant
+
+### Narration
+
+You heard the words. You missed the meaning.
+
+Someone says they need space. You hear that they want you gone. Before they have finished, you are already defending yourself.
+
+Linguist Mark Dingemanse and colleagues studied conversations across twelve languages. People regularly stopped to ask for repetition, clarification or confirmation. Repair was part of how understanding happened.
+
+In your own conversations, asking can feel more exposing than assuming. You have to admit that the meaning you heard might not be the one they intended.
+
+Their answer may still hurt. But they get a chance to answer.
+
+What could change if you asked before deciding what they meant?

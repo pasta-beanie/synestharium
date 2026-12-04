@@ -1,0 +1,9 @@
+# Reel 54: You Are Both the Prisoner and the Architect
+# Topic entry: 78
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "54_you_are_both_the_prisoner_and_the"
+
+[title]
+text = "You Are Both the Prisoner and the Architect"

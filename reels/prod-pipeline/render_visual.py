@@ -24,7 +24,9 @@ Optional in sim.py
     lines(t) -> array[M, 6] of x0, y0, x1, y1, intensity, half-width in full-res px.
                 Drawn as soft capsules with the same core + halo as dots, in the same light
                 buffer: use them for strokes, filaments and connections instead of
-                chains of dots.
+                chains of dots. A negative half-width draws the segment with soft flat
+                ends instead of round caps, so consecutive segments of a polyline tile
+                without bright beads where they join (round caps overlap at every joint).
     BEATS       visual beats for sound: a list of t, or (t, strength), or (t, strength, pitch
                 index into [tones] pitches_hz). Mark the moments the eye should feel: a
                 shape closing, a split, a snap into symmetry.
@@ -136,7 +138,7 @@ void main(){
   vec2 d = b - a; float len = length(d);
   vec2 u = len > 1e-4 ? d/len : vec2(1.0, 0.0);
   vec2 n = vec2(-u.y, u.x);
-  float pad = max(uPad, iw.y + 4.0*uGlow);
+  float pad = max(uPad, abs(iw.y) + 4.0*uGlow);
   vec2 mid = (a + b) * 0.5;
   vec2 p = mid + u * corner.x * (len*0.5 + pad) + n * corner.y * pad;
   vP = p; vSeg = seg; vIW = iw;
@@ -156,11 +158,21 @@ out vec4 frag;
 void main(){
   vec2 a = vSeg.xy, b = vSeg.zw;
   vec2 ab = b - a, ap = vP - a;
-  float h = clamp(dot(ap, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
-  float d = length(ap - ab*h);
+  float hr = dot(ap, ab) / max(dot(ab, ab), 1e-6);
   float px = 1.0/uScale;
-  float w = max(vIW.y, 0.6*px);
-  frag = vec4(vec3(uWeight * shade(d, w, px, uGlow, vIW.x)), 1.0);
+  float w = max(abs(vIW.y), 0.6*px);
+  float wgt = 1.0;
+  float h = clamp(hr, 0.0, 1.0);
+  if (vIW.y < 0.0) {
+    // flat ends: each end fades over ~1.5 px with a linear ramp, so consecutive segments
+    // of a polyline sum to exactly 1 along the line (no beads, no gaps)
+    float L = length(ab), x = hr * L, r = 1.5 * px;
+    wgt = clamp(x / r + 0.5, 0.0, 1.0) - clamp((x - L) / r + 0.5, 0.0, 1.0);
+    if (wgt <= 0.0) discard;
+    h = hr;
+  }
+  float d = length(ap - ab*h);
+  frag = vec4(vec3(uWeight * wgt * shade(d, w, px, uGlow, vIW.x)), 1.0);
 }
 """
 

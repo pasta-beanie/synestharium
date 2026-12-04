@@ -1,0 +1,9 @@
+# Reel 45: What Happens When a System Understands Itself?
+# Topic entry: 59
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "45_what_happens_when_a_system_understands"
+
+[title]
+text = "What Happens When a System Understands Itself?"

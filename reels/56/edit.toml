@@ -1,0 +1,9 @@
+# Reel 56: Does the Future Organise the Present?
+# Topic entry: 57
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "56_does_the_future_organise_the_present"
+
+[title]
+text = "Does the Future Organise the Present?"

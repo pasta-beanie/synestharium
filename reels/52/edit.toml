@@ -1,0 +1,9 @@
+# Reel 52: When Does Empathy Become Self-Erasure?
+# Topic entry: 33
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "52_when_does_empathy_become_self_erasure"
+
+[title]
+text = "When Does Empathy Become Self-Erasure?"

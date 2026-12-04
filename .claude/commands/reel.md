@@ -219,8 +219,12 @@ for a minute, with no scenes, and the process behind the idea not legible withou
   replays seamlessly. The closer the end already is to frame one, the cleaner the loop.
 - Opening: frame one is the hook. Something large, bright and already moving: at least
   ~3% of the frame lit, visible motion within the first half second. Never an empty or
-  near-black frame. The title sits in `title_band_px` until `title_until_s`; keep the
-  focal point clear of it there. `reel.py check` measures this.
+  near-black frame. The title sits in `title_band_px` until `title_until_s`: the visual
+  must stay fully clear of it there (Ben's default since reel 45). Nothing lit, glow
+  included, from 30 px above the band to 45 px below it (the underline). Fit the opening
+  between the title and the caption band (hold a lower or smaller framing until the title
+  is gone, then ease into the main layout), and end on that same framing for the loop.
+  `reel.py check` measures both and fails a visual that touches the title.
 - Sound: list the visual's key moments in `sim.py` as `BEATS` (6 to 12 of them: a shape
   closing, a split, a snap into symmetry). Each becomes a soft tone in the mix, so sound
   lands with motion. Mark beats only where something visibly happens.

@@ -70,7 +70,10 @@ The visual should be as satisfying to watch as possible: something people replay
   to scroll? Frame one must already hold something large, bright and moving: at least ~3%
   of the frame lit and visible motion within half a second (`reel.py check` measures it;
   reels 17 and 19 opened on pure black). The on-screen title covers `title_band_px` until
-  `title_until_s`: compose the opening around it.
+  `title_until_s`, and the visual stays fully clear of it: nothing lit, glow included,
+  from 30 px above the band to 45 px below it. Fit the opening between the title and the
+  caption band, then ease into the main layout once the title is gone (`reel.py check`
+  fails a visual that touches the title).
 - **Satisfying moments:** list 3 or more, with times. Things that land: a pattern
   completing or closing a loop, symmetry snapping into place, a shape that perfectly echoes
   an earlier one, a smooth reveal of scale (zoom out to find it was one of many), a precise
@@ -101,11 +104,13 @@ the main motion.
 Focal point per scene (px), kept clear of the caption band (`caption_band_px`) and the
 platform UI (top 250 px, bottom 400 px).
 
-Default scale: lay the scene out at full size, then draw the whole composition at 0.8x
-around the focal point (`SCALE = 0.8` in sim.py, positions only, dot radii unchanged).
-Ben set this default on reel 33: full-size layouts read too large on the phone. The
-exception is the opening (about the first 3 s): it can be larger, closer and brighter to
-stop the scroll, then ease out to the 0.8x layout.
+Default scale: lay the scene out at full size, then draw the whole composition at 0.64x
+around the focal point (`SCALE = 0.64` in sim.py, positions only, dot radii unchanged).
+Ben set 0.8x on reel 33 (full-size layouts read too large on the phone), then asked for a
+further 0.8x on reels 50 and 51 and made 0.64x the default (2026-12-03). The exception is
+the opening (about the first 3 s): it can be closer and brighter to stop the scroll, as
+long as it fits between the title (plus margins) and the caption band, then ease out to
+the 0.64x layout.
 
 ## 9. Technique
 

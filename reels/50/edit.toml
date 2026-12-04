@@ -1,0 +1,9 @@
+# Reel 50: The Internet Is Learning What You Desire
+# Topic entry: 13
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "50_the_internet_is_learning_what_you_desire"
+
+[title]
+text = "The Internet Is Learning What You Desire"

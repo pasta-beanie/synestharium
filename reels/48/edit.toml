@@ -1,0 +1,9 @@
+# Reel 48: You Carry the Pattern of the Collective
+# Topic entry: 67
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "48_you_carry_the_pattern_of_the_collective"
+
+[title]
+text = "You Carry the Pattern of the Collective"

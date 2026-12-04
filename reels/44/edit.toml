@@ -1,0 +1,9 @@
+# Reel 44: The Violence of Perfect Order
+# Topic entry: 61
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "44_the_violence_of_perfect_order"
+
+[title]
+text = "The Violence of Perfect Order"

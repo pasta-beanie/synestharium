@@ -1,0 +1,9 @@
+# Reel 55: Your Unconscious Is a Stranger Living Inside You
+# Topic entry: 73
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "55_your_unconscious_is_a_stranger_living"
+
+[title]
+text = "Your Unconscious Is a Stranger Living Inside You"
