@@ -463,6 +463,7 @@ class Video:
         self.ch = self.meta["chapters"]
         self.X = self.meta["xfade_s"]
         self.mods, self.rends = {}, {}
+        self._audio = None
         vis = str(d / "visual")
         if vis not in sys.path:
             sys.path.insert(0, vis)
@@ -480,12 +481,26 @@ class Video:
                                 T0=ch["start_s"], CHAPTER=ch, TIMING=T, VIDEO=self.d,
                                 PARAMS=dict(ch.get("params") or {}), XFADE=self.X,
                                 PREV_DOTS=self._prev_fn(k, "dots"),
-                                PREV_LINES=self._prev_fn(k, "lines"))
+                                PREV_LINES=self._prev_fn(k, "lines"),
+                                AUDIO=self.audio().shifted(ch["start_s"]))
             spec.loader.exec_module(mod)
             if not hasattr(mod, "dots"):
                 sys.exit(f"visual/{ch['visual']} must define dots(t)")
             self.mods[k] = mod
         return self.mods[k]
+
+    def audio(self):
+        """AUDIO envelopes on the video clock (each chapter gets them shifted by its T0)."""
+        if self._audio is None:
+            cfg, T, d = self.cfg, self.timing, self.d
+            mc = cfg["music"]
+            musics = [A.resolve(p, cfg, HERE) for p in mc.get("files", [])] if mc.get("files") else \
+                     ([A.resolve(mc["file"], cfg, HERE)] if str(mc.get("file", "")).strip() else [])
+            fps = int(T["fps"])
+            self._audio = RV.audio.analyse(files(d, cfg)["narration"], musics, float(T["narration_offset_s"]),
+                                           float(T["total_s"]), fps, float(mc.get("start_s", 0.0)),
+                                           cache=d / "_build" / f"audio_{fps}.npz")
+        return self._audio
 
     def _prev_fn(self, k, what):
         """The previous chapter's dots(t) / lines(t), called on chapter k's clock (so a

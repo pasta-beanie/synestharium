@@ -27,6 +27,10 @@ Optional in sim.py
                 chains of dots. A negative half-width draws the segment with soft flat
                 ends instead of round caps, so consecutive segments of a polyline tile
                 without bright beads where they join (round caps overlap at every joint).
+    AUDIO       (provided, not defined) per-frame envelopes of the narration and music:
+                AUDIO.voice(t), AUDIO.low(t), AUDIO.hit(t), all 0..1 (see audio.py). Set
+                before sim.py runs, so module-level code can use it too. Modulate gently:
+                the visual must still read with the sound off.
     READOUTS(t) -> [(label, value), ...]: live numbers for the HUD ([hud] in defaults.toml,
                 off by default), e.g. [("coupling", k), ("phase", "locked")].
     BEATS       visual beats for sound: a list of t, or (t, strength), or (t, strength, pitch
@@ -85,6 +89,8 @@ from pathlib import Path
 import moderngl
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
+
+import audio  # noqa: E402  (AUDIO envelopes for sims)
 
 GLOW = 4.0          # scene px
 PAD = 14.0          # minimum quad half-size, scene px (grows with a dot's radius)
@@ -495,6 +501,7 @@ def load_sim(reel: Path):
     sys.path.insert(0, str(vis))          # lets sim.py import its own helper modules
     spec = importlib.util.spec_from_file_location("sim", path)
     sim = importlib.util.module_from_spec(spec)
+    sim.AUDIO = audio.for_reel(reel)
     sys.modules["sim"] = sim
     spec.loader.exec_module(sim)
     for name in ("W", "H", "DUR", "TIMING", "dots"):
