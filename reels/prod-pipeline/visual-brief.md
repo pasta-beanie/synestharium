@@ -20,7 +20,7 @@ they saw. Be concrete: name shapes, positions, times.
   (e.g. "1. a private input arrives. 2. it passes through one fixed rule. 3. the rule turns
   it into a pattern. 4. thousands of inputs, same rule, all different patterns.")
 - **Visual vocabulary:** every element and what it stands for. Keep it small (3 to 5
-  elements) and keep each one's look the same in every scene, so the viewer learns it once.
+  elements) and keep each one's look the same throughout, so the viewer learns it once.
 
 | Element | Stands for | Looks like | Rule it obeys |
 |---|---|---|---|
@@ -37,10 +37,13 @@ they saw. Be concrete: name shapes, positions, times.
 
 ## 3. Scenes
 
-3 to 5 scenes, each one stage of a single visual idea: the same elements, seen at a new
-scale, density or relationship. Something carries over between scenes (an element, a
-shape, a camera move) so it reads as one idea developing, not a slideshow. Scenes differ
-in what the elements are doing, not in what they are.
+One continuous shot by default: if a single shot lets the viewer notice a pattern, see it
+change and feel the payoff, keep it as one shot rather than cutting for variety. The rows
+below are then its stages. Use 3 to 5 scenes only when the idea needs a change of scale,
+place or framing that one shot can't reach. Either way, each stage is one step of a single
+visual idea: the same elements at a new scale, density or relationship. Something carries
+over (an element, a shape, a camera move) so it reads as one idea developing, not a
+slideshow. Stages differ in what the elements are doing, not in what they are.
 
 | # | Time (s) | Script lines | Idea it shows | On screen | Carries over / transition |
 |---|---|---|---|---|---|
@@ -142,6 +145,6 @@ used as decoration rather than to show a step. What you'll do about each.
 ## 11. Review log
 
 After each contact sheet, and on the low-res preview: watch a short excerpt (about 10 s
-around the turn or the payoff) muted at phone size. Does the change read? Then watch it
+around the turn or the payoff) muted at phone size. Can you see what changed before the narration tells you? Then watch it
 with sound: do the narration and the image add to each other, or does one just repeat the
 other? Note what you changed.

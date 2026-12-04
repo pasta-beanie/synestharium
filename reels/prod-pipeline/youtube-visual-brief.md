@@ -18,7 +18,8 @@ how each one evolves from chapter to chapter, and where they land.
 The small set of elements the whole film is built from, so the viewer learns the language
 over 30 minutes. 4 to 6 elements at most. They live in `visual/common.py`. The look of each
 element stays fixed for the whole film. What evolves is its rule or its relationships, and
-that evolution is the motif.
+that evolution is the motif. A motif can be recognised by how it moves or behaves as much as
+by its shape, so it can carry across chapters at a new place or scale.
 
 | Element | Stands for | Looks like | Rule it obeys | How it evolves across chapters |
 |---|---|---|---|---|
@@ -32,12 +33,13 @@ that evolution is the motif.
 
 One row per chapter in `chapters.toml`. Each chapter is one movement of the argument with
 its own dominant image, built from the shared vocabulary. Neighbouring chapters have
-different dominant images, but at least one element crosses each crossfade in the same
-place and with the same look, so the viewer sees what carries over while the rest turns.
-Where an element should be seen *becoming* another, use the morph hook rather than a plain
-crossfade.
+different dominant images, but something links each pair: an element, or a motif
+recognisable by its motion or behaviour, not necessarily the same shape in the same place.
+Choose the transition for the argument. Use a crossfade (the default) where the argument
+continues, the morph hook (`MORPH = True`) where one thing should be seen *becoming*
+another, and a clean cut where the argument breaks (a reversal, a new frame of reference).
 
-| # | Chapter | Length | Idea it shows | Dominant image | Carries over → turns into |
+| # | Chapter | Length | Idea it shows | Dominant image | Carries over / transition |
 |---|---|---|---|---|---|
 | 1 | | | | | |
 
@@ -86,6 +88,11 @@ muted. The HUD stays off unless a number is the idea. Over 30 minutes, an effect
 on for the whole film stops meaning anything. Tie each one to the chapters or motifs where
 it shows something.
 
+A clean cut: set `MORPH = True` and return `PREV_DOTS(t)` / `PREV_LINES(t)` until
+`CHAPTER["first_word_s"]`, then your own shapes. Without that, the cut lands half of `xfade_s` (1.5 s by default) before
+the chapter's first word, where the crossfade window starts. Check the frames either side
+of the cut once at full quality: motion blur and phosphor trails can smear across it.
+
 ## 9. Risks
 
 What could make a stretch dull, muddy, too busy or too dark; sameness across chapters
@@ -93,8 +100,9 @@ What could make a stretch dull, muddy, too busy or too dark; sameness across cha
 
 ## 10. Review log
 
-For each chapter: watch a short excerpt muted (does the change read?), then with sound (do
-narration and image add to each other?). Render at least one key transition at final
-quality, not preview resolution, and check that the carried-over element reads through the
-crossfade, with no banding in the dark mid-fade. Note what each check showed and what you
+For each chapter: watch a short excerpt muted (can you see what changed before the
+narration tells you?), then with sound (do narration and image add to each other?). Render
+at least one key transition at final quality, not preview resolution, and check that what
+carries over reads through the transition (for a crossfade, no banding in the dark
+mid-fade). Note what each check showed and what you
 changed.

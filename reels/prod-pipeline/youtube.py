@@ -63,7 +63,9 @@ Transitions between chapters
     are v3 (LOOK = "v3") the dissolve happens in linear light before bloom and tone mapping,
     so it doesn't dip or double-bloom midway. A chapter that sets MORPH = True gets no
     dissolve: it draws its own first XFADE seconds, typically by starting from PREV_DOTS(t)
-    and moving those points into its own shapes (motion.match / motion.morph).
+    and moving those points into its own shapes (motion.match / motion.morph). For a clean
+    cut on the chapter's first word, a MORPH chapter returns PREV_DOTS(t) / PREV_LINES(t)
+    until CHAPTER["first_word_s"], then its own shapes.
 
 Rendering is chapter by chapter into cached segments (visual/out/full/ or out/preview/): a
 segment is only redrawn when its chapter's code, its neighbour's (for the crossfade), a shared

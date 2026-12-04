@@ -149,7 +149,7 @@ unchanged unless Ben agrees), never in a per-reel copy.
 - Don't read its `visual/brief.md` in full: skim its scene table at most.
 - To see the result, Read `reference/reel21/out/reel21_contact_sheet.png`.
 
-**Keep the scope small:** 3 to 4 visual elements, 3 to 5 scenes, and about 12 beats in
+**Keep the scope small:** 3 to 4 visual elements, one continuous shot or 3 to 5 scenes, and about 12 beats in
 the beat sheet. Fewer, clearer ideas beat many.
 
 Do it in three stages: brief, build, low-res preview for Ben. Don't write render code
@@ -162,23 +162,25 @@ into the matching sections rather than inventing new ones.
 For the beat sheet, pull times from `words.json` with a short Python one-liner rather
 than working them out in your head. Aim for conceptual depth: a viewer
 watching with the sound off should understand the process the reel is about, intuitively.
-Plan it as several scenes, each showing one step or turn of the idea, with a small visual
-vocabulary that keeps the same look throughout, and visible cause and effect, not a single
-motif that moves for a minute. Make it as satisfying to watch and as high quality as
+Plan it as one continuous shot whose stages each show one step or turn of the idea, or as
+3 to 5 scenes when one shot can't reach the next step. Never cut for variety. Use a small
+visual vocabulary that keeps the same look throughout, and visible cause and effect, not a
+motif that only drifts. Make it as satisfying to watch and as high quality as
 possible, with engagement in mind: a hook on frame one, satisfying moments, rhythm, a
 payoff, and a clean, smooth render. The topic entry's **Visual direction** gives the concept;
 the brief turns it into the process, the vocabulary, the scenes and a beat sheet tied to
 `words.json` times. If a section can't be answered, the idea isn't ready yet: rethink it
 rather than skipping the section.
 
-**B. Build.** Write `sim.py` **one scene at a time**: write scene 1, render a short
-low-res clip or contact sheet of it, check it, then add scene 2, and so on. Then check
+**B. Build.** Write `sim.py` **one scene (or stage) at a time**: write the first, render a
+short low-res clip or contact sheet of it, check it, then add the next, and so on. Then check
 the whole thing against the brief:
 
-- Render a contact sheet with at least two frames per scene and Read it. Compare it to the
-  brief, scene by scene: does each scene show its step clearly, does each element look the
-  same wherever it appears, can you see the cause and effect, does each scene develop the
-  one idea, and would the sound-off test pass? Is the first frame already alive and
+- Render a contact sheet with at least two frames per scene or stage and Read it. Compare
+  it to the brief, stage by stage: does each one show its step clearly, does each element
+  look the same wherever it appears, can you see the cause and effect, does each stage
+  develop the one idea, and would the sound-off test pass (muted, can you see what changed
+  before the narration tells you)? Is the first frame already alive and
   legible, do the satisfying moments land and get a beat to register, is any stretch
   outside those holds static for more than about 3 s?
   Fix what fails and render
@@ -197,8 +199,8 @@ Show Ben the brief's one-line concept, the layers and the beat sheet in a few li
 the contact sheet path and the preview path. **Stop and wait.** Revise the brief and the
 code until Ben approves, then do the full render.
 
-Avoid what reel 21's earlier versions did (no need to open them): one motif evolving
-for a minute, with no scenes, and the process behind the idea not legible without the voice.
+Avoid what reel 21's earlier versions did (no need to open them): one motif drifting for
+a minute with no visible steps, so the process wasn't legible without the voice.
 
 - Put all code in `reels/<N>/visual/`. The only file you write at the top level of the reel
   folder is the finished `reels/<N>/visual.mp4`. Previews, stills and contact sheets stay

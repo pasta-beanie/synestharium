@@ -94,7 +94,8 @@ unchanged). Frame is 1920×1080: keep the figure compact (about half the frame h
 `W, H, FPS, DUR, T0, CHAPTER, TIMING, VIDEO, PARAMS` already defined (see the docstring) and
 defines `dots(t)` on its own clock, optionally `lines(t)`, `BEATS`, and the look overrides. The
 chapter's first word is at `CHAPTER["first_word_s"]`; the first and last `xfade_s` seconds
-crossfade with the neighbours, so open and close on calm, readable frames. After each
+crossfade with the neighbours, so open and close on calm, readable frames (unless the
+brief names a morph or a cut there). After each
 chapter:
 
 ```
@@ -102,8 +103,8 @@ python3 reels/prod-pipeline/youtube.py contact <N> --chapter <k>      # 6 frames
 ```
 
 Read the sheet. Check it against the brief: does each movement show its step, does the
-vocabulary look the same as in the other chapters, does an element carry over into the next
-chapter, is anything outside the brief's named quiet passages static for more than ~20 s?
+vocabulary look the same as in the other chapters, does something carry over into the next
+chapter (an element, or a motif by its motion), with the transition the brief names, is anything outside the brief's named quiet passages static for more than ~20 s?
 Fix, re-render the sheet, and note what changed in the brief's review log. Check one or two
 full-res stills too (`youtube.py stills <N> --at <s> --full-res`, video-clock times): line
 weight, grain and glow only show there.
@@ -139,7 +140,7 @@ python3 reels/prod-pipeline/youtube.py assemble <N> --preview
 Title (Ben's, verbatim) from frame one, the Ethereal voice, the music bed ducked under the
 voice with soft tones on the beats, word-by-word captions, the chapter cards, the watermark
 and the fade out, at 960×540. Extract 6 to 8 stills across it (frame one with the title, a
-chapter card, a crossfade, captions over a busy stretch, the last frame) and look at them.
+chapter card, a transition, captions over a busy stretch, the last frame) and look at them.
 Fix caption legibility with `[captions]` in the video's `edit.toml` if needed.
 
 ## 6. Thumbnail and description
