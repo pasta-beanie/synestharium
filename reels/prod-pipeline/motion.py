@@ -36,6 +36,18 @@ Springs: Spring(target, halflife, t0, t1)
 drift(t, amp, period, seed, complex_out=False)
     Smooth deterministic wander (incommensurate sines), about +-amp: a camera that breathes.
 
+Morphing (continuous transitions instead of dissolves)
+    match(src, dst, method="polar")  -> (src rows re-ordered / repeated to pair with dst's
+        rows, multiplicity). Rows are dots (x, y, I, r[, z]) or lines (x0, y0, x1, y1, ...);
+        pairing uses each row's position (a line's midpoint). "polar" pairs by angle then
+        radius around each set's own centre (no crossings for radial forms), "order" by
+        index, "nearest" greedily by distance (small sets).
+    morph(src, dst, u, ease=cubic_in_out, stagger=0.3, lead="centre")
+        rows of dst's shape, every column interpolated from its matched src row; u in [0, 1]
+        is the transition's progress. stagger spreads the start times so the change ripples
+        (lead="centre": outwards from the middle, "edge": inwards, "x"/"y": a sweep). Sources
+        used for several targets start dimmer so the light doesn't jump.
+
 Cameras
     Camera2D(offset=, zoom=, roll=, halflife=, span=(t0, t1), focal=(FX, FY), drift_px=)
         offset (complex screen px), zoom (x) and roll (radians), each keys / Track / function
@@ -371,6 +383,75 @@ def drift(t, amp=1.0, period=9.0, seed=0, complex_out=False):
     if complex_out:
         x = x + 1j * one(ph[4:])
     return x.item() if np.ndim(x) == 0 else x
+
+
+# ----------------------------------------------------------------------------- morphing
+
+
+def _pos(a):
+    a = np.asarray(a, dtype=float)
+    if a.shape[1] >= 6 and a.shape[1] != 5:                # lines: midpoint
+        return 0.5 * (a[:, 0] + a[:, 2]) + 0.5j * (a[:, 1] + a[:, 3])
+    return a[:, 0] + 1j * a[:, 1]
+
+
+def _polar_order(z):
+    c = z - z.mean()
+    ang = np.mod(np.angle(c) + np.pi / 2, 2 * np.pi)          # start at 12 o'clock
+    return np.lexsort((np.abs(c), np.round(ang, 3)))
+
+
+def match(src, dst, method="polar"):
+    """src rows re-ordered (and repeated or thinned) to pair one-to-one with dst's rows."""
+    src = np.asarray(src, dtype=float)
+    dst = np.asarray(dst, dtype=float)
+    ns, nd = len(src), len(dst)
+    if ns == 0 or nd == 0:
+        raise ValueError("match needs rows in both src and dst")
+    if method == "order":
+        idx = np.floor(np.arange(nd) * ns / nd).astype(int)
+    elif method == "polar":
+        os_, od = _polar_order(_pos(src)), _polar_order(_pos(dst))
+        idx = np.empty(nd, int)
+        idx[od] = os_[np.floor(np.arange(nd) * ns / nd).astype(int)]
+    elif method == "nearest":
+        zs, zd = _pos(src), _pos(dst)
+        cap = int(math.ceil(nd / ns))                         # how often one source may be reused
+        used = np.zeros(ns, int)
+        idx = np.empty(nd, int)
+        for i in np.argsort(np.abs(zd - zd.mean())):          # centre first
+            dd = np.abs(zs - zd[i]) + np.where(used >= cap, np.inf, 0.0)
+            j = int(np.argmin(dd))
+            idx[i] = j
+            used[j] += 1
+    else:
+        raise ValueError(f"unknown match method {method!r}")
+    mult = np.bincount(idx, minlength=ns)[idx]
+    return src[idx], mult
+
+
+def morph(src, dst, u, ease=cubic_in_out, stagger=0.3, lead="centre", method="polar"):
+    """Rows of dst's shape, moving from their matched src rows as u goes 0 -> 1."""
+    dst = np.asarray(dst, dtype=float)
+    s, mult = match(src, dst, method)
+    s = s[:, :dst.shape[1]] if s.shape[1] >= dst.shape[1] else np.hstack(
+        [s, np.zeros((len(s), dst.shape[1] - s.shape[1]))])
+    z = _pos(dst)
+    if lead in ("centre", "center", "edge"):
+        key = np.abs(z - z.mean())
+        key = key if lead != "edge" else -key
+    elif lead in ("x", "y"):
+        key = z.real if lead == "x" else z.imag
+    else:
+        raise ValueError(f"unknown lead {lead!r}")
+    rank = (key - key.min()) / max(key.max() - key.min(), 1e-9)
+    st = min(max(float(stagger), 0.0), 0.95)
+    ui = np.clip((float(u) - st * rank) / (1 - st), 0.0, 1.0)
+    e = np.asarray(_ease_fn(ease)(ui))[:, None]
+    out = s + (dst - s) * e
+    icol = 2 if dst.shape[1] in (4, 5) else 4                  # intensity column
+    out[:, icol] = s[:, icol] / mult * (1 - e[:, 0]) + dst[:, icol] * e[:, 0]
+    return out
 
 
 # ----------------------------------------------------------------------------- cameras

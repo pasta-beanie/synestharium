@@ -736,6 +736,34 @@ class Renderer:
             buf = np.frombuffer(self.ofbo.read(components=1, alignment=1), dtype=np.uint8)
         return np.ascontiguousarray(buf.reshape(self.h, self.w)[::-1])
 
+    # ---- linear light in and out (v3): for blending scenes before tone mapping
+    def light(self, t, fidx=0, fps=60):
+        """Frame t's exposed linear light (trails included, before bloom and tone mapping)
+        as an (h, w) float32 array, top row first. v3 only."""
+        if self.look != "v3":
+            raise RuntimeError("Renderer.light() needs the v3 look")
+        with self.ctx:
+            gain = self._trail_frame(t, fps) if self.trail_s > 0 else self._accumulate(t, fps)
+            raw = np.frombuffer(self.scene_tex.read(alignment=1), dtype=np.float16)
+        expo = gain * self.gain * float(self.p["exposure"])
+        return raw.reshape(self.h, self.w)[::-1].astype(np.float32) * np.float32(expo)
+
+    def frame_from_light(self, L, fidx=0):
+        """Bloom, tone-map and grade a linear light image (as from light(), e.g. a blend of
+        two scenes) with this renderer's look; returns the (h, w) uint8 frame. v3 only."""
+        if self.look != "v3":
+            raise RuntimeError("Renderer.frame_from_light() needs the v3 look")
+        L = np.ascontiguousarray(np.asarray(L, dtype=np.float16)[::-1])
+        with self.ctx:
+            if getattr(self, "mix_tex", None) is None:
+                self.mix_tex = self.ctx.texture((self.w, self.h), 1, dtype="f2")
+                self.mix_tex.filter = (moderngl.LINEAR, moderngl.LINEAR)
+                self.mix_tex.repeat_x = self.mix_tex.repeat_y = False
+            self.mix_tex.write(L.tobytes(), alignment=1)
+            self._post_v3(1.0, fidx, src=self.mix_tex)
+            buf = np.frombuffer(self.ofbo.read(components=1, alignment=1), dtype=np.uint8)
+        return np.ascontiguousarray(buf.reshape(self.h, self.w)[::-1])
+
     # ---- phosphor trails (v3): stateful, so frames out of order are warmed up
     def _trail_step(self, t, fps):
         gain = self._accumulate(t, fps)
@@ -784,10 +812,11 @@ class Renderer:
         self.post["uFrame"].value = float(fidx % 997)
         self.pvao.render(moderngl.TRIANGLE_STRIP)
 
-    def _post_v3(self, expo, fidx):
+    def _post_v3(self, expo, fidx, src=None):
+        scene = src if src is not None else self.scene_tex
         bloom = float(self.p["bloom"]) > 0
         if bloom:
-            src = self.scene_tex
+            src = scene
             for k, (tex, fbo) in enumerate(self.d):          # threshold + dual-Kawase down
                 fbo.use(); src.use(0)
                 prog, vao = (self.pre, self.prevao) if k == 0 else (self.down, self.dvao)
@@ -805,8 +834,8 @@ class Renderer:
                 src = tex
             self.bloom_tex = src
         self.ofbo.use()
-        self.scene_tex.use(0)
-        (self.bloom_tex if bloom else self.scene_tex).use(1)
+        scene.use(0)
+        (self.bloom_tex if bloom else scene).use(1)
         self.post["uBloomK"].value = (float(self.p["bloom"]) / self.levels) if bloom else 0.0
         self.post["uExpo"].value = expo
         self.post["uFrame"].value = int(fidx) & 0xFFFFFFFF

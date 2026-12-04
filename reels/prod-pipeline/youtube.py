@@ -50,7 +50,18 @@ Chapter visuals: visual/chNN.py
     and must define dots(t) -> (array[N, 4] of x, y, intensity, radius in px; gain), t on the
     chapter clock (0..DUR). Optional, exactly as for a reel's sim.py (render_visual.py):
     lines(t), BEATS (chapter clock), CONTACT_T, GLOW, PAD, GAIN, BLOOM, BLOOM_RADIUS,
-    MOTION_BLUR, SHUTTER. Other .py files in visual/ are shared helpers (import common).
+    MOTION_BLUR, SHUTTER, LOOK, LOOK_PARAMS. Other .py files in visual/ are shared helpers
+    (import common); motion.py (easing, Tracks, Springs, cameras) is importable too.
+    Also defined: XFADE (the crossfade length, s) and PREV_DOTS(t) / PREV_LINES(t), the
+    previous chapter's dots(t) / lines(t) evaluated at the same moment on this chapter's
+    clock (None in chapter 1).
+
+Transitions between chapters
+    By default chapter k crossfades from chapter k-1 over its first XFADE seconds. When both
+    are v3 (LOOK = "v3") the dissolve happens in linear light before bloom and tone mapping,
+    so it doesn't dip or double-bloom midway. A chapter that sets MORPH = True gets no
+    dissolve: it draws its own first XFADE seconds, typically by starting from PREV_DOTS(t)
+    and moving those points into its own shapes (motion.match / motion.morph).
 
 Rendering is chapter by chapter into cached segments (visual/out/full/ or out/preview/): a
 segment is only redrawn when its chapter's code, its neighbour's (for the crossfade), a shared
@@ -466,12 +477,28 @@ class Video:
             T = self.timing
             mod.__dict__.update(W=T["width"], H=T["height"], FPS=T["fps"], DUR=ch["dur_s"],
                                 T0=ch["start_s"], CHAPTER=ch, TIMING=T, VIDEO=self.d,
-                                PARAMS=dict(ch.get("params") or {}))
+                                PARAMS=dict(ch.get("params") or {}), XFADE=self.X,
+                                PREV_DOTS=self._prev_fn(k, "dots"),
+                                PREV_LINES=self._prev_fn(k, "lines"))
             spec.loader.exec_module(mod)
             if not hasattr(mod, "dots"):
                 sys.exit(f"visual/{ch['visual']} must define dots(t)")
             self.mods[k] = mod
         return self.mods[k]
+
+    def _prev_fn(self, k, what):
+        """The previous chapter's dots(t) / lines(t), called on chapter k's clock (so a
+        MORPH chapter can start from the shapes the last one left). None for chapter 1."""
+        if k == 0:
+            return None
+        off = self.ch[k]["start_s"] - self.ch[k - 1]["start_s"]
+
+        def fn(t):
+            prev = self.sim(k - 1)
+            if what == "dots":
+                return prev.dots(t + off)
+            return prev.lines(t + off) if hasattr(prev, "lines") else np.zeros((0, 6), "f4")
+        return fn
 
     def renderer(self, k):
         if k not in self.rends:
@@ -490,12 +517,18 @@ class Video:
 
     def frame(self, t, fidx=0, fps=30):
         k = self.chapter_at(t)
-        cur = self.renderer(k).frame(t - self.ch[k]["start_s"], fidx, fps)
-        a = (t - self.ch[k]["start_s"]) / self.X if k > 0 else 1.0
-        if a >= 1.0:
-            return cur
-        prev = self.renderer(k - 1).frame(t - self.ch[k - 1]["start_s"], fidx, fps)
+        rk, tk = self.renderer(k), t - self.ch[k]["start_s"]
+        a = tk / self.X if k > 0 else 1.0
+        if a >= 1.0 or getattr(self.sim(k), "MORPH", False):
+            return rk.frame(tk, fidx, fps)        # MORPH: the chapter draws its own way in
+        rp, tp = self.renderer(k - 1), t - self.ch[k - 1]["start_s"]
         a = smoothstep(a)
+        if rk.look == "v3" and rp.look == "v3":
+            # v3: dissolve in linear light, then one bloom + tone map (no mid-fade dip)
+            L = rp.light(tp, fidx, fps) * np.float32(1 - a) + rk.light(tk, fidx, fps) * np.float32(a)
+            return rk.frame_from_light(L, fidx)
+        cur = rk.frame(tk, fidx, fps)
+        prev = rp.frame(tp, fidx, fps)
         return np.clip(prev * (1 - a) + cur.astype(np.float32) * a + 0.5, 0, 255).astype(np.uint8)
 
     def beats(self):
