@@ -10,8 +10,9 @@ assets = "../../assets"
 width = 1080
 height = 1920
 fps = 60
-crf = 16                  # H.264 quality (lower = better)
-preset = "veryfast"       # "slow" for a slightly smaller file at the same quality
+crf = 15                  # H.264 quality (lower = better)
+preset = "slow"           # previews always use veryfast
+tune = "grain"            # x264 -tune: keeps the fine grain and dark gradients intact ("" = none)
 audio_bitrate = "320k"
 
 [preview]

@@ -529,7 +529,9 @@ def v3_params(sim, extra=None):
 
 
 class Renderer:
-    def __init__(self, sim, w, h, subframes=1, look=None, look_params=None):
+    def __init__(self, sim, w, h, subframes=1, look=None, look_params=None, deep=False):
+        """deep (v3 only): frames come back as uint16 (0-65535) from a 16-bit output
+        target, for the 10-bit intermediate; otherwise uint8."""
         self.sim = sim
         self.w, self.h = w, h
         self.scale = w / sim.W
@@ -537,6 +539,7 @@ class Renderer:
         self.sub = max(1, int(subframes))
         self.shutter = float(getattr(sim, "SHUTTER", SHUTTER))
         self.look = look_of(sim, look)
+        self.deep = bool(deep) and self.look == "v3"
         if (self.look == "v3" and not hasattr(sim, "SHUTTER")
                 and float(v3_params(sim, look_params)["trail_s"]) > 0):
             self.shutter = 1.0     # trails: an open shutter makes consecutive frames' streaks join
@@ -563,8 +566,8 @@ class Renderer:
             self.lvao = ctx.vertex_array(self.line, [(corners, "2f", "corner"),
                                                      (self.lbuf, "4f 2f/i", "seg", "iw")])
         self.quad = ctx.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], dtype="f4"))
-        # 8-bit grey output, read back as one channel
-        self.otex = ctx.texture((w, h), 1)
+        # grey output, read back as one channel: 8-bit, or 16-bit for the 10-bit intermediate
+        self.otex = ctx.texture((w, h), 1, dtype="nu2") if self.deep else ctx.texture((w, h), 1)
         self.ofbo = ctx.framebuffer(color_attachments=[self.otex])
         for prog in (self.dot, self.line):
             prog["uRes"].value = (w, h)
@@ -742,6 +745,12 @@ class Renderer:
                 self._post_v3(gain * self.gain * float(self.p["exposure"]), fidx)
             else:
                 self._post_v2(gain, fidx)
+            return self._read()
+
+    def _read(self):
+        if self.deep:
+            buf = np.frombuffer(self.ofbo.read(components=1, alignment=1, dtype="nu2"), dtype=np.uint16)
+        else:
             buf = np.frombuffer(self.ofbo.read(components=1, alignment=1), dtype=np.uint8)
         return np.ascontiguousarray(buf.reshape(self.h, self.w)[::-1])
 
@@ -770,8 +779,7 @@ class Renderer:
                 self.mix_tex.repeat_x = self.mix_tex.repeat_y = False
             self.mix_tex.write(L.tobytes(), alignment=1)
             self._post_v3(1.0, fidx, src=self.mix_tex)
-            buf = np.frombuffer(self.ofbo.read(components=1, alignment=1), dtype=np.uint8)
-        return np.ascontiguousarray(buf.reshape(self.h, self.w)[::-1])
+            return self._read()
 
     # ---- phosphor trails (v3): stateful, so frames out of order are warmed up
     def _trail_step(self, t, fps):
@@ -851,29 +859,42 @@ class Renderer:
         self.pvao.render(moderngl.TRIANGLE_STRIP)
 
     def release(self):
-        self.ctx.release()
+        """Free every GL object with the context (textures, FBOs, buffers, programs)."""
+        if self.ctx is not None:
+            self.ctx.release()
+            self.ctx = None
 
 
-def encode(w, h, fps, frames, out, crf):
+CRF_10BIT = 10        # near-lossless 10-bit intermediate (v3 full renders)
+
+
+def encode(w, h, fps, frames, out, crf, deep=False):
+    """An ffmpeg encoder reading grey frames on stdin: uint8 -> 8-bit yuv420p, or (deep)
+    uint16 -> 10-bit yuv420p10le, so v3's gradients and grain survive to the assembler."""
     out.parent.mkdir(parents=True, exist_ok=True)
-    cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "gray", "-s", f"{w}x{h}",
-           "-r", str(fps), "-i", "-", "-frames:v", str(frames), "-c:v", "libx264", "-preset", "slow",
-           "-crf", str(crf), "-pix_fmt", "yuv420p", "-an", "-movflags", "+faststart", str(out)]
+    cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "gray16le" if deep else "gray",
+           "-s", f"{w}x{h}", "-r", str(fps), "-i", "-", "-frames:v", str(frames), "-c:v", "libx264",
+           "-preset", "slow", "-crf", str(crf)] + (["-tune", "grain"] if deep else []) + \
+          ["-pix_fmt", "yuv420p10le" if deep else "yuv420p", "-an", "-movflags", "+faststart", str(out)]
     return subprocess.Popen(cmd, stdin=subprocess.PIPE)
 
 
-def render_video(sim, w, h, fps, out, crf, subframes):
+def render_video(sim, w, h, fps, out, crf, subframes, deep=False):
     n = round(sim.DUR * fps)
-    r = Renderer(sim, w, h, subframes)
-    enc = encode(w, h, fps, n, out, crf)
-    for i in range(n):
-        enc.stdin.write(r.frame(i / fps, i, fps).tobytes())
-        if i % (fps * 5) == 0:
-            print(f"  {i / fps:6.1f}s / {sim.DUR:.1f}s", flush=True)
+    r = Renderer(sim, w, h, subframes, deep=deep)
+    enc = encode(w, h, fps, n, out, crf, r.deep)
+    try:
+        for i in range(n):
+            enc.stdin.write(r.frame(i / fps, i, fps).tobytes())
+            if i % (fps * 5) == 0:
+                print(f"  {i / fps:6.1f}s / {sim.DUR:.1f}s", flush=True)
+    finally:
+        r.release()
     enc.stdin.close()
     if enc.wait() != 0:
         sys.exit("ffmpeg failed while encoding")
-    print(f"wrote {out}  ({n} frames, {n / fps:.3f}s, motion blur x{subframes})")
+    print(f"wrote {out}  ({n} frames, {n / fps:.3f}s, motion blur x{subframes}"
+          f"{', 10-bit' if r.deep else ''})")
 
 
 def write_readouts(sim, reel, fps=4):
@@ -979,6 +1000,8 @@ def main():
     ap.add_argument("--look", choices=["v2", "v3"], help="override sim.LOOK (v3: HDR monochrome core)")
     ap.add_argument("--look-param", action="append", default=[], metavar="KEY=VALUE",
                     help="override one v3 look parameter, e.g. --look-param bloom=1.2 (repeatable)")
+    ap.add_argument("--eight-bit", action="store_true",
+                    help="v3: encode visual.mp4 8-bit instead of the 10-bit intermediate")
     a = ap.parse_args()
 
     reel = a.reel.expanduser().resolve()
@@ -1007,7 +1030,9 @@ def main():
         contact(sim, out_dir)
     else:
         T = sim.TIMING
-        render_video(sim, T["width"], T["height"], T["fps"], reel / "visual.mp4", 14, mb)
+        deep = look_of(sim) == "v3" and not a.eight_bit       # v2 stays 8-bit, byte for byte
+        render_video(sim, T["width"], T["height"], T["fps"], reel / "visual.mp4",
+                     CRF_10BIT if deep else 14, mb, deep)
 
 
 if __name__ == "__main__":

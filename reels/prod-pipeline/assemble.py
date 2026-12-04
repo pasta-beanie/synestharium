@@ -78,6 +78,12 @@ def load_config(episode):
     return cfg
 
 
+def tune_args(o):
+    """x264 -tune from [output] tune ("grain" keeps the v3 grain from smearing into blocks)."""
+    t = str(o.get("tune", "")).strip()
+    return ["-tune", t] if t else []
+
+
 def resolve(path_str, cfg, base):
     """Resolve a path from config. {assets} expands; relative paths are relative to base."""
     assets = (HERE / cfg["paths"]["assets"]).resolve()
@@ -1085,8 +1091,8 @@ def main():
     out = outdir / f"{o.get('name', ep.name)}_{tag}.mp4"
     crf = cfg["preview"]["crf"] if args.preview else o["crf"]
     cmd += ["-filter_complex", graph, "-map", "[vout]", "-map", "[aout]",
-            "-c:v", "libx264", "-preset", o["preset"], "-crf", str(crf),
-            "-pix_fmt", "yuv420p", "-color_range", "tv", "-c:a", "aac", "-b:a", o["audio_bitrate"],
+            "-c:v", "libx264", "-preset", "veryfast" if args.preview else o["preset"], "-crf", str(crf),
+            *([] if args.preview else tune_args(o)), "-pix_fmt", "yuv420p", "-color_range", "tv", "-c:a", "aac", "-b:a", o["audio_bitrate"],
             "-movflags", "+faststart", "-t", f"{total:.3f}", str(out)]
     print(f"  rendering {out.name}")
     r = subprocess.run(cmd)
@@ -1146,7 +1152,7 @@ def render_cutdown(ep, cfg, visual, vis_in, bed_wav, main_dur, logo, build, outd
     g.append(f"[{last}]format=yuv420p[vout]")
     out = outdir / f"{o.get('name', ep.name)}_loop.mp4"
     cmd += ["-filter_complex", ";".join(g), "-map", "[vout]", "-map", "1:a",
-            "-c:v", "libx264", "-preset", o["preset"], "-crf", str(o["crf"]), "-pix_fmt", "yuv420p",
+            "-c:v", "libx264", "-preset", o["preset"], "-crf", str(o["crf"]), *tune_args(o), "-pix_fmt", "yuv420p",
             "-color_range", "tv", "-c:a", "aac", "-b:a", o["audio_bitrate"], "-movflags", "+faststart",
             "-t", f"{L - X:.3f}", str(out)]
     print(f"  rendering {out.name}")

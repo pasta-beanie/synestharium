@@ -72,6 +72,7 @@ from __future__ import annotations
 import _venv  # noqa: F401  (re-runs inside the pinned venv)
 import argparse
 import datetime as dt
+import gc
 import hashlib
 import importlib.util
 import json
@@ -456,8 +457,10 @@ def chapters_meta(d, cfg):
 class Video:
     """Draws the whole video's visual, chapter by chapter, crossfading between chapters."""
 
-    def __init__(self, d, cfg, w, h, sub=1):
-        self.d, self.cfg, self.w, self.h, self.sub = d, cfg, w, h, sub
+    def __init__(self, d, cfg, w, h, sub=1, deep=False):
+        """deep: frames come back as uint16 for the 10-bit intermediate (v2 chapters are
+        widened exactly, x257)."""
+        self.d, self.cfg, self.w, self.h, self.sub, self.deep = d, cfg, w, h, sub, deep
         self.meta = chapters_meta(d, cfg)
         self.timing = json.loads(files(d, cfg)["timing"].read_text())
         self.ch = self.meta["chapters"]
@@ -518,11 +521,24 @@ class Video:
 
     def renderer(self, k):
         if k not in self.rends:
-            for j in [j for j in self.rends if abs(j - k) > 1]:     # keep at most the neighbours
-                self.rends.pop(j).ctx.release()
+            self.release_far(k)
             sub = self.sub if self.sub > 0 else int(getattr(self.sim(k), "MOTION_BLUR", RV.MOTION_BLUR))
-            self.rends[k] = RV.Renderer(self.sim(k), self.w, self.h, sub)
+            self.rends[k] = RV.Renderer(self.sim(k), self.w, self.h, sub, deep=self.deep)
         return self.rends[k]
+
+    def release_far(self, k):
+        """Free the GL contexts and the sim modules of chapters more than one away from k
+        (a chapter only ever needs itself and the one before, for the crossfade)."""
+        far = [j for j in self.rends if abs(j - k) > 1]
+        for j in far:
+            self.rends.pop(j).release()
+        gone = [j for j in self.mods if abs(j - k) > 1]
+        for j in gone:
+            mod = self.mods.pop(j)
+            sys.modules.pop(mod.__name__, None)
+            mod.__dict__.clear()                 # break cycles through the sim's own closures
+        if far or gone:
+            gc.collect()
 
     def chapter_at(self, t):
         k = 0
@@ -536,20 +552,34 @@ class Video:
         rk, tk = self.renderer(k), t - self.ch[k]["start_s"]
         a = tk / self.X if k > 0 else 1.0
         if a >= 1.0 or getattr(self.sim(k), "MORPH", False):
-            return rk.frame(tk, fidx, fps)        # MORPH: the chapter draws its own way in
+            return self._widen(rk.frame(tk, fidx, fps))   # MORPH: the chapter draws its own way in
         rp, tp = self.renderer(k - 1), t - self.ch[k - 1]["start_s"]
         a = smoothstep(a)
         if rk.look == "v3" and rp.look == "v3":
             # v3: dissolve in linear light, then one bloom + tone map (no mid-fade dip)
             L = rp.light(tp, fidx, fps) * np.float32(1 - a) + rk.light(tk, fidx, fps) * np.float32(a)
-            return rk.frame_from_light(L, fidx)
-        cur = rk.frame(tk, fidx, fps)
-        prev = rp.frame(tp, fidx, fps)
+            return self._widen(rk.frame_from_light(L, fidx))
+        cur = self._widen(rk.frame(tk, fidx, fps))
+        prev = self._widen(rp.frame(tp, fidx, fps))
+        if self.deep:
+            return np.clip(prev * (1 - a) + cur.astype(np.float32) * a + 0.5, 0, 65535).astype(np.uint16)
         return np.clip(prev * (1 - a) + cur.astype(np.float32) * a + 0.5, 0, 255).astype(np.uint8)
+
+    def looks(self):
+        """The set of looks the chapters use (loads each sim once, keeping memory flat)."""
+        out = set()
+        for k in range(len(self.ch)):
+            self.release_far(k)
+            out.add(RV.look_of(self.sim(k)))
+        return out
+
+    def _widen(self, f):
+        return f.astype(np.uint16) * np.uint16(257) if self.deep and f.dtype == np.uint8 else f
 
     def beats(self):
         out = []
         for k, ch in enumerate(self.ch):
+            self.release_far(k)
             for b in getattr(self.sim(k), "BEATS", []) or []:
                 b = list(b) if isinstance(b, (list, tuple)) else [b]
                 t = float(b[0]) + ch["start_s"]
@@ -564,6 +594,7 @@ class Video:
         """visual/readouts.json (video clock) from each chapter's READOUTS(t), for the HUD."""
         samples = []
         for k, ch in enumerate(self.ch):
+            self.release_far(k)
             fn = getattr(self.sim(k), "READOUTS", None)
             if fn is None:
                 continue
@@ -613,12 +644,19 @@ def cmd_render(args):
     V = Video(d, cfg, w, h, sub)
     beats = V.beats()
     print(f"  {len(beats)} beats -> visual/beats.json")
+    # 10-bit intermediate when any chapter uses the v3 look ([render] ten_bit = "auto"),
+    # so its gradients and grain reach the final encode without 8-bit banding
+    tb = cfg["render"].get("ten_bit", "auto")
+    if not args.preview and (tb is True or (tb == "auto" and "v3" in V.looks())):
+        V.deep = True
+        crf = int(cfg["render"].get("crf_10bit", RV.CRF_10BIT))
+    deep = ["10bit"] if V.deep else []
     shared, own = code_hash(d, V.meta)
     plan = segment_plan(V.meta, fps)
     only = {int(x) - 1 for x in args.chapter.split(",")} if args.chapter else None
     todo = []
     for k, f0, f1 in plan:
-        key = sha(shared, own[k], own.get(k - 1, ""), w, h, fps, sub, crf, f0, f1, V.X)
+        key = sha(shared, own[k], own.get(k - 1, ""), w, h, fps, sub, crf, f0, f1, V.X, *deep)
         seg = sdir / f"seg{k + 1:02}.mp4"
         rec = sdir / f"seg{k + 1:02}.json"
         fresh = seg.exists() and rec.exists() and json.loads(rec.read_text()).get("key") == key
@@ -629,7 +667,7 @@ def cmd_render(args):
           f"{len(todo)} of {len(plan)} chapter segments to draw ({nfr / fps / 60:.1f} min of video)")
     t_start = time.time(); done = 0
     for k, f0, f1, key, seg, rec in todo:
-        enc = RV.encode(w, h, fps, f1 - f0, seg, crf)
+        enc = RV.encode(w, h, fps, f1 - f0, seg, crf, V.deep)
         last = time.time()
         for i in range(f0, f1):
             enc.stdin.write(V.frame(i / fps, i, fps).tobytes())
@@ -647,7 +685,7 @@ def cmd_render(args):
     # join, if every segment is there and current
     segs = [sdir / f"seg{k + 1:02}.mp4" for k, *_ in plan]
     keys_ok = all((sdir / f"seg{k + 1:02}.json").exists() and json.loads((sdir / f"seg{k + 1:02}.json").read_text())["key"]
-                  == sha(shared, own[k], own.get(k - 1, ""), w, h, fps, sub, crf, f0, f1, V.X) for k, f0, f1 in plan)
+                  == sha(shared, own[k], own.get(k - 1, ""), w, h, fps, sub, crf, f0, f1, V.X, *deep) for k, f0, f1 in plan)
     if not keys_ok or not all(s.exists() for s in segs):
         print("Not joined: some chapters aren't drawn yet (render without --chapter to finish)")
         return
@@ -1068,7 +1106,8 @@ def cmd_assemble(args):
     crf = cfg["preview"]["crf"] if args.preview else o["crf"]
     preset = "veryfast" if args.preview else o["preset"]
     cmd += ["-filter_complex", ";".join(g), "-map", "[vout]", "-map", "[aout]",
-            "-c:v", "libx264", "-preset", preset, "-crf", str(crf), "-pix_fmt", "yuv420p",
+            "-c:v", "libx264", "-preset", preset, "-crf", str(crf),
+            *([] if args.preview else A.tune_args(o)), "-pix_fmt", "yuv420p",
             "-color_range", "tv", "-c:a", "aac", "-b:a", o["audio_bitrate"],
             "-movflags", "+faststart", "-t", f"{total:.3f}", str(out)]
     print(f"  rendering {out.name}")
