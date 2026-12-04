@@ -1,8 +1,9 @@
 # Visual brief: reel <N>
 
-Fill in every section before writing render code. The goal is conceptual depth: a viewer
-watching with the sound off should come away understanding the process the reel is about,
-intuitively, from what they saw. Be concrete: name shapes, positions, times.
+Fill in every section before writing render code. The goal is conceptual depth: give the viewer
+one thing to notice, change its pattern or relationship, and let the result register.
+Someone watching muted on a phone should come away understanding the process from what
+they saw. Be concrete: name shapes, positions, times.
 
 ## 1. Concept
 
@@ -29,15 +30,17 @@ intuitively, from what they saw. Be concrete: name shapes, positions, times.
   effect follows the cause by a beat), direction of motion, the same shape reappearing
   transformed. A process is only legible if the causal link is visible.
 - **First showing:** how each element is introduced alone, simply, before it's combined
-  with others or multiplied.
+  or multiplied. The first element shown is the one the viewer should notice. It should be
+  readable at phone size in the first second.
 - **Sound-off test:** in two sentences, what would someone watching with the sound off
   understand by the end?
 
 ## 3. Scenes
 
-3 to 6 scenes. Each scene shows one step or one turn of the idea. Something must carry
-over between scenes (an element, a shape, a camera move) so it reads as one story, not a
-slideshow. Scenes should look clearly different from each other.
+3 to 5 scenes, each one stage of a single visual idea: the same elements, seen at a new
+scale, density or relationship. Something carries over between scenes (an element, a
+shape, a camera move) so it reads as one idea developing, not a slideshow. Scenes differ
+in what the elements are doing, not in what they are.
 
 | # | Time (s) | Script lines | Idea it shows | On screen | Carries over / transition |
 |---|---|---|---|---|---|
@@ -45,10 +48,12 @@ slideshow. Scenes should look clearly different from each other.
 
 - **Turn:** where does the visual reveal something the viewer didn't expect (a change of
   scale, a reframing, the same thing seen differently)? Match it to the script's turn.
-- **Ending:** the last scene should leave the closing question open visually, then settle
-  back toward the opening composition in the last 2 s. The assembler dissolves the end into
-  frame one (`loop_xfade_s`), so the reel replays seamlessly; the closer the final state is
-  to frame one, the cleaner the loop. Say how the end returns to the start.
+- **Ending:** the payoff lands and holds long enough to register (about 1 s of
+  near-stillness) before the last `loop_xfade_s` begins. Nothing important happens inside
+  the dissolve. Loop back to the opening only when returning *is* the idea: a cycle, a
+  recurrence, a state that resets. Then say how the end becomes the start (the closer the
+  final state is to frame one, the cleaner the loop). When it isn't, end on the payoff and
+  use `[ending] mode = "logo"` in `edit.toml`.
 
 ## 4. Beat sheet
 
@@ -67,20 +72,22 @@ where something visibly lands: a shape closing, a split, a snap into symmetry.
 The visual should be as satisfying to watch as possible: something people replay.
 
 - **Hook (first 1 to 2 s):** what moves or forms on frame one, before the viewer decides
-  to scroll? Frame one must already hold something large, bright and moving: at least ~3%
-  of the frame lit and visible motion within half a second (`reel.py check` measures it;
+  to scroll? Frame one must already hold something large, bright and moving, and legible:
+  one form the viewer can name at a glance, not a busy field, whose motion already points
+  toward the idea. At least ~3% of the frame lit and visible motion within half a second
+  (`reel.py check` measures it;
   reels 17 and 19 opened on pure black). The on-screen title covers `title_band_px` until
   `title_until_s`, and the visual stays fully clear of it: nothing lit, glow included,
   from 30 px above the band to 45 px below it. Fit the opening between the title and the
   caption band, then ease into the main layout once the title is gone (`reel.py check`
   fails a visual that touches the title).
-- **Satisfying moments:** list 3 or more, with times. Things that land: a pattern
+- **Satisfying moments:** list 2 to 4, with times. Things that land: a pattern
   completing or closing a loop, symmetry snapping into place, a shape that perfectly echoes
   an earlier one, a smooth reveal of scale (zoom out to find it was one of many), a precise
   cut or split, lines drawing themselves, everything aligning for one instant.
 - **Rhythm:** tension and release across the reel. Where it builds, where it breathes.
-  Nothing should sit unchanged for more than about 3 s; something should always be
-  becoming.
+  Outside the beat right after a payoff, nothing sits unchanged for more than about 3 s. A
+  payoff gets a short hold (about 1 s) so it registers before the next change.
 - **Payoff:** the image the viewer leaves with. It should feel earned by what came before.
 - **Rewatch value:** a detail that rewards a second watch (a quiet echo, a hidden symmetry).
 
@@ -95,7 +102,7 @@ The visual should be as satisfying to watch as possible: something people replay
 
 ## 7. Look
 
-Deep black, strictly monochrome, slow and fluid. Note anything specific: line weight
+Deep black, strictly monochrome, slow, fluid and organic. Note anything specific: line weight
 variety, where the highlights are, how bright the frame gets at its fullest, the speed of
 the main motion.
 
@@ -120,12 +127,21 @@ connections), with bloom and motion blur on by default (`BLOOM`, `MOTION_BLUR` i
 in the v3 look by default (HDR light, filmic roll-off, obsidian floor, grain; `LOOK = "v2"`
 for the previous look, `LOOK_PARAMS` for its knobs: see render_visual.py).
 
+Use V3's effects where they show something, and say what each one shows. Phosphor trails
+(`trail_s`) show a path or history. Depth fog separates one subject from the many. A bloom
+peak marks the moment that lands. `AUDIO` modulates gently, and the visual must read
+muted. The HUD stays off unless a number is the idea. At phone size, check that fine
+trails and fogged detail still read; drop an effect that doesn't.
+
 ## 10. Risks
 
 What could make it confusing (too many symbols, vocabulary that changes look between
-scenes, a cause that's hard to see), literal or illustrative, or repetitive. What you'll
-do about each.
+scenes, a cause that's hard to see), literal or illustrative, or repetitive, and an effect
+used as decoration rather than to show a step. What you'll do about each.
 
 ## 11. Review log
 
-After each contact sheet: did the sound-off test pass, scene by scene? What you changed.
+After each contact sheet, and on the low-res preview: watch a short excerpt (about 10 s
+around the turn or the payoff) muted at phone size. Does the change read? Then watch it
+with sound: do the narration and the image add to each other, or does one just repeat the
+other? Note what you changed.

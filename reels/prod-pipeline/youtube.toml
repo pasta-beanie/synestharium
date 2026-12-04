@@ -64,12 +64,14 @@ fade_s = 0.8
 rule = 140
 
 [captions]
-size = 38
+# Ben, after video 1's first preview: smaller and lighter than the reel captions
+font = "fonts/PublicSans-Regular.ttf"
+size = 27
 centre_y = 950
 max_width = 1300
 max_lines = 2
-glow = 10
-shadow = 8
+glow = 6
+shadow = 6
 
 [watermark]
 enabled = true

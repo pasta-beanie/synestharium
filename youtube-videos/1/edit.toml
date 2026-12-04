@@ -6,3 +6,10 @@ name = "1_the_architecture_of_madness"
 
 [title]
 text = "The Architecture of Madness"
+
+[captions]
+# Ben, after the first preview: smaller and lighter
+font = "fonts/PublicSans-Regular.ttf"
+size = 27
+glow = 6
+shadow = 6

@@ -88,7 +88,7 @@ If one can't be, the idea isn't ready yet.
 **B. Shared vocabulary.** Write `visual/common.py`: the 4 to 6 elements from the brief, as
 functions returning dots/lines arrays, plus shared easing and layout helpers. Lay out at full
 size, then scale positions by `SCALE = 0.64` around the focal point (Ben's default; dot radii
-unchanged). Frame is 1920×1080: use the width.
+unchanged). Frame is 1920×1080: keep the figure compact (about half the frame height) with generous black around it; ordered, crisp forms (Ben, video 1).
 
 **C. Chapters.** Write `visual/ch01.py`, `ch02.py`, ... one at a time. Each starts with
 `W, H, FPS, DUR, T0, CHAPTER, TIMING, VIDEO, PARAMS` already defined (see the docstring) and
@@ -102,7 +102,8 @@ python3 reels/prod-pipeline/youtube.py contact <N> --chapter <k>      # 6 frames
 ```
 
 Read the sheet. Check it against the brief: does each movement show its step, does the
-vocabulary look the same as in the other chapters, is anything static for more than ~20 s?
+vocabulary look the same as in the other chapters, does an element carry over into the next
+chapter, is anything outside the brief's named quiet passages static for more than ~20 s?
 Fix, re-render the sheet, and note what changed in the brief's review log. Check one or two
 full-res stills too (`youtube.py stills <N> --at <s> --full-res`, video-clock times): line
 weight, grain and glow only show there.
