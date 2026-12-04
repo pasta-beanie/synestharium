@@ -34,6 +34,23 @@ Optional in sim.py
     BLOOM_RADIUS  bloom spread in full-res px (default 28)
     MOTION_BLUR subframes per frame in the full render (default 4; 1 = off, the v1 look)
     SHUTTER     fraction of a frame the shutter is open for motion blur (default 0.5)
+    LOOK        "v2" (default: the look described below) or "v3": the HDR monochrome core.
+    LOOK_PARAMS dict of v3 knobs, overriding V3_DEFAULTS (see there). v3 only.
+
+The v3 look (opt-in, LOOK = "v3" or --look v3)
+    Intensities are linear light on a value budget: 0.02-0.06 substrate, 0.12-0.30
+    secondary structure, 0.65-1.0 hero geometry, 1.2-4+ energy peaks. They accumulate in an
+    R16F buffer; light above BLOOM threshold feeds a 5-level dual-Kawase bloom (tight core +
+    wide haze); then a soft vignette, a filmic shoulder (highlights roll into silver-white,
+    never a hard clip), a neutral obsidian floor (never pure black), sRGB encoding, and
+    animated blue-noise grain everywhere (it dithers the dark gradients against banding).
+
+Depth (any look): dots(t) may return a 5th column z, and lines(t) a 7th (z for both ends)
+    or 7th and 8th (z0, z1), in scene px from the focal plane, + further away. With
+    LOOK_PARAMS fog / size_fog, light falls off as exp(-fog*z) and size and glow as
+    exp(-size_fog*z) (clamped to depth_max in front), so near geometry is bright and full,
+    far geometry recedes into charcoal. v3 does it per pixel (along a line too); v2 folds
+    it into intensity and radius on the CPU.
 
 Deterministic: frame i is rendered at t = i / fps (motion blur samples fixed offsets around
 it). Output is pure grey (chroma 128). Dots and lines are instanced quads with an analytic
@@ -192,6 +209,228 @@ void main(){
 }
 """
 
+# ----------------------------------------------------------------------------- v3 look
+
+V3_DEFAULTS = {
+    "exposure": 1.0,         # scene light multiplier (after the sim's own gain)
+    "halo": 0.5,             # per-dot halo strength (the bloom carries the wide glow)
+    "intensity_gamma": 1.0,  # sim intensity -> linear light as I^gamma. 1 for sims written
+                             # on the v3 value budget; ~2 for sims tuned on the v2 look
+    "bloom": 0.8,            # bloom strength
+    "bloom_threshold": 0.95, # light above this (linear) blooms
+    "bloom_knee": 0.5,       # soft knee around the threshold
+    "bloom_levels": 5,       # mip levels: more = wider haze
+    "shoulder": 0.6,         # linear value where highlights start rolling off
+    "floor": 0.003,          # linear black floor (neutral #0A0A0A)
+    "haze": 0.0,             # linear brightness of a radial substrate glow at the focal point
+    "haze_radius": 0.45,     # its falloff radius, in frame heights
+    "focal": None,           # (x, y) full-res px for the haze; default: frame centre
+    "fog": 0.0,              # depth fog: light x exp(-fog * z), z in scene px (+ = further)
+    "size_fog": 0.0,         # size and glow x exp(-size_fog * z)
+    "depth_max": 3.0,        # most a point in front of the focal plane (z < 0) can grow by
+    "vignette": 0.15,        # how much the corners darken
+    "grain": 0.008,          # +- grain amplitude, display units
+}
+
+V3_PROFILE = """
+uniform float uHalo;
+uniform float uIGamma;
+float shade(float d, float w, float px, float glow, float inten){
+  float core = 1.0 - smoothstep(w - px, w + px, d);
+  float halo = exp(-d/glow)*0.10 + exp(-d/(glow*0.35))*0.16;
+  return pow(max(inten, 0.0), uIGamma) * (core*0.55 + halo*uHalo);
+}
+"""
+
+# Depth cues: a dot or line end at depth z (scene px, + is further away, 0 = focal plane)
+# has its light scaled by exp(-uFogK*z) and its size and glow by exp(-uSizeK*z), each
+# clamped to uDepthMax for things in front of the focal plane.
+V3_DEPTH = """
+uniform float uFogK;
+uniform float uSizeK;
+uniform float uDepthMax;
+float fogf(float z){ return clamp(exp(-uFogK*z), 0.0, uDepthMax); }
+float sizef(float z){ return clamp(exp(-uSizeK*z), 0.0, uDepthMax); }
+"""
+
+V3_DOT_VERT = """
+#version 330
+in vec2 corner;
+in vec4 dot;                    // x y intensity radius (scene px)
+in float dz;                    // depth (scene px)
+uniform vec2 uRes;
+uniform float uScale;
+uniform float uPad;
+uniform float uGlow;
+out vec2 vOff; flat out vec4 vIRGF;
+""" + V3_DEPTH + """
+void main(){
+  float fs = sizef(dz);
+  float r = dot.w * fs, g = uGlow * fs;
+  float pad = max(uPad * fs, r + 4.0*g);
+  vec2 p = dot.xy + corner * pad;
+  vOff = corner * pad; vIRGF = vec4(dot.z, r, g, fogf(dz));
+  vec2 o = p * uScale / uRes;
+  gl_Position = vec4(o.x*2.0-1.0, 1.0-o.y*2.0, 0.0, 1.0);
+}
+"""
+
+V3_DOT_FRAG = """
+#version 330
+in vec2 vOff; flat in vec4 vIRGF;
+uniform float uScale;
+uniform float uWeight;
+out vec4 frag;
+""" + V3_PROFILE + """
+void main(){
+  float px = 1.0/uScale;
+  float w = max(vIRGF.y, 0.7*px);
+  frag = vec4(vec3(uWeight * vIRGF.w * shade(length(vOff), w, px, max(vIRGF.z, 0.25*px), vIRGF.x)), 1.0);
+}
+"""
+
+V3_LINE_VERT = """
+#version 330
+in vec2 corner;
+in vec4 seg;                    // x0 y0 x1 y1 (scene px)
+in vec2 iw;                     // intensity, half-width (scene px)
+in vec2 zz;                     // depth at each end (scene px)
+uniform vec2 uRes;
+uniform float uScale;
+uniform float uPad;
+uniform float uGlow;
+out vec2 vP; flat out vec4 vSeg; flat out vec2 vIW; flat out vec4 vF;
+""" + V3_DEPTH + """
+void main(){
+  vec2 a = seg.xy, b = seg.zw;
+  vec2 d = b - a; float len = length(d);
+  vec2 u = len > 1e-4 ? d/len : vec2(1.0, 0.0);
+  vec2 n = vec2(-u.y, u.x);
+  float s0 = sizef(zz.x), s1 = sizef(zz.y), sm = max(s0, s1);
+  float pad = max(uPad * sm, abs(iw.y) * sm + 4.0*uGlow*sm);
+  vec2 mid = (a + b) * 0.5;
+  vec2 p = mid + u * corner.x * (len*0.5 + pad) + n * corner.y * pad;
+  vP = p; vSeg = seg; vIW = iw; vF = vec4(fogf(zz.x), fogf(zz.y), s0, s1);
+  vec2 o = p * uScale / uRes;
+  gl_Position = vec4(o.x*2.0-1.0, 1.0-o.y*2.0, 0.0, 1.0);
+}
+"""
+
+V3_LINE_FRAG = """
+#version 330
+in vec2 vP; flat in vec4 vSeg; flat in vec2 vIW; flat in vec4 vF;
+uniform float uScale;
+uniform float uGlow;
+uniform float uWeight;
+out vec4 frag;
+""" + V3_PROFILE + """
+void main(){
+  vec2 a = vSeg.xy, b = vSeg.zw;
+  vec2 ab = b - a, ap = vP - a;
+  float h = clamp(dot(ap, ab) / max(dot(ab, ab), 1e-6), 0.0, 1.0);
+  float d = length(ap - ab*h);
+  float px = 1.0/uScale;
+  float fl = mix(vF.x, vF.y, h), fs = mix(vF.z, vF.w, h);
+  float w = max(vIW.y * fs, 0.6*px);
+  frag = vec4(vec3(uWeight * fl * shade(d, w, px, max(uGlow * fs, 0.25*px), vIW.x)), 1.0);
+}
+"""
+
+V3_PREFILTER_FRAG = """
+#version 330
+in vec2 uv;
+uniform sampler2D uSrc;
+uniform vec2 uTexel;            // source texel, in uv
+uniform float uExpo;
+uniform float uThresh;
+uniform float uKnee;
+out float frag;
+float pf(float L){
+  L *= uExpo;
+  float s = clamp(L - uThresh + uKnee, 0.0, 2.0*uKnee);
+  s = s*s / (4.0*uKnee + 1e-5);
+  return max(s, L - uThresh);
+}
+void main(){
+  vec2 o = uTexel;
+  float c = pf(texture(uSrc, uv).r) * 4.0;
+  c += pf(texture(uSrc, uv + vec2(-o.x, -o.y)).r) + pf(texture(uSrc, uv + vec2(o.x, -o.y)).r);
+  c += pf(texture(uSrc, uv + vec2(-o.x,  o.y)).r) + pf(texture(uSrc, uv + vec2(o.x,  o.y)).r);
+  frag = c / 8.0;
+}
+"""
+
+V3_DOWN_FRAG = """
+#version 330
+in vec2 uv;
+uniform sampler2D uSrc;
+uniform vec2 uTexel;
+out float frag;
+void main(){
+  vec2 o = uTexel;
+  float c = texture(uSrc, uv).r * 4.0;
+  c += texture(uSrc, uv + vec2(-o.x, -o.y)).r + texture(uSrc, uv + vec2(o.x, -o.y)).r;
+  c += texture(uSrc, uv + vec2(-o.x,  o.y)).r + texture(uSrc, uv + vec2(o.x,  o.y)).r;
+  frag = c / 8.0;
+}
+"""
+
+V3_UP_FRAG = """
+#version 330
+in vec2 uv;
+uniform sampler2D uSrc;         // the coarser level, being upsampled
+uniform sampler2D uAdd;         // this level's downsample
+uniform vec2 uTexel;            // coarser texel, in uv
+out float frag;
+void main(){
+  vec2 o = uTexel;
+  float c = texture(uSrc, uv + vec2(-2.0*o.x, 0.0)).r + texture(uSrc, uv + vec2(2.0*o.x, 0.0)).r;
+  c += texture(uSrc, uv + vec2(0.0, -2.0*o.y)).r + texture(uSrc, uv + vec2(0.0, 2.0*o.y)).r;
+  c += 2.0*(texture(uSrc, uv + vec2(-o.x, -o.y)).r + texture(uSrc, uv + vec2(o.x, -o.y)).r);
+  c += 2.0*(texture(uSrc, uv + vec2(-o.x,  o.y)).r + texture(uSrc, uv + vec2(o.x,  o.y)).r);
+  frag = c / 12.0 + texture(uAdd, uv).r;
+}
+"""
+
+V3_POST_FRAG = """
+#version 330
+in vec2 uv;
+uniform sampler2D uAcc;
+uniform sampler2D uBloom;
+uniform float uBloomK;          // already divided by the number of levels
+uniform float uExpo;
+uniform float uShoulder;
+uniform float uFloor;
+uniform float uHaze;
+uniform float uHazeR;           // frame heights
+uniform vec2 uFocal;            // output px, y down
+uniform float uVig;
+uniform float uGrain;
+uniform uint uFrame;
+uniform vec2 uRes;
+out float frag;
+uint pcg(uint v){
+  uint s = v * 747796405u + 2891336453u;
+  uint w = ((s >> ((s >> 28u) + 4u)) ^ s) * 277803737u;
+  return (w >> 22u) ^ w;
+}
+float ign(vec2 p){ return fract(52.9829189 * fract(dot(p, vec2(0.06711056, 0.00583715)))); }
+void main(){
+  vec2 px = vec2(uv.x, 1.0 - uv.y) * uRes;                 // y down, like the sims
+  float L = texture(uAcc, uv).r * uExpo + uBloomK * texture(uBloom, uv).r;
+  L += uHaze * (1.0 - smoothstep(0.0, uHazeR * uRes.y, distance(px, uFocal)));
+  vec2 q = (uv - 0.5) * vec2(uRes.x / uRes.y, 1.0) * 2.0;
+  L *= 1.0 - uVig * smoothstep(0.35, 1.25, length(q));
+  float k = uShoulder;                                      // filmic shoulder: C1, asymptote 1
+  float y = L < k ? L : k + (1.0 - k) * (1.0 - exp(-(L - k) / (1.0 - k)));
+  y = uFloor + (1.0 - uFloor) * max(y, 0.0);
+  y = y <= 0.0031308 ? 12.92 * y : 1.055 * pow(y, 1.0/2.4) - 0.055;   // sRGB
+  vec2 off = vec2(float(pcg(uFrame) & 4095u), float(pcg(uFrame + 7919u) & 4095u));
+  float n = ign(gl_FragCoord.xy + off) + ign(gl_FragCoord.xy + off.yx + vec2(37.0, 113.0)) - 1.0;
+  frag = clamp(y + n * uGrain, 0.0, 1.0);
+}
+"""
+
 
 def load_sim(reel: Path):
     vis = reel / "visual"
@@ -209,29 +448,78 @@ def load_sim(reel: Path):
     return sim
 
 
+def look_of(sim, look=None):
+    """The look to draw sim with: an explicit override, else sim.LOOK, else "v2"."""
+    lk = (look or getattr(sim, "LOOK", "v2") or "v2").lower()
+    if lk not in ("v2", "v3"):
+        sys.exit(f"Unknown LOOK {lk!r} (v2 or v3)")
+    return lk
+
+
+def v3_params(sim, extra=None):
+    p = dict(V3_DEFAULTS)
+    for src in (getattr(sim, "LOOK_PARAMS", None) or {}, extra or {}):
+        for k, v in src.items():
+            if k not in V3_DEFAULTS:
+                sys.exit(f"Unknown v3 look parameter {k!r} (known: {', '.join(V3_DEFAULTS)})")
+            p[k] = v
+    return p
+
+
 class Renderer:
-    def __init__(self, sim, w, h, subframes=1):
+    def __init__(self, sim, w, h, subframes=1, look=None, look_params=None):
         self.sim = sim
         self.w, self.h = w, h
         self.scale = w / sim.W
         self.gain = getattr(sim, "GAIN", GAIN)
         self.sub = max(1, int(subframes))
         self.shutter = float(getattr(sim, "SHUTTER", SHUTTER))
-        self.bloom_k = float(getattr(sim, "BLOOM", BLOOM))
+        self.look = look_of(sim, look)
         ctx = self.ctx = moderngl.create_standalone_context()
-        self.dot = ctx.program(vertex_shader=DOT_VERT, fragment_shader=DOT_FRAG)
-        self.line = ctx.program(vertex_shader=LINE_VERT, fragment_shader=LINE_FRAG)
+        if self.look == "v3":
+            self.p = v3_params(sim, look_params)
+            self.dot = ctx.program(vertex_shader=V3_DOT_VERT, fragment_shader=V3_DOT_FRAG)
+            self.line = ctx.program(vertex_shader=V3_LINE_VERT, fragment_shader=V3_LINE_FRAG)
+        else:
+            self.dot = ctx.program(vertex_shader=DOT_VERT, fragment_shader=DOT_FRAG)
+            self.line = ctx.program(vertex_shader=LINE_VERT, fragment_shader=LINE_FRAG)
+        corners = ctx.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], dtype="f4"))
+        v3 = self.look == "v3"
+        self.dcols, self.lcols = (5, 8) if v3 else (4, 6)          # v3 carries depth
+        self.ibuf = ctx.buffer(reserve=4 * self.dcols * 100000, dynamic=True)
+        self.lbuf = ctx.buffer(reserve=4 * self.lcols * 50000, dynamic=True)
+        if v3:
+            self.vao = ctx.vertex_array(self.dot, [(corners, "2f", "corner"),
+                                                   (self.ibuf, "4f 1f/i", "dot", "dz")])
+            self.lvao = ctx.vertex_array(self.line, [(corners, "2f", "corner"),
+                                                     (self.lbuf, "4f 2f 2f/i", "seg", "iw", "zz")])
+        else:
+            self.vao = ctx.vertex_array(self.dot, [(corners, "2f", "corner"), (self.ibuf, "4f/i", "dot")])
+            self.lvao = ctx.vertex_array(self.line, [(corners, "2f", "corner"),
+                                                     (self.lbuf, "4f 2f/i", "seg", "iw")])
+        self.quad = ctx.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], dtype="f4"))
+        # 8-bit grey output, read back as one channel
+        self.otex = ctx.texture((w, h), 1)
+        self.ofbo = ctx.framebuffer(color_attachments=[self.otex])
+        for prog in (self.dot, self.line):
+            prog["uRes"].value = (w, h)
+            prog["uScale"].value = self.scale
+            prog["uPad"].value = getattr(sim, "PAD", PAD)
+            prog["uGlow"].value = getattr(sim, "GLOW", GLOW)
+            prog["uWeight"].value = 1.0 / self.sub
+        if self.look == "v3":
+            self._init_v3()
+        else:
+            self._init_v2()
+
+    # ---- v2: the look reels 17-42 were made with (unchanged)
+    def _init_v2(self):
+        ctx, w, h, sim = self.ctx, self.w, self.h, self.sim
+        self.bloom_k = float(getattr(sim, "BLOOM", BLOOM))
         self.post = ctx.program(vertex_shader=QUAD_VERT, fragment_shader=POST_FRAG)
         self.blur = ctx.program(vertex_shader=QUAD_VERT, fragment_shader=BLUR_FRAG)
-        corners = ctx.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], dtype="f4"))
-        self.ibuf = ctx.buffer(reserve=16 * 100000, dynamic=True)
-        self.vao = ctx.vertex_array(self.dot, [(corners, "2f", "corner"), (self.ibuf, "4f/i", "dot")])
-        self.lbuf = ctx.buffer(reserve=24 * 50000, dynamic=True)
-        self.lvao = ctx.vertex_array(self.line, [(corners, "2f", "corner"),
-                                                 (self.lbuf, "4f 2f/i", "seg", "iw")])
-        quad = ctx.buffer(np.array([-1, -1, 1, -1, -1, 1, 1, 1], dtype="f4"))
-        self.pvao = ctx.simple_vertex_array(self.post, quad, "pos")
-        self.bvao = ctx.simple_vertex_array(self.blur, quad, "pos")
+        self.pvao = ctx.simple_vertex_array(self.post, self.quad, "pos")
+        self.bvao = ctx.simple_vertex_array(self.blur, self.quad, "pos")
         self.acc = ctx.texture((w, h), 4, dtype="f4")
         self.acc.filter = (moderngl.LINEAR, moderngl.LINEAR)
         self.afbo = ctx.framebuffer(color_attachments=[self.acc])
@@ -245,28 +533,72 @@ class Renderer:
         tap = max(1.0, radius_px / 3.0)                      # sigma ~ 3 taps
         self.step_h = (tap / w, 0.0)
         self.step_v = (0.0, tap / h)
-        self.ofbo = ctx.simple_framebuffer((w, h), components=4)
-        for prog in (self.dot, self.line):
-            prog["uRes"].value = (w, h)
-            prog["uScale"].value = self.scale
-            prog["uPad"].value = getattr(sim, "PAD", PAD)
-            prog["uGlow"].value = getattr(sim, "GLOW", GLOW)
-            prog["uWeight"].value = 1.0 / self.sub
         self.post["uRes"].value = (w, h)
         self.post["uAcc"].value = 0
         self.post["uBloom"].value = 1
         self.blur["uSrc"].value = 0
 
+    # ---- v3: HDR monochrome core
+    def _init_v3(self):
+        ctx, w, h, p = self.ctx, self.w, self.h, self.p
+        lin = (moderngl.LINEAR, moderngl.LINEAR)
+        for prog in (self.dot, self.line):
+            prog["uHalo"].value = float(p["halo"])
+            prog["uIGamma"].value = float(p["intensity_gamma"])
+            prog["uFogK"].value = float(p["fog"])
+            prog["uSizeK"].value = float(p["size_fog"])
+            prog["uDepthMax"].value = float(p["depth_max"])
+        self.acc = ctx.texture((w, h), 1, dtype="f2")
+        self.acc.filter = lin
+        self.acc.repeat_x = self.acc.repeat_y = False
+        self.afbo = ctx.framebuffer(color_attachments=[self.acc])
+        self.pre = ctx.program(vertex_shader=QUAD_VERT, fragment_shader=V3_PREFILTER_FRAG)
+        self.down = ctx.program(vertex_shader=QUAD_VERT, fragment_shader=V3_DOWN_FRAG)
+        self.up = ctx.program(vertex_shader=QUAD_VERT, fragment_shader=V3_UP_FRAG)
+        self.post = ctx.program(vertex_shader=QUAD_VERT, fragment_shader=V3_POST_FRAG)
+        self.prevao = ctx.simple_vertex_array(self.pre, self.quad, "pos")
+        self.dvao = ctx.simple_vertex_array(self.down, self.quad, "pos")
+        self.uvao = ctx.simple_vertex_array(self.up, self.quad, "pos")
+        self.pvao = ctx.simple_vertex_array(self.post, self.quad, "pos")
+        # mip chain: level k is (w, h) / 2^(k+1); d = downsamples, u = upsample sums
+        self.levels = max(1, int(p["bloom_levels"]))
+        self.d, self.u = [], []
+        for k in range(self.levels):
+            sz = (max(1, w >> (k + 1)), max(1, h >> (k + 1)))
+            for lst in (self.d, self.u):
+                t = ctx.texture(sz, 1, dtype="f2"); t.filter = lin
+                t.repeat_x = t.repeat_y = False
+                lst.append((t, ctx.framebuffer(color_attachments=[t])))
+        self.pre["uSrc"].value = 0
+        self.down["uSrc"].value = 0
+        self.up["uSrc"].value = 0
+        self.up["uAdd"].value = 1
+        self.pre["uThresh"].value = float(p["bloom_threshold"])
+        self.pre["uKnee"].value = max(1e-3, float(p["bloom_knee"]))
+        po = self.post
+        po["uAcc"].value = 0
+        po["uBloom"].value = 1
+        po["uRes"].value = (w, h)
+        po["uBloomK"].value = float(p["bloom"]) / self.levels
+        po["uShoulder"].value = min(0.95, max(0.05, float(p["shoulder"])))
+        po["uFloor"].value = float(p["floor"])
+        po["uHaze"].value = float(p["haze"])
+        po["uHazeR"].value = max(1e-3, float(p["haze_radius"]))
+        fx, fy = p["focal"] or (self.sim.W / 2, self.sim.H / 2)
+        po["uFocal"].value = (fx * self.scale, fy * self.scale)
+        po["uVig"].value = float(p["vignette"])
+        po["uGrain"].value = float(p["grain"])
+
     def _draw(self, t):
         data, gain = self.sim.dots(t)
-        data = np.asarray(data, dtype="f4").reshape(-1, 4)
+        data = self._cols(data, 4, self.dcols, "dots")
         if len(data):
             if data.nbytes > self.ibuf.size:
                 self.ibuf.orphan(data.nbytes)
             self.ibuf.write(data.tobytes())
             self.vao.render(moderngl.TRIANGLE_STRIP, instances=len(data))
         if hasattr(self.sim, "lines"):
-            ln = np.asarray(self.sim.lines(t), dtype="f4").reshape(-1, 6)
+            ln = self._cols(self.sim.lines(t), 6, self.lcols, "lines")
             if len(ln):
                 if ln.nbytes > self.lbuf.size:
                     self.lbuf.orphan(ln.nbytes)
@@ -274,7 +606,34 @@ class Renderer:
                 self.lvao.render(moderngl.TRIANGLE_STRIP, instances=len(ln))
         return gain
 
-    def frame(self, t, fidx=0, fps=60):
+    def _cols(self, a, base, want, what):
+        """Instance data with or without depth, in the layout this look's shaders take.
+
+        dots: x y I r [z]; lines: x0 y0 x1 y1 I hw [z | z0 z1]. v3 gets depth (0 when
+        absent); v2 drops it, after applying the v3 fog defaults on the CPU (light and size
+        only), so a sim written with depth still draws there.
+        """
+        a = np.asarray(a, dtype="f4")
+        a = a.reshape(-1, base) if a.ndim < 2 else a
+        n = a.shape[1]
+        if n not in ((4, 5) if base == 4 else (6, 7, 8)):
+            sys.exit(f"{what}(t) must return {base} columns, or {base} plus depth (got {n})")
+        if n == want:
+            return np.ascontiguousarray(a)
+        if want > base:                                      # v3: add or widen depth
+            z = np.zeros((len(a), want - base), "f4")
+            if n > base:
+                z[:] = a[:, base:base + 1] if n == base + 1 else a[:, base:]
+            return np.ascontiguousarray(np.hstack([a[:, :base], z]))
+        z = a[:, base:].mean(axis=1) if n > base else 0.0    # v2: fold depth in on the CPU
+        p = v3_params(self.sim)
+        out = a[:, :base].copy()
+        k = 2 if base == 4 else 4
+        out[:, k] *= np.clip(np.exp(-float(p["fog"]) * z), 0, float(p["depth_max"]))
+        out[:, k + 1] *= np.clip(np.exp(-float(p["size_fog"]) * z), 0, float(p["depth_max"]))
+        return out
+
+    def _accumulate(self, t, fps):
         self.afbo.use()
         self.afbo.clear(0, 0, 0, 0)
         self.ctx.enable(moderngl.BLEND)
@@ -286,6 +645,22 @@ class Renderer:
             if k == self.sub // 2 or gain is None:
                 gain = g
         self.ctx.disable(moderngl.BLEND)
+        return gain
+
+    def frame(self, t, fidx=0, fps=60):
+        """The frame at time t as an (h, w) uint8 grey array."""
+        # Make this renderer's context current: with several renderers alive (youtube.py's
+        # chapter crossfades), GL calls otherwise go to whichever context was created last.
+        with self.ctx:
+            gain = self._accumulate(t, fps)
+            if self.look == "v3":
+                self._post_v3(gain * self.gain * float(self.p["exposure"]), fidx)
+            else:
+                self._post_v2(gain, fidx)
+            buf = np.frombuffer(self.ofbo.read(components=1, alignment=1), dtype=np.uint8)
+        return np.ascontiguousarray(buf.reshape(self.h, self.w)[::-1])
+
+    def _post_v2(self, gain, fidx):
         if self.bloom_k > 0:
             self.b1fbo.use(); self.acc.use(0)
             self.blur["uStep"].value = self.step_h
@@ -300,8 +675,37 @@ class Renderer:
         self.post["uGain"].value = gain * self.gain
         self.post["uFrame"].value = float(fidx % 997)
         self.pvao.render(moderngl.TRIANGLE_STRIP)
-        buf = np.frombuffer(self.ofbo.read(components=4), dtype=np.uint8).reshape(self.h, self.w, 4)
-        return np.ascontiguousarray(buf[::-1, :, 0])
+
+    def _post_v3(self, expo, fidx):
+        bloom = float(self.p["bloom"]) > 0
+        if bloom:
+            src = self.acc
+            for k, (tex, fbo) in enumerate(self.d):          # threshold + dual-Kawase down
+                fbo.use(); src.use(0)
+                prog, vao = (self.pre, self.prevao) if k == 0 else (self.down, self.dvao)
+                prog["uTexel"].value = (1.0 / src.width, 1.0 / src.height)
+                if k == 0:
+                    prog["uExpo"].value = expo
+                vao.render(moderngl.TRIANGLE_STRIP)
+                src = tex
+            src = self.d[-1][0]                              # up: u_k = up(u_k+1) + d_k
+            for k in range(self.levels - 2, -1, -1):
+                tex, fbo = self.u[k]
+                fbo.use(); src.use(0); self.d[k][0].use(1)
+                self.up["uTexel"].value = (1.0 / src.width, 1.0 / src.height)
+                self.uvao.render(moderngl.TRIANGLE_STRIP)
+                src = tex
+            self.bloom_tex = src
+        self.ofbo.use()
+        self.acc.use(0)
+        (self.bloom_tex if bloom else self.acc).use(1)
+        self.post["uBloomK"].value = (float(self.p["bloom"]) / self.levels) if bloom else 0.0
+        self.post["uExpo"].value = expo
+        self.post["uFrame"].value = int(fidx) & 0xFFFFFFFF
+        self.pvao.render(moderngl.TRIANGLE_STRIP)
+
+    def release(self):
+        self.ctx.release()
 
 
 def encode(w, h, fps, frames, out, crf):
@@ -369,7 +773,7 @@ def contact(sim, out_dir, times=None):
                 d.line([(x + w - 10, y + yy * s), (x + w, y + yy * s)], fill=200)
         mark = " *" if any(abs(t - b) < 0.25 for b in beats) else ""
         d.text((x + 4, y + h + 6), f"{t:.1f}s{mark}", fill=200, font=font)
-    path = out_dir / "contact_sheet.png"
+    path = out_dir / f"contact_sheet{look_tag(sim)}.png"
     path.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(path)
     print(f"wrote {path}")
@@ -381,9 +785,24 @@ def stills(sim, out_dir, times, full, subframes):
     out_dir.mkdir(parents=True, exist_ok=True)
     fps = sim.TIMING.get("fps", 60)
     for t in times:
-        p = out_dir / f"still_{t:05.1f}{'_full' if full else ''}.png"
+        p = out_dir / f"still_{t:05.1f}{'_full' if full else ''}{look_tag(sim)}.png"
         Image.fromarray(r.frame(t, 0, fps)).save(p)
         print(f"wrote {p}")
+
+
+def look_tag(sim):
+    """File-name suffix for outputs drawn in a non-default look ("" for v2)."""
+    lk = look_of(sim)
+    return "" if lk == "v2" else f"_{lk}"
+
+
+def look_param(s):
+    k, _, v = s.partition("=")
+    try:
+        val = json.loads(v)
+    except json.JSONDecodeError:
+        sys.exit(f"--look-param {s!r}: the value must be a number, list or null")
+    return k.strip(), val
 
 
 def floats(s):
@@ -399,11 +818,22 @@ def main():
     ap.add_argument("--stills", help="comma-separated times")
     ap.add_argument("--full-res", action="store_true", help="stills at full resolution")
     ap.add_argument("--motion-blur", type=int, help="override subframes per frame")
+    ap.add_argument("--look", choices=["v2", "v3"], help="override sim.LOOK (v3: HDR monochrome core)")
+    ap.add_argument("--look-param", action="append", default=[], metavar="KEY=VALUE",
+                    help="override one v3 look parameter, e.g. --look-param bloom=1.2 (repeatable)")
     a = ap.parse_args()
 
     reel = a.reel.expanduser().resolve()
     sim = load_sim(reel)
     out_dir = reel / "visual" / "out"
+    if a.look:
+        sim.LOOK = a.look
+    if a.look_param:
+        sim.LOOK_PARAMS = {**(getattr(sim, "LOOK_PARAMS", None) or {}), **dict(map(look_param, a.look_param))}
+    look_of(sim)
+    if look_of(sim) == "v3":
+        v3_params(sim)                                   # fail early on an unknown key
+        print(f"  look v3: {v3_params(sim)}")
     mb = a.motion_blur if a.motion_blur else int(getattr(sim, "MOTION_BLUR", MOTION_BLUR))
     nb = write_beats(sim, reel)
     if nb:
@@ -413,7 +843,7 @@ def main():
     elif a.stills:
         stills(sim, out_dir, floats(a.stills), a.full_res, mb)
     elif a.preview:
-        render_video(sim, 540, 960, 30, out_dir / "preview_540x960.mp4", 22, min(mb, 2))
+        render_video(sim, 540, 960, 30, out_dir / f"preview_540x960{look_tag(sim)}.mp4", 22, min(mb, 2))
         contact(sim, out_dir)
     else:
         T = sim.TIMING
