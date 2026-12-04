@@ -119,6 +119,7 @@ def load_config(d):
     if (d / "edit.toml").exists():
         with open(d / "edit.toml", "rb") as f:
             cfg = A.deep_merge(cfg, tomllib.load(f))
+    A.TS.enabled = bool(cfg.get("typography", {}).get("kerning", True))
     return cfg
 
 
@@ -541,7 +542,25 @@ class Video:
                     out.append([round(t, 3)] + [x if x is None else float(x) for x in b[1:3]])
         out.sort(key=lambda b: b[0])
         (self.d / "visual" / "beats.json").write_text(json.dumps(out))
+        self.readouts()
         return out
+
+    def readouts(self, fps=4):
+        """visual/readouts.json (video clock) from each chapter's READOUTS(t), for the HUD."""
+        samples = []
+        for k, ch in enumerate(self.ch):
+            fn = getattr(self.sim(k), "READOUTS", None)
+            if fn is None:
+                continue
+            t0 = ch["start_s"] if k == 0 else ch["start_s"] + self.X / 2
+            t1 = self.ch[k + 1]["start_s"] + self.X / 2 if k + 1 < len(self.ch) else ch["end_s"]
+            samples += A.hud.sample_readouts(fn, t0 - ch["start_s"], t1 - ch["start_s"], fps,
+                                             t_offset=ch["start_s"])
+        p = self.d / "visual" / "readouts.json"
+        if samples:
+            A.hud.write_readouts(p, samples, fps)
+        else:
+            p.unlink(missing_ok=True)
 
 
 def code_hash(d, meta):
@@ -1014,6 +1033,14 @@ def cmd_assemble(args):
             g.append(f"[{last}][wm]overlay={int(wc.get('x', W - 120))}-w/2:{int(wc['centre_y'])}-h/2:"
                      f"format=auto:eof_action=pass[v4]")
             last = "v4"; nxt += 1
+    hin, hg, last, nxt = A.hud.overlay(cfg, W, H, FPS, total, build, nxt, last,
+                                       readouts_path=d / "visual" / "readouts.json",
+                                       chapters=[(c["boundary_s"] if k else 0.0, c["title"])
+                                                 for k, c in enumerate(meta["chapters"])],
+                                       hide_until=(float(tc["hold_s"]) + float(tc["fade_s"])) if ttext else 0.0)
+    if hg:
+        cmd += hin; g += hg
+        print("  hud       on")
     if args.preview:
         p = cfg["preview"]
         g.append(f"[{last}]scale={p['width']}:{p['height']},fps={p['fps']},format=yuv420p[vout]")

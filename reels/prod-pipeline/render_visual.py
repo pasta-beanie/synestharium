@@ -27,6 +27,8 @@ Optional in sim.py
                 chains of dots. A negative half-width draws the segment with soft flat
                 ends instead of round caps, so consecutive segments of a polyline tile
                 without bright beads where they join (round caps overlap at every joint).
+    READOUTS(t) -> [(label, value), ...]: live numbers for the HUD ([hud] in defaults.toml,
+                off by default), e.g. [("coupling", k), ("phase", "locked")].
     BEATS       visual beats for sound: a list of t, or (t, strength), or (t, strength, pitch
                 index into [tones] pitches_hz). Mark the moments the eye should feel: a
                 shape closing, a split, a snap into symmetry.
@@ -867,6 +869,18 @@ def render_video(sim, w, h, fps, out, crf, subframes):
     print(f"wrote {out}  ({n} frames, {n / fps:.3f}s, motion blur x{subframes})")
 
 
+def write_readouts(sim, reel, fps=4):
+    """visual/readouts.json from sim.READOUTS(t), for the HUD ([hud] in defaults.toml)."""
+    p = reel / "visual" / "readouts.json"
+    if not hasattr(sim, "READOUTS"):
+        p.unlink(missing_ok=True)
+        return 0
+    import hud
+    s = hud.sample_readouts(sim.READOUTS, 0.0, float(sim.DUR), fps)
+    hud.write_readouts(p, s, fps)
+    return len(s)
+
+
 def write_beats(sim, reel):
     """visual/beats.json from sim.BEATS, for the assembler's tones ([] if none)."""
     beats = []
@@ -975,6 +989,8 @@ def main():
     nb = write_beats(sim, reel)
     if nb:
         print(f"  {nb} beats -> visual/beats.json")
+    if write_readouts(sim, reel):
+        print("  READOUTS -> visual/readouts.json (shown when [hud] enabled)")
     if a.contact:
         contact(sim, out_dir, floats(a.times) if a.times else None)
     elif a.stills:

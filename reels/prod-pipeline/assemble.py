@@ -47,6 +47,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageColor, ImageDraw, ImageFilter, ImageFont
 
+import typeset as TS      # kerning for the Pillow text ([typography] kerning)
+import hud                # optional instrument layer ([hud])
+
 HERE = Path(__file__).resolve().parent
 SR = 48000
 VIDEO_EXT = {".mov", ".mp4", ".mkv", ".m4v", ".avi"}
@@ -71,6 +74,7 @@ def load_config(episode):
     if edit.exists():
         with open(edit, "rb") as f:
             cfg = deep_merge(cfg, tomllib.load(f))
+    TS.enabled = bool(cfg.get("typography", {}).get("kerning", True))
     return cfg
 
 
@@ -364,9 +368,9 @@ def text_width(txt, font, track=0.0, upper=False):
     """Rendered width of txt: optional capitals and letter spacing (track, in px)."""
     if upper:
         txt = txt.upper()
-    if not track:
+    if not track and not TS.kerns_anything(font, txt):
         return font.getlength(txt)
-    return sum(font.getlength(ch) for ch in txt) + track * max(0, len(txt) - 1)
+    return TS.width(font, txt, track)
 
 
 def cap_style(cc):
@@ -579,6 +583,8 @@ def caption_word_times(caps, words, off):
 
 def caption_band(cc):
     pad = 4 * max(cc.get("shadow", 0), cc.get("glow", 0))
+    if float(cc.get("backdrop", 0)) > 0:
+        pad = max(pad, int(cc["size"] * 1.6 + 3 * float(cc.get("backdrop_blur", 0) or cc["size"] * 0.6)))
     h = int(cc["size"] * 3.2 * float(cc.get("line_spacing", 1.25)) + 2 * cc["size"] + pad) // 2 * 2
     top = int(cc["centre_y"] - h / 2)
     return top, h
@@ -606,19 +612,17 @@ def render_caption_state(text, lit, font, cc, W, band_top, band_h, path):
         im = into if into is not None else Image.new("RGBA", (W, band_h), (0, 0, 0, 0))
         d = ImageDraw.Draw(im)
         for k, (x, y, w) in enumerate(placed):
-            f = fill_for(k)
-            y += dy
-            if not track:
-                d.text((x, y), w, font=font, fill=f, anchor="la")
-                continue
-            for ch in w:
-                d.text((x, y), ch, font=font, fill=f, anchor="la")
-                x += font.getlength(ch) + track
+            TS.draw(d, (x, y + dy), w, font, fill_for(k), track, "la")
         return im
 
     col = ImageColor.getrgb(cc["colour"])
     dim_k = float(cc.get("upcoming_alpha", 0.34))
     img = Image.new("RGBA", (W, band_h), (0, 0, 0, 0))
+    if float(cc.get("backdrop", 0)) > 0:
+        boxes = [(W / 2 - text_width(" ".join(w.upper() if upper else w for w in ln.split()), font, track) / 2,
+                  top + li * lh, text_width(" ".join(w.upper() if upper else w for w in ln.split()), font, track))
+                 for li, ln in enumerate(lines)]
+        img = Image.alpha_composite(img, backdrop_layer((W, band_h), boxes, asc + desc, cc))
     if cc.get("shadow", 0):
         sh = layer(lambda k: (0, 0, 0, 210), dy=2)
         img = Image.alpha_composite(img, sh.filter(ImageFilter.GaussianBlur(cc["shadow"])))
@@ -696,17 +700,26 @@ def _line_style(tc, i, n):
 
 
 def _text_w(txt, font, track_px):
-    return sum(font.getlength(ch) for ch in txt) + track_px * max(0, len(txt) - 1)
+    return TS.width(font, txt, track_px)
 
 
 def _draw_tracked(d, x_centre, y, txt, font, track_px, fill):
-    if track_px == 0:
-        d.text((x_centre, y), txt, font=font, fill=fill, anchor="ma")
-        return
-    x = x_centre - _text_w(txt, font, track_px) / 2
-    for ch in txt:
-        d.text((x, y), ch, font=font, fill=fill, anchor="la")
-        x += font.getlength(ch) + track_px
+    TS.draw(d, (x_centre, y), txt, font, fill, track_px, "ma")
+
+
+def backdrop_layer(size, boxes, line_h, sc):
+    """A soft obsidian pill behind each line of text (x, y_top, width), so white type stays
+    sharp when bright bloom passes under it. [captions] / [title] backdrop = opacity
+    (0 = off), backdrop_blur = softness in px (default: half the line height)."""
+    a = float(sc.get("backdrop", 0))
+    blur = float(sc.get("backdrop_blur", 0) or line_h * 0.5)
+    pad_x, pad_y = line_h * 0.55, line_h * 0.22
+    im = Image.new("RGBA", size, (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for x, y, w in boxes:
+        d.rounded_rectangle([x - pad_x, y - pad_y, x + w + pad_x, y + line_h + pad_y],
+                            radius=line_h * 0.6, fill=(6, 7, 9, int(255 * min(a, 1.0))))
+    return im.filter(ImageFilter.GaussianBlur(blur))
 
 
 def render_title(text, tc, W, H, path):
@@ -751,6 +764,10 @@ def render_title(text, tc, W, H, path):
         return im
 
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    if float(tc.get("backdrop", 0)) > 0:
+        boxes = [(W / 2 - _text_w(txt, font, tr) / 2, yy, _text_w(txt, font, tr))
+                 for (txt, font, tr, _), yy in zip(rows, ys)]
+        img = Image.alpha_composite(img, backdrop_layer((W, H), boxes, max(h for *_, h in rows), tc))
     if tc.get("shadow", 0):
         sh = layer((0, 0, 0, 230)).filter(ImageFilter.GaussianBlur(tc["shadow"]))
         img = Image.alpha_composite(img, sh)
@@ -1026,6 +1043,14 @@ def main():
             g.append(f"[{nxt}:v]format=rgba[wm]")
             g.append(f"[{last}][wm]overlay=(W-w)/2:{int(wc['centre_y'])}-h/2:format=auto:eof_action=pass[v3]")
             last = "v3"; nxt += 1
+
+    t_until = (float(tcfg["hold_s"]) + float(tcfg["fade_s"])) if ttext else 0.0
+    hin, hg, last, nxt = hud.overlay(cfg, W, H, FPS, total, build, nxt, last,
+                                     readouts_path=ep / "visual" / "readouts.json",
+                                     hide_until=t_until)
+    if hg:
+        cmd += hin; g += hg
+        print("  hud       on")
 
     if loop_mode:
         g.append(f"[{last}]format=yuv420p[vcat]")
