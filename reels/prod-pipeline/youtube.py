@@ -19,6 +19,7 @@ Every video lives in youtube-videos/<N>/ (never pruned). Run from the synesthari
     python3 reels/prod-pipeline/youtube.py render <N> [--chapter 3]                    full visual.mp4
     python3 reels/prod-pipeline/youtube.py assemble <N> [--preview]   title, captions, chapter cards, mix
     python3 reels/prod-pipeline/youtube.py thumbnail <N> --at 300 [--text "..."] [--pos center|upper|lower]
+                                     [--side left|right --shift 0.2 --zoom 1.3]  title beside the figure
     python3 reels/prod-pipeline/youtube.py describe <N>               about.txt + chapter list -> description.txt
     python3 reels/prod-pipeline/youtube.py status [<N>]
     python3 reels/prod-pipeline/youtube.py check <N>
@@ -1196,15 +1197,27 @@ def cmd_thumbnail(args):
         V = Video(d, cfg, o["width"], o["height"], int(cfg["render"]["motion_blur"]))
         im = Image.fromarray(V.frame(args.at, 0, o["fps"])).resize((TW, TH), Image.LANCZOS)
         bg = np.asarray(im).astype(np.float32)
+    # --zoom: enlarge the frame about its centre; --shift: move it sideways (share of the
+    # width, + = right) so the title can sit beside the figure (--side)
+    if args.zoom != 1.0 or args.shift:
+        im = Image.fromarray(bg.astype(np.uint8))
+        zw, zh = round(TW * args.zoom), round(TH * args.zoom)
+        im = im.resize((zw, zh), Image.LANCZOS)
+        canvas = Image.new("L", (TW, TH), int(np.percentile(bg, 5)))
+        canvas.paste(im, (round((TW - zw) / 2 + args.shift * TW), round((TH - zh) / 2)))
+        bg = np.asarray(canvas).astype(np.float32)
     text = (args.text or title_of(cfg)).strip()
     if th.get("case", "upper") == "upper":
         text = text.upper()
     fpath = str(A.resolve_font(th["font"]))
 
+    side = getattr(args, "side", "center")
+    max_w = th["max_width"] if side == "center" else int(TW * 0.44)
+
     def layout(size, nl):
         font = ImageFont.truetype(fpath, size)
         track = float(th["tracking"]) * size
-        lines = wrap_tracked(text, font, track, th["max_width"], nl)
+        lines = wrap_tracked(text, font, track, max_w, nl)
         widths = [sum(font.getlength(c) for c in ln) + track * (len(ln) - 1) for ln in lines]
         return font, track, lines, widths
     # fewest lines first: shrink the text to 70% before adding a line
@@ -1212,7 +1225,7 @@ def cmd_thumbnail(args):
     for nl in range(1, int(th["max_lines"]) + 1):
         for size in range(s0, int(s0 * 0.7) - 1, -2):
             font, track, lines, widths = layout(size, nl)
-            if max(widths) <= th["max_width"]:
+            if max(widths) <= max_w:
                 fit = size; break
         if fit:
             break
@@ -1224,7 +1237,11 @@ def cmd_thumbnail(args):
     block = lh * len(lines)
     cy = {"upper": TH * 0.3, "lower": TH * 0.7}.get(args.pos, TH * 0.5)
     top = int(cy - block / 2)
-    rows = [(TW / 2 - wl / 2, top + i * lh, ln, font, track) for i, (ln, wl) in enumerate(zip(lines, widths))]
+    margin = TW * 0.06
+
+    def x_of(wl):
+        return {"left": margin, "right": TW - margin - wl}.get(side, TW / 2 - wl / 2)
+    rows = [(x_of(wl), top + i * lh, ln, font, track) for i, (ln, wl) in enumerate(zip(lines, widths))]
     mask = np.asarray(text_layer((TW, TH), rows, (255, 255, 255, 255)).split()[3]
                       .filter(ImageFilter.GaussianBlur(70))).astype(np.float32) / 255
     mask = np.clip(mask / max(mask.max(), 1e-6) * 1.4, 0, 1)
@@ -1505,6 +1522,10 @@ def main():
     p = sub.add_parser("thumbnail"); p.add_argument("video"); p.add_argument("--at", type=float, required=True)
     p.add_argument("--text"); p.add_argument("--pos", default="center", choices=["center", "upper", "lower"])
     p.add_argument("--render", action="store_true", help="draw the frame from the chapter code, not visual.mp4")
+    p.add_argument("--side", default="center", choices=["center", "left", "right"],
+                   help="title column: centred over the frame, or beside the figure")
+    p.add_argument("--zoom", type=float, default=1.0, help="enlarge the frame about its centre")
+    p.add_argument("--shift", type=float, default=0.0, help="move the frame sideways, share of the width (+ = right)")
     p.set_defaults(fn=cmd_thumbnail)
     p = sub.add_parser("describe"); p.add_argument("video"); p.set_defaults(fn=cmd_describe)
     p = sub.add_parser("status"); p.add_argument("video", nargs="?"); p.set_defaults(fn=cmd_status)

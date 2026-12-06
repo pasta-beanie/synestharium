@@ -171,3 +171,15 @@ compute_type = "int8"
 length_s = 12.0
 start_s = -1              # -1: pick the brightest, most active stretch automatically
 xfade_s = 1.0
+
+[posting]
+# How often to post. Not used in the render; `reel.py stats` and `/reel` read it.
+# Found in Buffer data (2026-12-06): from 1 to 4 December, 5 to 12 posts a day per channel,
+# TikTok fell from ~600 to ~15 median views a post and YouTube Shorts to ~20. With 2 posts
+# on 5 December TikTok came back to ~540. Instagram didn't change.
+max_per_day = 2           # narrated reels per channel per day
+min_gap_h = 8             # hours between two posts on the same channel (TikTok, YouTube)
+
+[stats]
+# Buffer channel ids that are Synestharium's. Others (@bnsh_av) are left out of reel stats.
+channels = ["6afb25a9ece6dfde5fe5f87a", "6afb25c8ece6dfde5fe5f9a1", "6afb25e4ece6dfde5fe5fa7b"]

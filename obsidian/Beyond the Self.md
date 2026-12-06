@@ -30,6 +30,8 @@ You might understand an apology perfectly and still struggle to offer one. Knowi
 
 What do you understand that you have yet to practise?
 
+- **Made:** reel 61, 2026-12-06
+
 ---
 
 ## 10. Light Only Enters an Empty Room
@@ -97,3 +99,21 @@ In your own conversations, asking can feel more exposing than assuming. You have
 Their answer may still hurt. But they get a chance to answer.
 
 What could change if you asked before deciding what they meant?
+
+---
+
+## 83. Can You Desire to Be Free From Desire?
+
+### Narration
+
+If you want to stop wanting, haven’t you already failed?
+
+In a Buddhist discourse, a visitor puts a version of this problem to Ananda. How can desire lead to the ending of desire?
+
+Ananda asks him to remember wanting to walk to the monastery. Now that he’s arrived, what happened to that particular wish?
+
+It served its purpose. It fell away.
+
+There’s a useful distinction here between an intention that helps you move and a craving you keep feeding.
+
+Which desires would you happily release if they took you where you wanted to go?

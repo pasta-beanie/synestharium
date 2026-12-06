@@ -29,7 +29,7 @@ for a reel with that title marked `made`.)
 If nothing matches, treat the argument as a new free topic.
 
 Run every command from the synestharium folder (the one containing `assets/` and `reels/`).
-There are three checkpoints where you stop and wait for Ben: after his script and your title, after the
+There are three checkpoints where you stop and wait for Ben: after his script and the title, after the
 low-res visual preview (only when you build the visual yourself), and after the full preview
 (which also approves the post caption). Everything else runs without asking.
 
@@ -73,10 +73,11 @@ alternative wording for a script.**
 2. Report, without editing anything: the word count, the estimated length, and one line on
    which pillar it fits. If a fact, name or date in it looks wrong, say so in one line with
    your source; changing it is Ben's call, in topics.md.
-3. Propose the on-screen title (this is yours to write, see "On-screen title" in
-   `reels/prod-pipeline/brief.md`). It's the hook: on screen from frame one for the first
-   3 seconds, before most people turn the sound on, and also the post and YouTube title.
-4. **Stop and wait** for Ben's go-ahead on the script and the title. If he changes the
+3. The on-screen title is the topic title Ben gave (the entry's heading, without the
+   number), used verbatim. Never propose another. It's on screen from frame one for the
+   first 3 seconds, before most people turn the sound on, and it's also the post and
+   YouTube title. If it's over 100 characters, say so: YouTube will refuse it.
+4. **Stop and wait** for Ben's go-ahead on the script. If he changes the
    script in topics.md, run `reel.py script reels/<N>` again (`reel.py status` warns when
    topics.md and `script.txt` differ).
 5. Once approved, put the title in `reels/<N>/edit.toml`:
@@ -285,9 +286,11 @@ python3 reels/prod-pipeline/reel.py check reels/<N>
 ```
 
 `--cutdown` makes `out/<name>_loop.mp4`: a ~11 s seamless loop of the visual's busiest
-stretch with the music and tones, no voice or captions. Ben posts it separately: on
-Instagram, visual-only loops reach 2 to 5 times more people than the narrated reels, and
-some of them come over to the full reel. Set `[cutdown] start_s` in `edit.toml` to choose
+stretch with the music and tones, no voice or captions. Ben posts it separately. (The
+reason given at first, that visual-only loops reach 2 to 5 times more people, came from
+@bnsh_av's posts, which `reel.py stats` used to mix in. On Synestharium's own Instagram,
+8 visual-only posts had a median of ~610 views against ~520 for narrated ones: about the
+same. Keep making it until Ben decides otherwise.) Set `[cutdown] start_s` in `edit.toml` to choose
 the stretch yourself.
 
 `check` verifies the final's size, fps, pixel format, length, audio and loudness, that it
@@ -308,8 +311,18 @@ topic entry, adds
 `- **Made:** reel <N>, <date>` at the end of that entry in the vault. If it says no entry
 matched but the reel did come from one, run it again with `--entry <number>`.
 
-Reply with the final file's path and length, the short loop's path, then the full
-`post.txt` caption in a plain fenced code block so Ben can copy it. Ben uploads the reel himself (Instagram, YouTube
+**Suggest a posting slot.** TikTok and YouTube Shorts distribute far fewer posts that come
+within a few hours of the channel's last one (Buffer data, December 2026: a TikTok post
+8 h or more after the previous one had a median of ~220 views; under 4 h, ~18). Read
+`[posting]` in `defaults.toml` (at most `max_per_day` narrated reels per channel per day,
+`min_gap_h` apart). Call Buffer's `list_posts` with `status: ["scheduled", "sent"]` and
+`dueAt` from 24 h ago to 3 days ahead, and name the earliest time that keeps the rule on
+every Synestharium channel (TikTok and YouTube first; Instagram is less sensitive). If
+other made reels are waiting, give each its own slot. Never create, schedule or edit a
+post in Buffer.
+
+Reply with the final file's path and length, the short loop's path, the suggested slot,
+then the full `post.txt` caption in a plain fenced code block so Ben can copy it. Ben uploads the reel himself (Instagram, YouTube
 Shorts, TikTok): end with a one-line reminder to turn on the AI-generated label on each
 platform, and that the title line doubles as the YouTube title.
 
@@ -320,17 +333,35 @@ Plain text, no markdown, in this shape:
 ```
 <Title>
 
-<Background: 2 to 4 short sentences, about 40 to 80 words. The real story or finding
-behind the reel, with the names and dates the script uses, in the brief's tone. Add the
-one thing the reel had no room for if there is one, and keep evidence and interpretation
-apart, as the brief says. No calls to action, no emoji.>
+<Opening: one short sentence to the viewer that states the reel's claim plainly
+("You are not a passive witness to reality."). Not a date or a citation.>
 
-#tag1 #tag2 #tag3 #tag4 #tag5
+<Background: 2 to 4 short sentences. The real story or finding behind the reel, with the
+names and dates the script uses, in the brief's tone. Add the one thing the reel had no
+room for if there is one, and keep evidence and interpretation apart, as the brief says.>
+
+<Optional: one sentence on the visual as a generative piece, when it shows the process in
+a way worth naming ("Every particle responds to its neighbours...").>
+
+<Closing: one reflective question to the viewer about their own life, or a short line
+that lands the idea. Not a call to action.>
+
+#synestharium #tag2 #tag3 #tag4 #tag5
 ```
 
-- The title is the on-screen title from checkpoint 1 (as Ben approved it), at most 100
-  characters, because it is also the YouTube title.
-- Exactly 5 hashtags: specific to the topic first, then one or two broad ones that fit
-  the project (for example #consciousness, #philosophy, #neuroscience). Lowercase, no
-  spaces, nothing misleading.
+Why this shape (Buffer data, Synestharium Instagram, 17 November to 5 December 2026): the
+hand-made posts talk to the viewer, end on a question and carry #synestharium. Among them,
+posts with #synestharium got about 47 saves and shares per 1,000 reached against about 30
+without, and posts closing on a question about 49 against 36. Pipeline captions opened
+with "In <year>, <names>..." and never used the brand tag, and drew about half the saves
+and shares. Fewer than 40 posts a group, and the visuals differ too: treat it as a
+direction, not a law. `/reel-stats` will show whether it holds.
+
+- The title is the topic title Ben gave, verbatim, at most 100 characters, because it is
+  also the YouTube title.
+- About 50 to 110 words between the title and the hashtags. No emoji, no em dashes, no
+  "follow", "like" or "link in bio".
+- Exactly 5 hashtags, lowercase, no spaces: #synestharium, then 2 or 3 specific to the
+  topic, then one or two broad ones that fit (#consciousness, #philosophy, #neuroscience,
+  #generativeart). Nothing misleading.
 - Quotes only if short and attributed. Never invent a source.

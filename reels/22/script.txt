@@ -1,13 +1,9 @@
-We treat a flaw as something the pattern would be better without.
+A defect can help organise movement.
 
-Picture millions of tiny rods lying side by side, like combed hair. Here and there, the lines curl into a comet, or meet in a three-way knot. Physicists call these defects.
+In an active nematic, elongated units tend to align while receiving energy. At certain points, that alignment cannot continue smoothly. Physicists call these points topological defects.
 
-Left alone, the defects find each other, cancel out, and everything goes smooth and still.
+Luca Giomi and colleagues modelled how activity changes the movement of defect pairs. Under suitable conditions, defects help organise complex flows instead of simply disappearing.
 
-In 2013, physicist Luca Giomi and colleagues modelled what happens when tiny motors keep pushing the rods. Push the right way, hard enough, and the defects stop cancelling. The comets start to swim. New ones keep appearing. The surface swirls.
+That does not prove human flaws are useful, or that suffering is necessary. The comparison is narrower: calling something an imperfection can conceal what it does within a particular system.
 
-The smooth version was perfect. It was also still.
-
-One way to see it: some of what we call imperfection is quietly doing work. Not every flaw. But some.
-
-If you could smooth away every flaw, which patterns would vanish with them?
+Before smoothing something away, what would you need to understand about its role?

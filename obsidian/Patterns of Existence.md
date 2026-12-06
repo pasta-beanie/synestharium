@@ -48,6 +48,8 @@ That does not prove human flaws are useful, or that suffering is necessary. The 
 
 Before smoothing something away, what would you need to understand about its role?
 
+- **Made:** reel 22, 2026-12-06
+
 ---
 
 ## 24. Information Has a Physical Price
@@ -157,3 +159,55 @@ There is a human parallel, though it is not the same biological claim. A path wo
 Some consequences remain long after their makers have gone.
 
 What are you making easier for whoever comes next?
+
+---
+
+## 80. Nature Creates Without Knowing What It Is Creating
+
+### Narration
+
+A pattern can form without anyone planning it.
+
+In 1952, Alan Turing showed mathematically how reacting chemicals, diffusing at different rates, could amplify tiny differences into spatial patterns under suitable conditions.
+
+Diffusion usually smooths differences. Coupled to reactions, it can help create them.
+
+No molecule needs a picture of the finished pattern.
+
+That is a mechanism for pattern formation, not proof that nature has intentions or that every living form arises this way.
+
+There is a human analogy: a path appears as people repeatedly cross grass. Each follows a route; together they reshape the ground.
+
+What are your repeated actions helping form before you can see the whole?
+
+---
+
+## 84. Were You Ever a Separate Organism?
+
+### Narration
+
+Some of the DNA inside your body traces its ancestry to bacteria that once lived independently.
+
+It sits inside your mitochondria, tiny structures that help supply your cells with usable energy.
+
+Lynn Margulis championed the idea that lasting partnerships between different organisms helped give rise to complex cells.
+
+Over immense stretches of time, many genes from the bacterial partner moved into the host’s nuclear genome. Their lives became inseparable.
+
+You inherited the result of that intimacy.
+
+If two forms of life can become one, where in that long relationship would you draw the boundary between them?
+
+---
+
+## 85. Can Chaos Remember Its Past?
+
+### Narration
+
+Imagine turning a dial until a system becomes chaotic. Now slowly turn it back. Will the chaos disappear exactly where it began?
+
+In some systems, you have to go further back. At the very same setting, the motion can be regular or chaotic, depending on which direction you came from.
+
+This dependence on history is called hysteresis. You might know it from magnets, which can stay magnetised after an external field disappears.
+
+How much of what looks unpredictable in the present would make sense if you knew the route it took?

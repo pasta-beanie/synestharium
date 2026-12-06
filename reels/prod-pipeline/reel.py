@@ -605,11 +605,18 @@ def cmd_check(args):
             fail(f"last line should be exactly 5 lowercase hashtags, got: {tags_line[:80]}")
         else:
             ok(f"hashtags: {tags_line}")
+        if "#synestharium" not in tags:
+            warn("no #synestharium tag (hand-made posts with it got ~1.6x the saves and shares)")
         words = len(body.split())
-        if not 30 <= words <= 100:
-            warn(f"background is {words} words (aim for 40 to 80)")
+        if not 40 <= words <= 130:
+            warn(f"caption body is {words} words (aim for 50 to 110)")
         else:
-            ok(f"background {words} words")
+            ok(f"caption body {words} words")
+        opening = paras[1] if len(paras) > 2 else ""
+        if re.match(r"(In|By|Around)\s+(the\s+)?\d{4}", opening):
+            warn("caption opens with a date: open with one line to the viewer, then the background")
+        if "—" in text:
+            warn("post.txt contains an em dash")
         if re.search(r"\*\*|__|^#+\s|\[[^\]]+\]\(", text, re.M):
             warn("post.txt looks like it contains markdown")
         if re.search("[\U0001F300-\U0001FAFF\u2600-\u27BF]", text):
@@ -769,14 +776,59 @@ def read_buffer_posts(path):
         if isinstance(m, list):
             m = {x.get("type") or x.get("name"): x.get("value") for x in m}
         posts.append({
-            "id": p["id"], "service": p.get("channelService"), "sent": p.get("sentAt"),
+            "id": p["id"], "service": p.get("channelService"), "channel": p.get("channelId"),
+            "sent": p.get("sentAt"), "due": p.get("dueAt"),
             "title": (p.get("text") or "").strip().split("\n")[0].strip(),
             "metrics": m or {}, "metrics_at": p.get("metricsUpdatedAt"),
         })
     return posts
 
 
+def stats_cfg():
+    import tomllib
+    with open(HERE / "defaults.toml", "rb") as f:
+        cfg = tomllib.load(f)
+    return cfg.get("posting", {}), set(cfg.get("stats", {}).get("channels", []))
+
+
+def posting_density(posts, platform=None):
+    """Median views by the gap since the previous post on the same channel. TikTok and YouTube
+    Shorts distribute far fewer posts that follow another within a few hours ([posting])."""
+    import datetime
+    import statistics
+    rule, _ = stats_cfg()
+    gap_h = rule.get("min_gap_h", 8)
+    when = lambda p: datetime.datetime.fromisoformat((p.get("due") or p["sent"]).replace("Z", "+00:00"))
+    now = datetime.datetime.now(datetime.timezone.utc)
+    by_ch = {}
+    for p in posts:
+        if (p.get("due") or p.get("sent")) and (not platform or p["service"] == platform):
+            by_ch.setdefault((p["service"] or "?", p.get("channel")), []).append(p)
+    rows, close = {}, 0
+    for (svc, _), ps in by_ch.items():
+        ps.sort(key=when)
+        for a, b in zip(ps, ps[1:]):
+            gap = (when(b) - when(a)).total_seconds() / 3600
+            if (now - when(b)).days < 7:
+                close += gap < gap_h
+            if (now - when(b)).total_seconds() < 86400 * 2:
+                continue                       # still climbing: leave out of the comparison
+            k = "under 4 h" if gap < 4 else f"4 to {gap_h:g} h" if gap < gap_h else f"{gap_h:g} h or more"
+            rows.setdefault(svc, {}).setdefault(k, []).append(b["metrics"].get("views") or 0)
+    if not rows:
+        return
+    print(f"\nViews by gap since the previous post on the same channel (rule: {gap_h:g} h, "
+          f"at most {rule.get('max_per_day', 2)} a day):")
+    for svc, ks in sorted(rows.items()):
+        cells = "   ".join(f"{k}: n={len(v)} median {statistics.median(v):.0f}" for k, v in
+                           sorted(ks.items(), key=lambda kv: ("under" not in kv[0], "or more" in kv[0])))
+        print(f"  {svc:<9} {cells}")
+    if close:
+        print(f"  {close} post(s) in the last 7 days came less than {gap_h:g} h after the previous one on its channel")
+
+
 def cmd_stats(args):
+    import statistics
     stats = json.loads(STATS.read_text()) if STATS.exists() else {}
     if args.import_file:
         new = 0
@@ -788,30 +840,52 @@ def cmd_stats(args):
         print(f"imported: {len(stats)} posts in {STATS.relative_to(ROOT)} ({new} new)")
     if not stats:
         sys.exit("No stats yet: run /reel-stats in Claude Code (or reel.py stats --import <file>).")
+    # Synestharium's channels only: the Buffer organisation also holds @bnsh_av's Instagram.
+    _, mine = stats_cfg()
+    posts = [p for p in stats.values() if not mine or p.get("channel") in mine]
+    skipped = len(stats) - len(posts)
     cat = load_catalog()
     by_title = {}
-    for p in stats.values():
+    for p in posts:
         by_title.setdefault(norm_title(p["title"]), []).append(p)
+    # TikTok captions come back from Buffer on one line, title and body run together, so a
+    # catalog title also matches a post whose first line starts with it.
+    for e in cat.values():
+        t = norm_title(e["title"])
+        for k, ps in list(by_title.items()):
+            if k != t and len(t) >= 12 and k.startswith(t):
+                by_title.setdefault(t, []).extend(x for x in ps if x not in by_title[t])
 
     def row(e, p):
         m = p["metrics"]
         v, avg = m.get("views"), m.get("averageTimeWatched")
+        avg_s = f"{avg:>6.1f}s" if avg is not None else f"{'-':>7}"     # YouTube reports none
         pct = f"{100 * avg / e['length_s']:3.0f}%" if avg and e.get("length_s") else "   -"
-        return (f"{v or 0:>6} {avg or 0:>6.1f}s {pct} {m.get('saves', 0) or 0:>5} {m.get('shares', 0) or 0:>5}"
+        return (f"{v or 0:>6} {avg_s} {pct} {m.get('saves', 0) or 0:>5} {m.get('shares', 0) or 0:>5}"
                 f" {m.get('reach', 0) or 0:>6}")
+
+    def keep_best(ps):
+        """One post per platform: a re-post replaces a failed one, so keep the most viewed."""
+        best = {}
+        for p in ps:
+            k = p["service"]
+            if k not in best or (p["metrics"].get("views") or 0) > (best[k]["metrics"].get("views") or 0):
+                best[k] = p
+        return list(best.values())
+
+    def engaged(p):
+        m = p["metrics"]
+        return 1000 * ((m.get("saves") or 0) + (m.get("shares") or 0)) / max(1, m.get("reach") or 0)
 
     print(f"{'reel':>4} {'v':>1} {'len':>4} {'words':>5}  {'platform':<9} {'views':>6} {'avg':>7} {'watch':>4} "
           f"{'saves':>5} {'share':>5} {'reach':>6}  title")
     groups = {}
     matched = set()
     for key, e in sorted(cat.items(), key=lambda kv: int(kv[0])):
-        posts = by_title.get(norm_title(e["title"]), [])
-        for p in posts:
-            matched.add(p["id"])
-        posts = [p for p in posts if not args.platform or p["service"] == args.platform]
-        if not posts:
-            continue
-        for p in sorted(posts, key=lambda p: p["service"] or ""):
+        ps = by_title.get(norm_title(e["title"]), [])
+        matched.update(p["id"] for p in ps)
+        ps = [p for p in keep_best(ps) if not args.platform or p["service"] == args.platform]
+        for p in sorted(ps, key=lambda p: p["service"] or ""):
             print(f"{e['reel']:>4} {e['pipeline']:>1} {e['length_s'] or 0:>4.0f} {e['words'] or 0:>5}  "
                   f"{p['service'] or '?':<9} {row(e, p)}  {e['title'][:44]}")
             if p["service"] == "instagram" and p["metrics"].get("views"):
@@ -819,13 +893,15 @@ def cmd_stats(args):
                 avg = p["metrics"].get("averageTimeWatched") or 0
                 g.append((p["metrics"]["views"], avg, avg / e["length_s"] if e.get("length_s") else 0,
                           p["metrics"].get("saves") or 0, p["metrics"].get("reach") or 0))
-    other = [p for p in stats.values() if p["id"] not in matched and p["metrics"].get("views")
+    other = [p for p in posts if p["id"] not in matched and p["metrics"].get("views")
              and (not args.platform or p["service"] == args.platform)]
     if other:
-        print(f"\nOther posts (no reel match, e.g. visual-only): {len(other)}")
+        print(f"\nSynestharium posts not in the catalog (made by hand, or posted under another title): {len(other)}")
         for p in sorted(other, key=lambda p: -(p["metrics"].get("views") or 0))[:10]:
             m = p["metrics"]
-            print(f"  {p['service'] or '?':<9} {m.get('views', 0):>6} views  {m.get('averageTimeWatched') or 0:>5.1f}s avg"
+            avg = m.get("averageTimeWatched")
+            print(f"  {p['service'] or '?':<9} {m.get('views', 0):>6} views  "
+                  f"{f'{avg:5.1f}s avg' if avg is not None else '    - avg'}"
                   f"  {(p['sent'] or '')[:10]}  {p['title'][:40] or '(no caption)'}")
     if groups:
         print("\nInstagram by pipeline version (mean per reel):")
@@ -834,8 +910,23 @@ def cmd_stats(args):
             saves_k = 1000 * a[:, 3].sum() / max(1, a[:, 4].sum())
             print(f"  v{v}: {len(g):>2} reels  {a[:, 0].mean():6.0f} views  {a[:, 1].mean():5.1f}s avg watch"
                   f"  {100 * a[:, 2].mean():3.0f}% watched  {saves_k:4.1f} saves per 1k reached")
-    fresh = max((p.get("metrics_at") or "" for p in stats.values()), default="")
-    print(f"\nmetrics as of {fresh[:16] or '?'} (Buffer refreshes daily; recent posts are still climbing)")
+    for svc in ["instagram", "tiktok", "youtube"]:
+        if args.platform and svc != args.platform:
+            continue
+        made = [p for e in cat.values() for p in keep_best(by_title.get(norm_title(e["title"]), []))
+                if p["service"] == svc and p["metrics"].get("views")]
+        hand = [p for p in other if p["service"] == svc]
+        if made and hand:
+            if svc == "instagram":
+                print("\nPipeline reels against hand-made posts (medians):")
+            f = lambda ps: (f"n={len(ps):>3} {statistics.median(p['metrics']['views'] for p in ps):>6.0f} views"
+                            + (f"  {statistics.median(engaged(p) for p in ps):4.1f} saves+shares per 1k reached"
+                               if svc == "instagram" else ""))
+            print(f"  {svc:<9} pipeline {f(made)}   hand-made {f(hand)}")
+    posting_density(posts, args.platform)
+    fresh = max((p.get("metrics_at") or "" for p in posts), default="")
+    print(f"\nmetrics as of {fresh[:16] or '?'} (Buffer refreshes daily; recent posts are still climbing)"
+          + (f"; {skipped} posts from other channels left out" if skipped else ""))
 
 
 # ----------------------------------------------------------------------------- prune

@@ -117,13 +117,35 @@ All of these are `python3 reels/prod-pipeline/<script> ...`.
 - **`check`** catches a wrong size, fps or pixel format, a wrong length (override with
   `[check] length_s` in `edit.toml`, as reel 23 does), missing audio, loudness away from
   `[mix] target_lufs` (±1), a stale final, a loop seam that doesn't match, captions over 2
-  lines, and a malformed `post.txt`. It also warns about a weak opening (too dark or too
+  lines, and a malformed `post.txt` (it warns when `#synestharium` is missing, the caption
+  opens with a date, or there's an em dash). It also warns about a weak opening (too dark or too
   still in the first 1.5 s), a script over 110 words, a missing short loop and missing beats.
+
+## Stats
+
+`reel.py stats` reads only the Buffer channels listed in `[stats] channels` in
+`defaults.toml` (Synestharium's Instagram, TikTok and YouTube; @bnsh_av shares the Buffer
+organisation and is left out). It keeps one post per reel and platform (the most viewed,
+so a failed post and its re-post don't count twice), matches TikTok posts by title prefix
+(Buffer returns TikTok captions on one line), shows YouTube watch time as `-` (Buffer
+doesn't report it), and compares pipeline reels with the hand-made posts.
+
+## Posting cadence
+
+From Buffer data (posts 17 November to 5 December 2026): TikTok and YouTube Shorts hold
+back posts that follow the same channel's last post within a few hours. On TikTok a post
+8 h or more after the previous one had a median of ~220 views; under 4 h, ~18. The 1 to 4
+December run (5 to 12 posts a day) took TikTok from ~600 to ~15 views a post; two posts on
+5 December brought it back. Instagram barely changed. The rule lives in `[posting]` in
+`defaults.toml` (2 narrated reels a channel a day, 8 h apart); `/reel` ends by suggesting
+a slot that keeps it, and `reel.py stats` prints views by gap so the effect stays visible.
 
 ## Pipeline v2 (from reel 42)
 
 Built from the Instagram numbers for reels 17 to 41: people watched 11 to 24 s of ~65 s
-reels, and visual-only posts reached 2 to 5 times more people. `reel.py catalog` records
+reels, and visual-only posts seemed to reach 2 to 5 times more people (that figure turned
+out to be @bnsh_av's posts mixed into the stats; on Synestharium alone visual-only and
+narrated posts get about the same views, see "Stats" below). `reel.py catalog` records
 which version made each reel, so `/reel-stats` can compare them.
 
 | | v1 (reels 17-41) | v2 |

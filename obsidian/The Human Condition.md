@@ -137,3 +137,131 @@ And this reaches beyond you, to the stranger whose needs exceed anything they ca
 We have asked what humanity should build, and what it should reconsider. Now ask whom it would still make room for.
 
 Who gets to matter when they have nothing left to offer?
+
+---
+
+## 72. Would You Sacrifice Yourself for Inner Peace?
+
+### Narration
+
+You say you are fine. Your body keeps bracing.
+
+In a laboratory study, James Gross and Robert Levenson asked people to hide their expressions while watching emotional films. They became less expressive, but showed increased sympathetic cardiovascular activation during the emotional films.
+
+Looking calm and feeling calm had come apart.
+
+Murakami's fictional town makes peace seem inseparable from losing parts of yourself. In ordinary life, silence can protect you, especially where speaking is unsafe. It need not mean you have betrayed yourself.
+
+Perhaps peace should leave room for a feeling you have not finished understanding.
+
+What would calm mean if you could still tell the truth?
+
+---
+
+## 74. Can a Mind Become Its Own Prison?
+
+### Narration
+
+Everyone agrees with you. Nothing has been tested.
+
+In On Liberty, John Stuart Mill argued that understanding an opinion requires encountering the strongest objections to it. Even a true belief can become something repeated without understanding.
+
+Imagine discussing a difficult decision only with people who already share your assumptions. Their agreement feels reassuring, but the missing objection stays missing.
+
+Murakami's walled town suggests a metaphor for that enclosure. This is an interpretation, not a diagnosis. Solitude can be restorative; disagreement can also be cruel or wrong.
+
+You deserve safety without having to mistake agreement for proof.
+
+Who could challenge your reasons while still caring about you?
+
+---
+
+## 76. A Perfect World Might Be an Empty One
+
+### Narration
+
+Imagine a reunion where the other person never came.
+
+A machine gives you every sensation of meeting them: their voice, their hand, the relief. Outside the experience, no meeting happens.
+
+Robert Nozick's experience machine asks whether a life of desired experiences would give us everything we value. His objection is philosophical: we may care about actually doing things and relating to a world beyond the simulation.
+
+Murakami's peaceful town invites a similar reading. Neither thought experiment proves that happiness is shallow, or that suffering gives life its worth.
+
+Perhaps some fulfilment depends on someone who can answer differently from what you hoped.
+
+Would the perfect reunion still be enough?
+
+- **Made:** reel 57, 2026-12-04
+
+---
+
+## 78. You Are Both the Prisoner and the Architect
+
+### Narration
+
+You did not build every wall around you.
+
+Psychologist Albert Bandura described people as both shaped by social systems and able to influence them. His account includes acting through others and acting together, alongside personal action.
+
+Imagine a workplace where no one can safely question an impossible workload. A private change of attitude cannot create more staff. A shared demand might change the conditions, though success is never guaranteed.
+
+Murakami's internal world offers an architectural metaphor. It would be cruel to turn that metaphor into blame for suffering, illness or oppression.
+
+Perhaps agency begins by finding what can be changed, with whom.
+
+Which wall requires more hands than yours?
+
+- **Made:** reel 54, 2026-12-03
+
+---
+
+## 79. You Cannot Optimise Your Way Into Meaning
+
+### Narration
+
+Your numbers improve. Your life feels further away.
+
+Economist Charles Goodhart warned that statistical relationships can break down when used for control. A measure that once tracked a goal can become something people learn to satisfy instead.
+
+Imagine counting conversations to feel less lonely. You have more exchanges, but stop making time for the person who needs a longer answer.
+
+The count rises while connection thins.
+
+That is an analogy, not evidence that all optimisation harms us. Measures can help us pursue what matters. They cannot decide what deserves to matter.
+
+What would you keep making room for even if it never improved your score?
+
+- **Made:** reel 60, 2026-12-05
+
+---
+
+## 87. Can You Grieve a Life You Never Lived?
+
+### Narration
+
+Sometimes you miss a city you never moved to. You can almost see the kitchen, the morning light, the friends who would have known you there.
+
+Psychologists Hazel Markus and Paula Nurius called the people we imagine becoming our possible selves.
+
+For years, one of those selves might quietly guide your decisions. Then a door closes, and suddenly you have to imagine your future without them.
+
+It makes sense that this can feel like grief. That imagined life already had a place in your present.
+
+Which version of yourself have you never quite said goodbye to?
+
+---
+
+## 88. Why Do We Miss What Made Us Miserable?
+
+### Narration
+
+You remember how lonely you were in that apartment. So why would you give anything to spend one more evening there?
+
+Psychologist W. Richard Walker and colleagues studied how the feelings attached to personal memories change over time.
+
+On average, unpleasant feelings faded faster than pleasant ones. This is called the fading affect bias.
+
+You might still remember the loneliness perfectly well, while the warmth of the afternoon sun feels much closer.
+
+When you miss a chapter of your life, which parts can you still feel, and which can you only remember?

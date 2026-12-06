@@ -1,7 +1,7 @@
 # Synestharium script brief
 
 Ben's reference for writing reel scripts. Ben writes every script, in the topic's entry in
-`obsidian/topics.md` under `### Narration`; Claude never writes or rewrites one. Claude uses this brief only for the on-screen title and the post caption, and
+`obsidian/topics.md` under `### Narration`; Claude never writes or rewrites one. Claude uses this brief only for the post caption and
 to describe a script (word count, length), never to change it.
 
 ## What Synestharium is
@@ -51,13 +51,14 @@ the best performer so far ran 167 words (see below).
 
 ## On-screen title
 
-The title is on screen from frame one for about 3 seconds, before most viewers turn the
-sound on, and it's also the post title and the YouTube title. It's the hook, not a label.
-
-- At most about 50 characters (100 is the hard YouTube limit).
-- A claim or a question about the viewer or about reality, not a topic name: "The Observer
-  Is Inside the Experiment", not "Second-Order Cybernetics".
-- It must be true to the script: no promise the reel doesn't keep.
+The on-screen title is the topic title Ben gives, used verbatim; Claude never proposes
+another. It is on screen from frame one for about 3 seconds, before most viewers turn the
+sound on, and it's also the post title and the YouTube title (100 characters at most).
+What tends to work, for Ben's reference when he names a topic: a claim about the viewer
+or about reality, not a topic name ("The Observer Is Inside the Experiment", not
+"Second-Order Cybernetics"). On Synestharium Instagram so far, statement titles have
+done a little better than questions (median 25% of the reel watched against 21%,
+35 pipeline reels): a weak signal.
 
 ## What has worked
 

@@ -1,0 +1,12 @@
+# Reel 60: You Cannot Optimise Your Way Into Meaning
+# Topic entry: 79
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "60_you_cannot_optimise_your_way_into"
+
+[title]
+text = "You Cannot Optimise Your Way Into Meaning"
+
+[ending]
+mode = "logo"

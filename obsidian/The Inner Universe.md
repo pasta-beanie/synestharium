@@ -101,3 +101,109 @@ That does not mean they had seen nothing. Detecting a change also requires compa
 You might recognise a quieter version of this when someone points out a change in a familiar room. You had looked around. You had felt that you knew it.
 
 What might you notice if you looked again?
+
+---
+
+## 71. Your Mind Is a World You Cannot Leave
+
+### Narration
+
+Two identical greys can look like different colours.
+
+In Edward Adelson's checker shadow illusion, two squares have the same shade on the image, yet one looks lighter. The surrounding pattern and apparent shadow change what you see.
+
+Knowing the answer does not necessarily remove the difference.
+
+Murakami imagines a person inhabiting an internal world. That is fiction. The illusion establishes something narrower: perception interprets the light reaching your eyes.
+
+You cannot step outside experience to inspect the world without experiencing it. But you can compare, measure and let other people check.
+
+What could you trust more carefully once seeing stopped meaning certainty?
+
+---
+
+## 73. Your Unconscious Is a Stranger Living Inside You
+
+### Narration
+
+You can explain a choice you never made.
+
+Petter Johansson and colleagues asked people to choose between photographs of faces. On some trials, the researchers secretly switched the selected photograph. Participants sometimes missed the switch and explained why they preferred the face they had actually rejected.
+
+A convincing explanation could follow a mistaken account of what happened.
+
+Murakami turns inaccessible mental processes into a hidden world. The experiment does not reveal another person inside you. It reveals limits to knowing your own reasons.
+
+Next time an explanation arrives instantly, perhaps leave room to check it.
+
+What else might have contributed to the choice you call yours?
+
+- **Made:** reel 55, 2026-12-03
+
+---
+
+## 77. Could Eternity Fit Inside a Second?
+
+### Narration
+
+A frightening moment can feel longer when you remember it.
+
+Chess Stetson and colleagues studied people making a controlled free fall into a safety net. Participants later estimated their own fall as lasting longer than other people's. Yet a rapidly changing display showed no evidence of improved temporal resolution during the fall.
+
+Feeling more time had passed did not mean perceiving more moments within it.
+
+Murakami imagines an internal world continuing beyond ordinary time. That remains fiction, not a result of this experiment.
+
+Think of the long wait before hearing important news. A clock cannot tell you everything that waiting meant.
+
+What are you measuring when you say a second lasted forever?
+
+---
+
+## 81. Your Brain Can Invent a Presence
+
+### Narration
+
+Have you ever felt someone standing behind you, only to turn around and find the room empty?
+
+In an experiment led by Olaf Blanke, blindfolded volunteers moved a finger while a robot reproduced their movements against their backs.
+
+When researchers introduced a slight delay, some volunteers felt as though another person was standing nearby.
+
+The touch was real. What changed was who seemed to be causing it.
+
+How much of your sense of being alone depends on your brain recognising the consequences of your own movements?
+
+---
+
+## 82. You Can Become Blind to What Stops Changing
+
+### Narration
+
+Imagine watching a patch of colour disappear while your eyes are still open. Then you glance towards it, and there it is again.
+
+In 1804, Ignaz Troxler described a curious effect. Hold your gaze steady, and a faint, stationary image at the edge of your vision can gradually fade.
+
+Your visual system adapts to sustained input. Even the tiny movements your eyes normally make help refresh the image.
+
+It takes a surprising amount of movement to keep a still world visible.
+
+What else becomes difficult to notice simply because it stays the same?
+
+---
+
+## 86. Can Noise Make a Signal Easier to Detect?
+
+### Narration
+
+Imagine a whisper so faint that adding noise actually helps you hear it.
+
+John Douglass and colleagues demonstrated a version of this in the sensory cells of crayfish.
+
+A weak movement might be too small to trigger a nerve impulse. Add a little random vibration, and the combined input can cross the threshold when the signal peaks.
+
+Add too much, and the pattern gets lost again.
+
+Under the right conditions, there’s a sweet spot. It’s called stochastic resonance.
+
+What might disappear from your perception if you could remove every trace of noise?

@@ -1,0 +1,12 @@
+# Reel 61: Thinking Will Not Get You There
+# Topic entry: 9
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "61_thinking_will_not_get_you_there"
+
+[title]
+text = "Thinking Will Not Get You There"
+
+[ending]
+mode = "logo"

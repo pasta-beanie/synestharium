@@ -63,6 +63,22 @@
   "opening_motion": 0.807,
   "cutdown": false
  },
+ "22": {
+  "reel": 22,
+  "title": "Imperfection Creates Structure",
+  "topic": "Imperfection Creates Structure",
+  "made": "2026-12-06",
+  "length_s": 53.82,
+  "narration_s": 51.81,
+  "words": 100,
+  "pipeline": 2,
+  "ending": "loop",
+  "captions": "word",
+  "visual": "code",
+  "opening_lit_pct": 4.52,
+  "opening_motion": 1.07,
+  "cutdown": true
+ },
  "23": {
   "reel": 23,
   "title": "What If the Universe Has No Outside?",
@@ -653,6 +669,38 @@
   "visual": "code",
   "opening_lit_pct": 2.87,
   "opening_motion": 0.692,
+  "cutdown": true
+ },
+ "60": {
+  "reel": 60,
+  "title": "You Cannot Optimise Your Way Into Meaning",
+  "topic": "You Cannot Optimise Your Way Into Meaning",
+  "made": "2026-12-05",
+  "length_s": 55.66,
+  "narration_s": 50.655,
+  "words": 105,
+  "pipeline": 2,
+  "ending": "logo",
+  "captions": "word",
+  "visual": "code",
+  "opening_lit_pct": 0.49,
+  "opening_motion": 0.398,
+  "cutdown": true
+ },
+ "61": {
+  "reel": 61,
+  "title": "Thinking Will Not Get You There",
+  "topic": "Thinking Will Not Get You There",
+  "made": "2026-12-06",
+  "length_s": 53.87,
+  "narration_s": 48.865,
+  "words": 100,
+  "pipeline": 2,
+  "ending": "logo",
+  "captions": "word",
+  "visual": "code",
+  "opening_lit_pct": 0.95,
+  "opening_motion": 1.94,
   "cutdown": true
  }
 }

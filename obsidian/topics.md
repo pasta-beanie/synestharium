@@ -781,3 +781,207 @@ Perhaps agency begins by finding what can be changed, with whom.
 Which wall requires more hands than yours?
 
 - **Made:** reel 54, 2026-12-03
+
+---
+
+## 79. You Cannot Optimise Your Way Into Meaning
+
+### Narration
+
+Your numbers improve. Your life feels further away.
+
+Economist Charles Goodhart warned that statistical relationships can break down when used for control. A measure that once tracked a goal can become something people learn to satisfy instead.
+
+Imagine counting conversations to feel less lonely. You have more exchanges, but stop making time for the person who needs a longer answer.
+
+The count rises while connection thins.
+
+That is an analogy, not evidence that all optimisation harms us. Measures can help us pursue what matters. They cannot decide what deserves to matter.
+
+What would you keep making room for even if it never improved your score?
+
+- **Made:** reel 60, 2026-12-05
+
+---
+
+## 80. Nature Creates Without Knowing What It Is Creating
+
+### Narration
+
+A pattern can form without anyone planning it.
+
+In 1952, Alan Turing showed mathematically how reacting chemicals, diffusing at different rates, could amplify tiny differences into spatial patterns under suitable conditions.
+
+Diffusion usually smooths differences. Coupled to reactions, it can help create them.
+
+No molecule needs a picture of the finished pattern.
+
+That is a mechanism for pattern formation, not proof that nature has intentions or that every living form arises this way.
+
+There is a human analogy: a path appears as people repeatedly cross grass. Each follows a route; together they reshape the ground.
+
+What are your repeated actions helping form before you can see the whole?
+
+---
+
+## 81. Your Brain Can Invent a Presence
+
+### Narration
+
+Have you ever felt someone standing behind you, only to turn around and find the room empty?
+
+In an experiment led by Olaf Blanke, blindfolded volunteers moved a finger while a robot reproduced their movements against their backs.
+
+When researchers introduced a slight delay, some volunteers felt as though another person was standing nearby.
+
+The touch was real. What changed was who seemed to be causing it.
+
+How much of your sense of being alone depends on your brain recognising the consequences of your own movements?
+
+---
+
+## 82. You Can Become Blind to What Stops Changing
+
+### Narration
+
+Imagine watching a patch of colour disappear while your eyes are still open. Then you glance towards it, and there it is again.
+
+In 1804, Ignaz Troxler described a curious effect. Hold your gaze steady, and a faint, stationary image at the edge of your vision can gradually fade.
+
+Your visual system adapts to sustained input. Even the tiny movements your eyes normally make help refresh the image.
+
+It takes a surprising amount of movement to keep a still world visible.
+
+What else becomes difficult to notice simply because it stays the same?
+
+---
+
+## 83. Can You Desire to Be Free From Desire?
+
+### Narration
+
+If you want to stop wanting, haven’t you already failed?
+
+In a Buddhist discourse, a visitor puts a version of this problem to Ananda. How can desire lead to the ending of desire?
+
+Ananda asks him to remember wanting to walk to the monastery. Now that he’s arrived, what happened to that particular wish?
+
+It served its purpose. It fell away.
+
+There’s a useful distinction here between an intention that helps you move and a craving you keep feeding.
+
+Which desires would you happily release if they took you where you wanted to go?
+
+---
+
+## 84. Were You Ever a Separate Organism?
+
+### Narration
+
+Some of the DNA inside your body traces its ancestry to bacteria that once lived independently.
+
+It sits inside your mitochondria, tiny structures that help supply your cells with usable energy.
+
+Lynn Margulis championed the idea that lasting partnerships between different organisms helped give rise to complex cells.
+
+Over immense stretches of time, many genes from the bacterial partner moved into the host’s nuclear genome. Their lives became inseparable.
+
+You inherited the result of that intimacy.
+
+If two forms of life can become one, where in that long relationship would you draw the boundary between them?
+
+---
+
+## 85. Can Chaos Remember Its Past?
+
+### Narration
+
+Imagine turning a dial until a system becomes chaotic. Now slowly turn it back. Will the chaos disappear exactly where it began?
+
+In some systems, you have to go further back. At the very same setting, the motion can be regular or chaotic, depending on which direction you came from.
+
+This dependence on history is called hysteresis. You might know it from magnets, which can stay magnetised after an external field disappears.
+
+How much of what looks unpredictable in the present would make sense if you knew the route it took?
+
+---
+
+## 86. Can Noise Make a Signal Easier to Detect?
+
+### Narration
+
+Imagine a whisper so faint that adding noise actually helps you hear it.
+
+John Douglass and colleagues demonstrated a version of this in the sensory cells of crayfish.
+
+A weak movement might be too small to trigger a nerve impulse. Add a little random vibration, and the combined input can cross the threshold when the signal peaks.
+
+Add too much, and the pattern gets lost again.
+
+Under the right conditions, there’s a sweet spot. It’s called stochastic resonance.
+
+What might disappear from your perception if you could remove every trace of noise?
+
+---
+
+## 87. Can You Grieve a Life You Never Lived?
+
+### Narration
+
+Sometimes you miss a city you never moved to. You can almost see the kitchen, the morning light, the friends who would have known you there.
+
+Psychologists Hazel Markus and Paula Nurius called the people we imagine becoming our possible selves.
+
+For years, one of those selves might quietly guide your decisions. Then a door closes, and suddenly you have to imagine your future without them.
+
+It makes sense that this can feel like grief. That imagined life already had a place in your present.
+
+Which version of yourself have you never quite said goodbye to?
+
+---
+
+## 88. Why Do We Miss What Made Us Miserable?
+
+### Narration
+
+You remember how lonely you were in that apartment. So why would you give anything to spend one more evening there?
+
+Psychologist W. Richard Walker and colleagues studied how the feelings attached to personal memories change over time.
+
+On average, unpleasant feelings faded faster than pleasant ones. This is called the fading affect bias.
+
+You might still remember the loneliness perfectly well, while the warmth of the afternoon sun feels much closer.
+
+When you miss a chapter of your life, which parts can you still feel, and which can you only remember?
+
+---
+
+## 89. Should the Dead Be Allowed to Keep Talking?
+
+### Narration
+
+Imagine hearing someone you loved say your name again, years after their funeral. Then they ask how your day went.
+
+AI systems sometimes called griefbots can use messages and recordings to imitate someone who has died.
+
+Cambridge researchers have raised a difficult question about consent. The person being imitated and the person receiving the messages may have wanted very different things.
+
+And even if both agreed, the conversation could eventually become painful to continue.
+
+If you could hear that voice whenever you wanted, how would you decide when to say goodbye?
+
+---
+
+## 90. Can Artificial Life Develop Its Own Beauty?
+
+### Narration
+
+Imagine a population of sounds that breeds while you sleep. By morning, some voices have vanished. Others have descendants you’ve never heard before.
+
+In Karl Sims’s artwork Genetic Images, visitors selected images they liked, shaping the next generation.
+
+Now imagine giving a musical system the ability to listen to its own offspring and change what it selects over time.
+
+You might hear a distinctive style emerge. Whether anything inside the system experiences beauty is a much harder question.
+
+At what point would you begin to recognise a taste different from your own?

@@ -28,6 +28,8 @@ Run commands from the synestharium folder.
    - pipeline v1 vs v2 averages once there are v2 reels (v2: hook title, loop ending,
      word-by-word captions, ducked music with beat tones, shorter scripts);
    - how the visual-only posts (the "Other posts" list, including `--cutdown` loops) compare;
+   - posting cadence: the "Views by gap" table, and whether recent posts broke the
+     `[posting]` rule in `defaults.toml` (say how many);
    - anything that suggests a change to the brief, with how sure you are. A handful of
      posts is noise: say so rather than over-reading it.
 

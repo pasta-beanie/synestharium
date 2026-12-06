@@ -117,3 +117,55 @@ Your record can reveal something true while also shaping your next move. The twi
 You can compare your account with consequences and other perspectives, keeping it open to correction.
 
 What would help you notice when your method of understanding yourself starts deciding who you should become?
+
+---
+
+## 75. Who Owns the Information Inside Your Brain?
+
+### Narration
+
+Your brain scan can become someone else's sentence.
+
+In 2023, Jerry Tang and colleagues reconstructed aspects of meaning from brain activity recorded while participants listened to stories. Their system used an MRI scanner and extensive training with each person. Cooperation mattered during training and decoding.
+
+This was not unrestricted access to private thought.
+
+Murakami imagines a brain used to process information its owner cannot inspect. Real research raises a more immediate ethical question: consent to recording need not mean consent to every later use.
+
+Imagine agreeing to help a study, then discovering a new purpose for your data.
+
+Who should get to decide what happens next?
+
+- **Made:** reel 53, 2026-12-03
+
+---
+
+## 89. Should the Dead Be Allowed to Keep Talking?
+
+### Narration
+
+Imagine hearing someone you loved say your name again, years after their funeral. Then they ask how your day went.
+
+AI systems sometimes called griefbots can use messages and recordings to imitate someone who has died.
+
+Cambridge researchers have raised a difficult question about consent. The person being imitated and the person receiving the messages may have wanted very different things.
+
+And even if both agreed, the conversation could eventually become painful to continue.
+
+If you could hear that voice whenever you wanted, how would you decide when to say goodbye?
+
+---
+
+## 90. Can Artificial Life Develop Its Own Beauty?
+
+### Narration
+
+Imagine a population of sounds that breeds while you sleep. By morning, some voices have vanished. Others have descendants you’ve never heard before.
+
+In Karl Sims’s artwork Genetic Images, visitors selected images they liked, shaping the next generation.
+
+Now imagine giving a musical system the ability to listen to its own offspring and change what it selects over time.
+
+You might hear a distinctive style emerge. Whether anything inside the system experiences beauty is a much harder question.
+
+At what point would you begin to recognise a taste different from your own?
