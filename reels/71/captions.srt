@@ -1,0 +1,86 @@
+1
+00:00:00,000 --> 00:00:02,730
+Every point on this sphere
+is identical.
+
+2
+00:00:03,820 --> 00:00:05,950
+Every point follows
+the same rule.
+
+3
+00:00:06,900 --> 00:00:08,490
+They still do not agree.
+
+4
+00:00:09,860 --> 00:00:11,600
+Each one is an oscillator,
+
+5
+00:00:11,600 --> 00:00:13,690
+a tiny clock nudged
+by the others.
+
+6
+00:00:14,660 --> 00:00:16,400
+Where the stripes run smooth,
+
+7
+00:00:16,400 --> 00:00:18,230
+the clocks have
+fallen into step.
+
+8
+00:00:19,200 --> 00:00:20,460
+Inside each whorl,
+
+9
+00:00:20,460 --> 00:00:21,470
+they never do.
+
+10
+00:00:22,880 --> 00:00:25,520
+Physicists Kuramoto
+and Battogtokh showed
+
+11
+00:00:25,520 --> 00:00:28,330
+that identical oscillators
+can split this way.
+
+12
+00:00:28,820 --> 00:00:31,410
+The pattern is called
+a chimera state.
+
+13
+00:00:32,780 --> 00:00:34,360
+In 2015,
+
+14
+00:00:34,360 --> 00:00:37,720
+Mark Panaggio and Daniel
+Abrams found it on a sphere,
+
+15
+00:00:37,720 --> 00:00:39,590
+where the spirals
+appear in pairs.
+
+16
+00:00:40,980 --> 00:00:42,430
+This is mathematics.
+
+17
+00:00:43,620 --> 00:00:46,550
+Whether hearts or brains
+do the same is still a guess.
+
+18
+00:00:47,860 --> 00:00:50,140
+If sameness cannot
+guarantee agreement,
+
+19
+00:00:50,140 --> 00:00:50,890
+what would?

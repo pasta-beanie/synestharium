@@ -1,0 +1,12 @@
+# Reel 64: Should the Dead Be Allowed to Keep Talking?
+# Topic entry: 89
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "64_should_the_dead_be_allowed_to_keep"
+
+[title]
+text = "Should the Dead Be Allowed to Keep Talking?"
+
+[ending]
+mode = "logo"

@@ -1,0 +1,9 @@
+# Reel 67: Why Do We Miss What Made Us Miserable?
+# Topic entry: 88
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "67_why_do_we_miss_what_made_us_miserable"
+
+[title]
+text = "Why Do We Miss What Made Us Miserable?"

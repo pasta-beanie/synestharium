@@ -1,0 +1,9 @@
+Imagine hearing someone you loved say your name again, years after their funeral. Then they ask how your day went.
+
+AI systems sometimes called griefbots can use messages and recordings to imitate someone who has died.
+
+Cambridge researchers have raised a difficult question about consent. The person being imitated and the person receiving the messages may have wanted very different things.
+
+And even if both agreed, the conversation could eventually become painful to continue.
+
+If you could hear that voice whenever you wanted, how would you decide when to say goodbye?

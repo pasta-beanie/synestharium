@@ -1,0 +1,9 @@
+# Reel 69: Your Mind Is Somewhere Else Half the Time
+# Topic entry: 92
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "69_your_mind_is_somewhere_else_half_the"
+
+[title]
+text = "Your Mind Is Somewhere Else Half the Time"

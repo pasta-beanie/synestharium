@@ -1,0 +1,9 @@
+# Reel 63: Were You Ever a Separate Organism?
+# Topic entry: 84
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "63_were_you_ever_a_separate_organism"
+
+[title]
+text = "Were You Ever a Separate Organism?"

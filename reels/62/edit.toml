@@ -1,0 +1,9 @@
+# Reel 62: Your Brain Can Invent a Presence
+# Topic entry: 81
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "62_your_brain_can_invent_a_presence"
+
+[title]
+text = "Your Brain Can Invent a Presence"

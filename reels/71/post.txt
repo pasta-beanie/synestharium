@@ -1,0 +1,11 @@
+Identical Parts Can Split Into Order and Chaos
+
+Being the same does not guarantee falling into step.
+
+Physicists Kuramoto and Battogtokh showed that a network of identical oscillators, all following one rule, can split into a region that moves in sync and a region that never does. The pattern is called a chimera state. In 2015, Mark Panaggio and Daniel Abrams showed it on the surface of a sphere, where the spirals appear in pairs. This is a result in mathematics and simulation. The authors only suggest that hearts or brains could behave this way.
+
+The visual is that system: every point on the sphere is one oscillator, smooth stripes are agreement, and the grain inside each whorl is where it fails.
+
+Where in your life do the same rules produce both harmony and noise?
+
+#synestharium #chimerastate #synchronization #complexity #generativeart

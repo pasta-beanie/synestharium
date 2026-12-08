@@ -1,0 +1,74 @@
+1
+00:00:00,000 --> 00:00:02,380
+Imagine a whisper
+so faint that adding
+
+2
+00:00:02,380 --> 00:00:05,190
+noise actually
+helps you hear it.
+
+3
+00:00:06,160 --> 00:00:08,280
+John Douglass
+and colleagues demonstrated
+
+4
+00:00:08,280 --> 00:00:11,350
+a version of this in the sensory
+cells of crayfish.
+
+5
+00:00:12,800 --> 00:00:14,180
+A weak movement might be too
+
+6
+00:00:14,180 --> 00:00:16,250
+small to trigger
+a nerve impulse.
+
+7
+00:00:17,200 --> 00:00:18,760
+Add a little random vibration,
+
+8
+00:00:18,760 --> 00:00:21,120
+and the combined
+input can cross
+
+9
+00:00:21,120 --> 00:00:23,170
+the threshold when
+the signal peaks.
+
+10
+00:00:24,480 --> 00:00:25,340
+Add too much,
+
+11
+00:00:25,340 --> 00:00:27,570
+and the pattern
+gets lost again.
+
+12
+00:00:28,500 --> 00:00:30,400
+Under the right conditions,
+
+13
+00:00:30,400 --> 00:00:31,650
+there’s a sweet spot.
+
+14
+00:00:32,620 --> 00:00:34,670
+It’s called stochastic
+resonance.
+
+15
+00:00:35,960 --> 00:00:37,700
+What might disappear
+from your perception
+
+16
+00:00:37,700 --> 00:00:40,530
+if you could remove
+every trace of noise?

@@ -1,0 +1,11 @@
+Can Artificial Life Develop Its Own Beauty?
+
+A system that chooses its own offspring can drift toward a style nobody asked for.
+
+Karl Sims showed Genetic Images in 1993. Visitors picked the pictures they liked, and those pictures bred the next generation, so human taste did the selecting. Hand that choice to the system itself and a recognisable style could still emerge. That part is plausible. Whether anything inside it experiences beauty is an open question, not a finding.
+
+The visual is an illustration, not an experiment: ten shapes are culled and re-bred while the chooser moves from the outside to the centre.
+
+How would you know a taste was real if it was nothing like yours?
+
+#synestharium #artificiallife #generativemusic #generativeart #philosophy

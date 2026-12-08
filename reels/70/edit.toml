@@ -1,0 +1,9 @@
+# Reel 70: Your Brain Is Full of Spirals
+# Topic entry: 93
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "70_your_brain_is_full_of_spirals"
+
+[title]
+text = "Your Brain Is Full of Spirals"

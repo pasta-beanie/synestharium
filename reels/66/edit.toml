@@ -1,0 +1,9 @@
+# Reel 66: Can Artificial Life Develop Its Own Beauty?
+# Topic entry: 90
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "66_can_artificial_life_develop_its_own"
+
+[title]
+text = "Can Artificial Life Develop Its Own Beauty?"

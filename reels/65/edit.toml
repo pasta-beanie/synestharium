@@ -1,0 +1,9 @@
+# Reel 65: Can Noise Make a Signal Easier to Detect?
+# Topic entry: 86
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "65_can_noise_make_a_signal_easier_to_detect"
+
+[title]
+text = "Can Noise Make a Signal Easier to Detect?"

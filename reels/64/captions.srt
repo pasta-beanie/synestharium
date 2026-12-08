@@ -1,0 +1,66 @@
+1
+00:00:00,000 --> 00:00:03,440
+Imagine hearing someone you
+loved say your name again,
+
+2
+00:00:03,440 --> 00:00:04,990
+years after their funeral.
+
+3
+00:00:06,000 --> 00:00:07,830
+Then they ask how
+your day went.
+
+4
+00:00:09,240 --> 00:00:12,800
+AI systems sometimes called
+griefbots can use messages
+
+5
+00:00:12,800 --> 00:00:16,050
+and recordings to imitate
+someone who has died.
+
+6
+00:00:17,500 --> 00:00:19,260
+Cambridge researchers
+have raised
+
+7
+00:00:19,260 --> 00:00:21,470
+a difficult question
+about consent.
+
+8
+00:00:22,340 --> 00:00:25,340
+The person being imitated
+and the person receiving
+
+9
+00:00:25,340 --> 00:00:28,270
+the messages may have
+wanted very different things.
+
+10
+00:00:29,060 --> 00:00:31,500
+And even if both agreed,
+
+11
+00:00:31,500 --> 00:00:32,900
+the conversation
+could eventually
+
+12
+00:00:32,900 --> 00:00:34,810
+become painful to continue.
+
+13
+00:00:36,000 --> 00:00:38,830
+If you could hear that voice
+whenever you wanted,
+
+14
+00:00:39,080 --> 00:00:41,130
+how would you decide
+when to say goodbye?

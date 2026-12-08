@@ -1,0 +1,11 @@
+Imagine a whisper so faint that adding noise actually helps you hear it.
+
+John Douglass and colleagues demonstrated a version of this in the sensory cells of crayfish.
+
+A weak movement might be too small to trigger a nerve impulse. Add a little random vibration, and the combined input can cross the threshold when the signal peaks.
+
+Add too much, and the pattern gets lost again.
+
+Under the right conditions, there’s a sweet spot. It’s called stochastic resonance.
+
+What might disappear from your perception if you could remove every trace of noise?

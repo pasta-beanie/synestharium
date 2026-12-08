@@ -1,0 +1,12 @@
+# Reel 68: No One Is Leading the Flock
+# Topic entry: 91
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "68_no_one_is_leading_the_flock"
+
+[title]
+text = "No One Is Leading the Flock"
+
+[timing]
+visual_in_s = 6.4   # end on the dense bright body at the end of the render

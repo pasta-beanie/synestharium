@@ -1,0 +1,10 @@
+# Reel 71: Identical Parts Can Split Into Order and Chaos
+# Topic entry: 94
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "71_identical_parts_can_split_into_order_and"
+
+[title]
+text = "Identical Parts Can Split Into Order and Chaos"
+centre_y = 430   # raised 40 px: the sphere top reaches the default band at 2.2 s
