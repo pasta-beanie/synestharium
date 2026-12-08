@@ -198,6 +198,8 @@ You inherited the result of that intimacy.
 
 If two forms of life can become one, where in that long relationship would you draw the boundary between them?
 
+- **Made:** reel 63, 2026-12-06
+
 ---
 
 ## 85. Can Chaos Remember Its Past?
@@ -211,3 +213,54 @@ In some systems, you have to go further back. At the very same setting, the moti
 This dependence on history is called hysteresis. You might know it from magnets, which can stay magnetised after an external field disappears.
 
 How much of what looks unpredictable in the present would make sense if you knew the route it took?
+
+---
+
+## 91. No One Is Leading the Flock
+
+- **Origin:** reverse reel from td-inbox/synestharium1.MOV. Script drafted by Claude, 2026-12-08.
+- **Evidence status:** Established: 3D reconstruction of starling flocks over Rome (2005 to 2006) shows each bird interacts with a fixed number of neighbours, six to seven (6.5 ± 0.9), whatever their distance. Interpretation: that this number serves cohesion under predation is the authors' argument, supported by 2D simulation, not field data. The closing question is an analogy.
+- **Sources:** [Ballerini et al., PNAS 105(4):1232-1237, 2008](https://pmc.ncbi.nlm.nih.gov/articles/PMC2234121)
+- **Visual direction:** the TouchDesigner render synestharium1.MOV: a compact cloud of bright-tipped filaments that gathers, stretches, splits into lobes and rejoins, with no centre and no leader.
+
+### Narration
+
+Watch a flock of starlings turn, and it looks like one animal changing its mind.
+
+In Rome, Michele Ballerini and colleagues photographed these flocks from two angles at once, then rebuilt the position of every bird in three dimensions.
+
+They found that each starling keeps track of only six or seven neighbours, however near or far those neighbours happen to be.
+
+No bird sees the whole shape. No bird is in charge of it.
+
+Why so few? The researchers argue it helps the flock hold together when a predator strikes. That part rests on simulations, not on observation.
+
+How much of your own direction comes from the six or seven people closest to you?
+
+- **Made:** reel 68, 2026-12-08
+
+---
+
+## 94. Identical Parts Can Split Into Order and Chaos
+
+- **Origin:** reverse reel from td-inbox/synestharium_005_sphere_60s.mp4. Script drafted by Claude, 2026-12-08.
+- **Pillar:** Patterns of Existence
+- **Evidence status:** Established: in mathematical models, networks of identical coupled oscillators can split into coexisting synchronised and unsynchronised regions (first shown by Kuramoto and Battogtokh), a pattern called a chimera state. Panaggio and Abrams showed spot and spiral chimeras for Kuramoto oscillators on a sphere, with spirals appearing in pairs, by analysis and simulation. Interpretation: that such states are involved in ventricular fibrillation or seizures is the authors' "could be", not a finding. The closing question is an analogy.
+- **Sources:** [Panaggio and Abrams, "Chimera states on the surface of a sphere", Physical Review E 91, 022909, 2015 (arXiv 1405.2047)](https://arxiv.org/abs/1405.2047)
+- **Visual direction:** the TouchDesigner render synestharium_005_sphere_60s.mp4: Kuramoto oscillators on a sphere, smooth stripes of synchrony bending around whorls with grainy unsynchronised cores, twice breaking into grain and re-forming.
+
+### Narration
+
+Every point on this sphere is identical. Every point follows the same rule. They still do not agree.
+
+Each one is an oscillator, a tiny clock nudged by the others. Where the stripes run smooth, the clocks have fallen into step. Inside each whorl, they never do.
+
+Physicists Kuramoto and Battogtokh showed that identical oscillators can split this way. The pattern is called a chimera state.
+
+In twenty fifteen, Mark Panaggio and Daniel Abrams found it on a sphere, where the spirals appear in pairs.
+
+This is mathematics. Whether hearts or brains do the same is still a guess.
+
+If sameness cannot guarantee agreement, what would?
+
+- **Made:** reel 71, 2026-12-08

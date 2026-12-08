@@ -9,11 +9,13 @@ Full pipeline documentation: `reels/prod-pipeline/README.md`. Read it before cha
 Scripts live in the topic's entry under `### Narration` and are copied verbatim. If an entry has no script, say so and stop.
 Everything else (narration, visual, edit, captions, post text, QA, stats) is Claude's job.
 The on-screen title is the topic title Ben gives, used verbatim. Never propose another.
+The one exception is `/reverse-reel`, where Ben has asked Claude to propose three titles and write the script for the one he picks. It covers that reel only.
 
 ## How work starts
 
 - `/reel <topic number or title>`: a reel from `obsidian/topics.md`. It stops for approval at the script, at the visual preview and at the final preview.
 - `/reel continue <N>`: pick up a half-made reel.
+- `/reverse-reel [file]`: a reel that starts from a render in `assets/td-inbox/`. Claude analyses it, researches it, offers three titles, writes the script for the chosen one, then follows `/reel`. It stops at the titles, at the script and at the final preview.
 - `/youtube <title>`: a long-form video from `youtube-videos/topics.md`. It stops once, at the 960×540 preview.
 - `/reel-stats`: performance per reel, pulled from Buffer.
 

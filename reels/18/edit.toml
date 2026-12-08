@@ -1,5 +1,0 @@
-# Reel 18: The Machine That Adapted by Getting Lost
-# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
-
-[output]
-name = "18_the_machine_that_adapted_by_getting_lost"

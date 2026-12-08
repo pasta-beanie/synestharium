@@ -838,6 +838,8 @@ The touch was real. What changed was who seemed to be causing it.
 
 How much of your sense of being alone depends on your brain recognising the consequences of your own movements?
 
+- **Made:** reel 62, 2026-12-06
+
 ---
 
 ## 82. You Can Become Blind to What Stops Changing
@@ -922,6 +924,8 @@ Under the right conditions, there’s a sweet spot. It’s called stochastic res
 
 What might disappear from your perception if you could remove every trace of noise?
 
+- **Made:** reel 65, 2026-12-08
+
 ---
 
 ## 87. Can You Grieve a Life You Never Lived?
@@ -954,6 +958,8 @@ You might still remember the loneliness perfectly well, while the warmth of the 
 
 When you miss a chapter of your life, which parts can you still feel, and which can you only remember?
 
+- **Made:** reel 67, 2026-12-08
+
 ---
 
 ## 89. Should the Dead Be Allowed to Keep Talking?
@@ -970,6 +976,8 @@ And even if both agreed, the conversation could eventually become painful to con
 
 If you could hear that voice whenever you wanted, how would you decide when to say goodbye?
 
+- **Made:** reel 64, 2026-12-06
+
 ---
 
 ## 90. Can Artificial Life Develop Its Own Beauty?
@@ -985,3 +993,110 @@ Now imagine giving a musical system the ability to listen to its own offspring a
 You might hear a distinctive style emerge. Whether anything inside the system experiences beauty is a much harder question.
 
 At what point would you begin to recognise a taste different from your own?
+
+- **Made:** reel 66, 2026-12-08
+
+---
+
+## 91. No One Is Leading the Flock
+
+- **Origin:** reverse reel from td-inbox/synestharium1.MOV. Script drafted by Claude, 2026-12-08.
+- **Evidence status:** Established: 3D reconstruction of starling flocks over Rome (2005 to 2006) shows each bird interacts with a fixed number of neighbours, six to seven (6.5 ± 0.9), whatever their distance. Interpretation: that this number serves cohesion under predation is the authors' argument, supported by 2D simulation, not field data. The closing question is an analogy.
+- **Sources:** [Ballerini et al., PNAS 105(4):1232-1237, 2008](https://pmc.ncbi.nlm.nih.gov/articles/PMC2234121)
+- **Visual direction:** the TouchDesigner render synestharium1.MOV: a compact cloud of bright-tipped filaments that gathers, stretches, splits into lobes and rejoins, with no centre and no leader.
+
+### Narration
+
+Watch a flock of starlings turn, and it looks like one animal changing its mind.
+
+In Rome, Michele Ballerini and colleagues photographed these flocks from two angles at once, then rebuilt the position of every bird in three dimensions.
+
+They found that each starling keeps track of only six or seven neighbours, however near or far those neighbours happen to be.
+
+No bird sees the whole shape. No bird is in charge of it.
+
+Why so few? The researchers argue it helps the flock hold together when a predator strikes. That part rests on simulations, not on observation.
+
+How much of your own direction comes from the six or seven people closest to you?
+
+- **Made:** reel 68, 2026-12-08
+
+---
+
+## 92. Your Mind Is Somewhere Else Half the Time
+
+- **Origin:** reverse reel from td-inbox/synestharium2.MOV. Script drafted by Claude, 2026-12-08.
+- **Evidence status:** Established: in an experience-sampling study of 2,250 volunteers contacted at random moments by a phone app, minds were off the current activity in 46.9 percent of samples, and people reported lower happiness in those moments. Interpretation: that wandering is generally the cause and not the consequence of unhappiness is the authors' reading of time-lag analyses. The data are self-reports from app volunteers, 74 percent of them American. The closing question is an invitation, not a finding.
+- **Sources:** [Harvard Gazette, 11 November 2010, on Killingsworth and Gilbert, "A Wandering Mind Is an Unhappy Mind", Science 330:932, 2010](https://news.harvard.edu/gazette/story/2010/11/wandering-mind-not-a-happy-mind/) (the university report was read, not the paper itself)
+- **Visual direction:** the TouchDesigner render synestharium2.MOV: a tangle of white lines that gathers into an oval maze, whose paths keep rerouting and never settle.
+
+### Narration
+
+You are here. Your mind may not be.
+
+In 2010, Harvard psychologists Matthew Killingsworth and Daniel Gilbert built a phone app that interrupted people at random moments.
+
+It asked what they were doing, whether their thoughts were on it, and how happy they felt.
+
+More than two thousand volunteers answered. In nearly half of those moments, their minds were somewhere else.
+
+They reported being less happy then, whatever they were doing. The timing suggested the wandering tended to come first.
+
+These were volunteers describing themselves, most of them American. It is a pattern in self-reports, not proof that staying present makes anyone happy.
+
+Where was your mind, just before this sentence?
+
+- **Made:** reel 69, 2026-12-08
+
+---
+
+## 93. Your Brain Is Full of Spirals
+
+- **Origin:** reverse reel from td-inbox/synestharium3.MOV. Script drafted by Claude, 2026-12-08.
+- **Evidence status:** Established: an analysis of fMRI scans from 100 young adults reports spiral wave patterns on the cortex that rotate around centre points (phase singularities) while moving, at rest and during language and working-memory tasks, often at the boundaries between functional networks, and changing rotation direction during tasks. Interpretation: that the spirals organise brain activity or coordinate the flow between networks is the authors' suggestion. The closing question is a speculation, not a finding.
+- **Sources:** [University of Sydney, 16 June 2023, on Xu, Long, Feng and Gong, "Interacting spiral wave patterns underlie complex brain dynamics and are related to cognitive processing", Nature Human Behaviour 7:1196-1215, 2023](https://www.sydney.edu.au/news-opinion/news/2023/06/16/scientists-discover-spiral-shaped-signals-that-organise-brain-activity.html) (the university report was read, not the paper itself, which is paywalled)
+- **Visual direction:** the TouchDesigner render synestharium3.MOV: two swirls of white filaments, each turning around its own centre, trading strands along the seam between them and never settling.
+
+### Narration
+
+Right now, waves of activity are turning in circles across the surface of your brain.
+
+In 2023, Yiben Xu, Pulin Gong and colleagues at the University of Sydney and Fudan University analysed brain scans from one hundred young adults.
+
+They found spirals. Each one rotates around a centre point while it drifts across the cortex.
+
+Many appear at the borders that separate one brain network from another.
+
+During language and memory tasks, the spirals changed the direction they turned.
+
+The researchers suggest this helps organise the brain's activity. The scans show the spirals, not yet what they do.
+
+What would it mean if a thought had a direction of rotation?
+
+- **Made:** reel 70, 2026-12-08
+
+---
+
+## 94. Identical Parts Can Split Into Order and Chaos
+
+- **Origin:** reverse reel from td-inbox/synestharium_005_sphere_60s.mp4. Script drafted by Claude, 2026-12-08.
+- **Pillar:** Patterns of Existence
+- **Evidence status:** Established: in mathematical models, networks of identical coupled oscillators can split into coexisting synchronised and unsynchronised regions (first shown by Kuramoto and Battogtokh), a pattern called a chimera state. Panaggio and Abrams showed spot and spiral chimeras for Kuramoto oscillators on a sphere, with spirals appearing in pairs, by analysis and simulation. Interpretation: that such states are involved in ventricular fibrillation or seizures is the authors' "could be", not a finding. The closing question is an analogy.
+- **Sources:** [Panaggio and Abrams, "Chimera states on the surface of a sphere", Physical Review E 91, 022909, 2015 (arXiv 1405.2047)](https://arxiv.org/abs/1405.2047)
+- **Visual direction:** the TouchDesigner render synestharium_005_sphere_60s.mp4: Kuramoto oscillators on a sphere, smooth stripes of synchrony bending around whorls with grainy unsynchronised cores, twice breaking into grain and re-forming.
+
+### Narration
+
+Every point on this sphere is identical. Every point follows the same rule. They still do not agree.
+
+Each one is an oscillator, a tiny clock nudged by the others. Where the stripes run smooth, the clocks have fallen into step. Inside each whorl, they never do.
+
+Physicists Kuramoto and Battogtokh showed that identical oscillators can split this way. The pattern is called a chimera state.
+
+In twenty fifteen, Mark Panaggio and Daniel Abrams found it on a sphere, where the spirals appear in pairs.
+
+This is mathematics. Whether hearts or brains do the same is still a guess.
+
+If sameness cannot guarantee agreement, what would?
+
+- **Made:** reel 71, 2026-12-08

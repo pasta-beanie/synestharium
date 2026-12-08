@@ -207,3 +207,57 @@ Add too much, and the pattern gets lost again.
 Under the right conditions, there’s a sweet spot. It’s called stochastic resonance.
 
 What might disappear from your perception if you could remove every trace of noise?
+
+---
+
+## 92. Your Mind Is Somewhere Else Half the Time
+
+- **Origin:** reverse reel from td-inbox/synestharium2.MOV. Script drafted by Claude, 2026-12-08.
+- **Evidence status:** Established: in an experience-sampling study of 2,250 volunteers contacted at random moments by a phone app, minds were off the current activity in 46.9 percent of samples, and people reported lower happiness in those moments. Interpretation: that wandering is generally the cause and not the consequence of unhappiness is the authors' reading of time-lag analyses. The data are self-reports from app volunteers, 74 percent of them American. The closing question is an invitation, not a finding.
+- **Sources:** [Harvard Gazette, 11 November 2010, on Killingsworth and Gilbert, "A Wandering Mind Is an Unhappy Mind", Science 330:932, 2010](https://news.harvard.edu/gazette/story/2010/11/wandering-mind-not-a-happy-mind/) (the university report was read, not the paper itself)
+- **Visual direction:** the TouchDesigner render synestharium2.MOV: a tangle of white lines that gathers into an oval maze, whose paths keep rerouting and never settle.
+
+### Narration
+
+You are here. Your mind may not be.
+
+In 2010, Harvard psychologists Matthew Killingsworth and Daniel Gilbert built a phone app that interrupted people at random moments.
+
+It asked what they were doing, whether their thoughts were on it, and how happy they felt.
+
+More than two thousand volunteers answered. In nearly half of those moments, their minds were somewhere else.
+
+They reported being less happy then, whatever they were doing. The timing suggested the wandering tended to come first.
+
+These were volunteers describing themselves, most of them American. It is a pattern in self-reports, not proof that staying present makes anyone happy.
+
+Where was your mind, just before this sentence?
+
+- **Made:** reel 69, 2026-12-08
+
+---
+
+## 93. Your Brain Is Full of Spirals
+
+- **Origin:** reverse reel from td-inbox/synestharium3.MOV. Script drafted by Claude, 2026-12-08.
+- **Evidence status:** Established: an analysis of fMRI scans from 100 young adults reports spiral wave patterns on the cortex that rotate around centre points (phase singularities) while moving, at rest and during language and working-memory tasks, often at the boundaries between functional networks, and changing rotation direction during tasks. Interpretation: that the spirals organise brain activity or coordinate the flow between networks is the authors' suggestion. The closing question is a speculation, not a finding.
+- **Sources:** [University of Sydney, 16 June 2023, on Xu, Long, Feng and Gong, "Interacting spiral wave patterns underlie complex brain dynamics and are related to cognitive processing", Nature Human Behaviour 7:1196-1215, 2023](https://www.sydney.edu.au/news-opinion/news/2023/06/16/scientists-discover-spiral-shaped-signals-that-organise-brain-activity.html) (the university report was read, not the paper itself, which is paywalled)
+- **Visual direction:** the TouchDesigner render synestharium3.MOV: two swirls of white filaments, each turning around its own centre, trading strands along the seam between them and never settling.
+
+### Narration
+
+Right now, waves of activity are turning in circles across the surface of your brain.
+
+In 2023, Yiben Xu, Pulin Gong and colleagues at the University of Sydney and Fudan University analysed brain scans from one hundred young adults.
+
+They found spirals. Each one rotates around a centre point while it drifts across the cortex.
+
+Many appear at the borders that separate one brain network from another.
+
+During language and memory tasks, the spirals changed the direction they turned.
+
+The researchers suggest this helps organise the brain's activity. The scans show the spirals, not yet what they do.
+
+What would it mean if a thought had a direction of rotation?
+
+- **Made:** reel 70, 2026-12-08
