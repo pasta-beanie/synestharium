@@ -29,7 +29,7 @@ The commands live in `.claude/commands/`. The fixed steps are the scripts in `re
 - `reels/catalog.json`: the record of every made reel.
 - `youtube-videos/`: `topics.md` plus one folder per video. Never pruned.
 - `assets/voice/`: offline Kokoro voice (`voice_card.toml`). `assets/td-inbox/`: TouchDesigner renders waiting to be used, oldest first.
-- `td/`: TouchDesigner scenes for the channel.
+- `td/`: TouchDesigner scenes for the channel. `td/engine.toe` makes fresh visuals for the five pillars and exports them to the inbox: read `td/engine/README.md` before using or changing it.
 - `setup-windows.md`: setup for the Windows PC. Its `~/Documents` paths are on that machine. Leave them.
 
 ## Python here is different
