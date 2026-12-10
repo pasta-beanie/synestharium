@@ -26,7 +26,9 @@ CX, CY, R = 1430.0, 520.0, 260.0
 N = 720
 PHI = np.linspace(0, 2 * np.pi, N, endpoint=False)
 TEXT_X, TEXT_W = 140.0, 940.0
-LOSS_OPEN = 1.2          # seconds a gap takes to cut open
+LOSS_OPEN = 0.3          # seconds a gap takes to tear open
+DEBRIS_LIFE = 2.6        # fragments of a lost part fall for this long
+WALL = 1160.0            # the figure presses flat against the text column here
 LOST_PLAY = 0.45         # reverse playback length of a lost gesture
 
 FM = skia.FontMgr()
@@ -37,6 +39,24 @@ MONO = FM.matchFamilyStyle("Menlo", skia.FontStyle.Normal())
 def ease(x):
     x = np.clip(x, 0.0, 1.0)
     return x * x * (3 - 2 * x)
+
+
+def spring(x):
+    """Settles with a small overshoot: a word lands like a struck string."""
+    x = min(max(x, 0.0), 1.0)
+    return 1.0 if x >= 1 else 1 - math.exp(-5 * x) * math.cos(9 * x)
+
+
+def wall(x):
+    """Soft wall: the figure flattens against the text column instead of crossing it."""
+    return np.where(x < WALL, WALL - 40 * np.tanh((WALL - x) / 40), x)
+
+
+def doomed(e, t):
+    """A word the next instance will drop weakens once it has been read."""
+    if e["survives"] or "t_read" not in e:
+        return 1.0
+    return 1 - 0.45 * float(ease((t - e["t_read"]) / 0.3))
 
 
 def wrap(a):
@@ -109,7 +129,7 @@ class World:
             return d, wear
         new_by_seed = {}
         for e in self.ev[r]:
-            w = ease((t - e["t_land"]) / e["dur"])
+            w = spring((t - e["t_land"]) / e["dur"]) * doomed(e, t)
             d += w * e["prof"]
             wear += w * e["wear"]
         if r > 1:
@@ -118,9 +138,9 @@ class World:
                 if e["survives"]:
                     # held until the word it became replays over it
                     m = next(x for x in nxt if x.get("from_seed") == e["seed"] and x.get("from_res", (None,))[0] == e["theta0"] + e["travel"])
-                    w = 1 - ease((t - m["t_land"]) / m["dur"])
+                    w = 1 - spring((t - m["t_land"]) / m["dur"])
                 else:
-                    w = 1 - ease((t - e["lost_at"]) / LOST_PLAY)
+                    w = (1 - ease((t - e["lost_at"]) / LOST_PLAY)) * doomed(e, t)
                 d += w * e["prof"]
                 wear += w * e["wear"]
         return d, wear
@@ -165,10 +185,10 @@ class World:
         hi_new = np.zeros(N)
         hi_worn = np.zeros(N)
         snag = t >= self.trip
+        self.heads = []
         for e, u, style in self.active(t):
-            env = math.sin(math.pi * u) ** 2
-            s = float(ease(u))
-            th = e["theta0"] + e["travel"] * s
+            env = attack_env(u)
+            th = gesture_angle(e, u)
             amp = e["amp"]
             if style == "lost":
                 amp *= 0.6
@@ -190,6 +210,7 @@ class World:
                 rad += 0.3 * amp * env * g
             else:  # pulse
                 rad += amp * env * gauss(th, e["width"] * 1.8) * math.sin(u * 3 * math.pi)
+            self.heads.append((e, u, style, th, env))
             h = env * gauss(th, e["width"] * 1.2)
             if style == "new":
                 hi_new = np.maximum(hi_new, h)
@@ -237,15 +258,10 @@ class World:
         else:
             rad = ang = hn = hw = np.zeros(N)
         total = d + rad
-        r = R * (1 + 0.16 * np.tanh(total / 0.16))
+        r = R * (1 + 0.30 * np.tanh(total / 0.30))
         amp, phase = self.csharp_phase(t)
         if amp:
             r = r + amp * 1.6 * np.sin(53 * PHI - phase * 2 * math.pi * 2.3)
-        seg = self.segment(t)
-        if 1 <= seg <= 20 and with_gestures:
-            t_end = max(e["t_land"] for e in self.ev[seg]) + 1.5
-            k = float(ease((t - t_end) / 2.0))
-            r = r * (1 + k * 0.005 * math.sin(2 * math.pi * (t - t_end) / (4.0 + len(self.ev[seg]) / 30)))
         return r, PHI + ang, mask, wear, hn, hw
 
     def outline(self, k):
@@ -254,10 +270,22 @@ class World:
             t = round_start(k + 1) - 1e-3
             r, a, mask, *_ = self.shape(t, with_gestures=False)
             dy = self.drift_y(t)
-            self.outlines[k] = polyline_path(CX + r * np.cos(a), CY + dy + r * np.sin(a), mask)
+            self.outlines[k] = polyline_path(wall(CX + r * np.cos(a)), CY + dy + r * np.sin(a), mask)
         return self.outlines[k]
 
     # ------------------------------------------------------------- presence
+
+    def impact(self, t):
+        """Shake offset and flash from body losses happening now."""
+        sx = sy = flash = 0.0
+        for tl, r, noun, c, w in self.losses:
+            k = t - tl
+            if 0 <= k < 0.7:
+                a = math.exp(-k / 0.13)
+                sx += 9 * a * math.sin(2 * math.pi * 23 * k)
+                sy += 7 * a * math.cos(2 * math.pi * 17 * k)
+                flash = max(flash, math.exp(-k / 0.18))
+        return sx, sy, flash
 
     def visibility(self, motif, t, fade_in=0.8):
         """1 while a motif's word is in the text; fades over a round once it stops."""
@@ -282,6 +310,14 @@ class World:
             if 0 <= u < 1:
                 v = max(v, (1 - u) ** 2)
         return v
+
+
+def attack_env(u):
+    return (1 - math.exp(-14 * u)) * (1 - u) ** 1.5 / 0.75
+
+
+def gesture_angle(e, u):
+    return e["theta0"] + e["travel"] * (1 - (1 - u) ** 3)
 
 
 def polyline_path(x, y, mask):
@@ -355,32 +391,59 @@ def draw_text(c, world, t, fade):
     if r > 1 and t - t0 < DISSOLVE:
         lay = layout_for(world, r - 1)
         for e, (x, y, _) in zip(world.ev[r - 1], lay.items):
+            fall = 0.0
             if e["survives"]:
                 a = 1 - ease((t - t0 - 0.2) / 0.6)
+                v = 0.95
             else:
-                a = 1 - ease((t - e["lost_at"]) / LOST_PLAY)
+                k = float(ease((t - e["lost_at"]) / LOST_PLAY))
+                a = 1 - k
+                fall = 46 * k * k
+                v = 0.24
             if a > 0.003:
-                v = 0.55 if e["carried"] else 0.92
-                c.drawString(e["word"], x, y, lay.font, skia.Paint(AntiAlias=True, Color=grey(v, a * fade)))
+                c.drawString(e["word"], x, y + fall, lay.font, skia.Paint(AntiAlias=True, Color=grey(v, a * fade)))
     lay = layout_for(world, r)
     last = None
-    for e, (x, y, ww) in zip(world.ev[r], lay.items):
+    reading = None
+    for i, (e, (x, y, ww)) in enumerate(zip(world.ev[r], lay.items)):
         if t < e["t_land"]:
             break
-        a = float(ease((t - e["t_land"]) / 0.12))
-        v = 0.55 if e["carried"] else 0.92
-        c.drawString(e["word"], x, y, lay.font, skia.Paint(AntiAlias=True, Color=grey(v, a * fade)))
+        k = t - e["t_land"]
+        a = float(ease(k / 0.08))
+        drop = -12 * (1 - float(ease(k / 0.16)))
+        base = 0.55 if e["carried"] else 0.92
+        hit = math.exp(-k / 0.25) if not e["carried"] else 0.0
+        v = base + (1 - base) * hit
+        if "t_read" in e and t >= e["t_read"] - 0.12:
+            kr = t - e["t_read"]
+            target = 0.97 if e["survives"] else 0.22
+            v = v + (target - v) * float(ease((kr + 0.12) / 0.3))
+            if -0.12 <= kr < (world.ev[r][min(i + 1, len(world.ev[r]) - 1)]["t_read"] - e["t_read"]):
+                reading = (x, y, ww, e["survives"])
+        if hit > 0.05:
+            c.drawString(e["word"], x, y + drop, lay.font,
+                         skia.Paint(AntiAlias=True, Color=grey(1.0, 0.5 * hit * a * fade),
+                                    MaskFilter=skia.MaskFilter.MakeBlur(skia.kNormal_BlurStyle, 6)))
+        c.drawString(e["word"], x, y + drop, lay.font, skia.Paint(AntiAlias=True, Color=grey(v, a * fade)))
         last = (x + ww, y)
+    if reading:
+        x, y, ww, keep = reading
+        c.drawRect(skia.Rect.MakeXYWH(x, y + lay.size * 0.22, ww, 2.5),
+                   skia.Paint(AntiAlias=True, Color=grey(0.95 if keep else 0.4, fade)))
     if t - t0 < DISSOLVE:
         return
     if last is None:
         x0, y0 = lay.items[0][0], lay.items[0][1]
         last = (x0 - lay.size * 0.25, y0)
     typing_end = world.ev[r][-1]["t_land"]
+    read_a = world.ev[r][0].get("t_read", 1e9) - 0.3
+    read_b = world.ev[r][-1].get("t_read", 1e9) + 0.3
     if t < typing_end + 0.3:
         a = 0.8
+    elif read_a <= t < read_b:
+        a = 0.0
     else:
-        a = 0.45 + 0.4 * math.cos(2 * math.pi * (t - typing_end - 0.3) / 1.8)
+        a = 0.45 + 0.4 * math.cos(2 * math.pi * (t - typing_end - 0.3) / 0.9)
     cw, ch = lay.size * 0.5, lay.size * 0.78
     c.drawRect(skia.Rect.MakeXYWH(last[0] + lay.size * 0.22, last[1] - ch * 0.92, cw, ch),
                skia.Paint(AntiAlias=True, Color=grey(0.85, a * fade)))
@@ -491,7 +554,7 @@ def draw_motifs(c, world, t, dy, fade):
         acts = world.acts["coins"]
         t0 = acts[0]["t"]
         rev = next((a["t"] for a in acts if a["action"] == "reverse"), 1e9)
-        om = 2 * math.pi / 46.0
+        om = 2 * math.pi / 14.0
         if t < rev:
             base = om * (t - t0)
         elif t < rev + 2:
@@ -672,9 +735,61 @@ def draw_tuesdays(c, world, t, dy, fade):
 
 # ======================================================================= figure
 
-def draw_figure(c, world, t, fade, dy, end=False):
+def draw_debris(c, world, t, dy):
+    c.save()
+    c.clipRect(skia.Rect.MakeLTRB(1110, 0, W, H))
+    for tl, rr, noun, cen, wid in world.losses:
+        k = t - tl
+        if not 0 <= k < DEBRIS_LIFE:
+            continue
+        al = (1 - k / DEBRIS_LIFE) ** 1.5
+        for i in range(30):
+            s = drift.seed_of("debris", f"{noun}{tl}{i}")
+            ang = cen + (drift.unit(s, 0) - 0.5) * wid
+            x0, y0 = CX + R * math.cos(ang), CY + dy + R * math.sin(ang)
+            sp = 90 + 260 * drift.unit(s, 1)
+            vx = math.cos(ang) * sp + (drift.unit(s, 2) - 0.5) * 120
+            vy = math.sin(ang) * sp + (drift.unit(s, 3) - 0.5) * 120
+            x = x0 + vx * k
+            y = y0 + vy * k + 0.5 * 320 * k * k
+            rot = ang + math.pi / 2 + (drift.unit(s, 4) - 0.5) * 14 * k
+            ln = 4 + 12 * drift.unit(s, 5)
+            dxl, dyl = math.cos(rot) * ln / 2, math.sin(rot) * ln / 2
+            c.drawLine(x - dxl, y - dyl, x + dxl, y + dyl, paint(0.9, al * (0.5 + 0.5 * drift.unit(s, 6)), 1.4))
+    c.restore()
+
+
+def draw_comets(c, world, t, dy):
+    """The head of every gesture in flight, with its short trail around the line."""
+    for e, u, style, th, env in getattr(world, "heads", []):
+        if style == "lost":
+            v, a, wd = 0.6, 0.55, 1.4
+        elif style == "new":
+            v, a, wd = 1.0, 1.0, 3.2
+        else:
+            v, a, wd = 0.55, 0.8, 1.8 + 0.35 * math.log2(e["times_seen"])
+        rline = world._fig
+        pts = []
+        K = 40
+        for j in range(K + 1):
+            uu = max(0.0, u - 0.35 * j / K) if not e.get("reversed") and style != "lost" else min(1.0, u + 0.35 * j / K)
+            ang = gesture_angle(e, uu)
+            rr = rline[int((ang % (2 * math.pi)) / (2 * math.pi) * N) % N] + 7
+            pts.append((wall(np.array([CX + rr * math.cos(ang)]))[0], CY + dy + rr * math.sin(ang)))
+        for j in range(K):
+            al = a * env * (1 - j / K) ** 1.6
+            if al > 0.01:
+                c.drawLine(*pts[j], *pts[j + 1], paint(v, al, wd * (1 - 0.6 * j / K)))
+        if env > 0.05:
+            c.drawCircle(*pts[0], wd * 1.3, paint(v, a * env, 0, stroke=False))
+            if style == "new":
+                c.drawCircle(*pts[0], 9, paint(1.0, 0.5 * env, 0, stroke=False, blur=7))
+
+
+def draw_figure(c, world, t, fade, dy, end=False, boost=0.0):
     r, a, mask, wear, hn, hw = world.shape(t)
-    x = CX + r * np.cos(a)
+    x = wall(CX + r * np.cos(a))
+    world._fig = r
     y = CY + dy + r * np.sin(a)
     # shadow: a faint squashed copy on the floor, until the text takes it away
     sh = 1 - float(ease((t - world.shadow_lost) / 1.5))
@@ -682,10 +797,10 @@ def draw_figure(c, world, t, fade, dy, end=False):
         p = polyline_path(x, CY + R * 1.28 + (y - CY - dy) * 0.1, mask)
         c.drawPath(p, paint(0.25, 0.5 * sh * fade, 3.0, blur=4))
     path = polyline_path(x, y, mask)
-    c.drawPath(path, paint(1.0, 0.16 * fade, 3.0, blur=5))           # soft glow
+    c.drawPath(path, paint(1.0, (0.16 + 0.6 * boost) * fade, 3.0 + 4 * boost, blur=5 + 6 * boost))  # glow
     W_ = np.minimum(wear, 4.0)
     width = 1.25 + 0.55 * W_ + 0.9 * hw - 0.25 * hn
-    val = 0.86 - 0.05 * W_ + 0.14 * hn - 0.36 * np.clip(hw, 0, 1)
+    val = 0.86 - 0.05 * W_ + 0.14 * hn - 0.36 * np.clip(hw, 0, 1) + 0.14 * boost
     halo = 0.035 * W_ + 0.06 * hw
     p = skia.Paint(AntiAlias=True)
     p.setStyle(skia.Paint.kStroke_Style)
@@ -728,8 +843,14 @@ def draw_frame(c, world, t):
             age = seg - 1 - k
             a = 0.25 * 0.12 ** (age / 18)
         c.drawPath(world.outline(k), paint(0.9, a * fade, 1.0))
+    sx, sy, flash = world.impact(t)
+    c.save()
+    c.translate(sx, sy)
     draw_motifs(c, world, t, dy, fade)
-    draw_figure(c, world, t, fade, dy)
+    draw_figure(c, world, t, fade, dy, boost=flash)
+    draw_comets(c, world, t, dy)
+    draw_debris(c, world, t, dy)
+    c.restore()
     draw_text(c, world, t, fade)
     draw_labels(c, world, t)
 

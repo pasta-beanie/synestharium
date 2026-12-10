@@ -29,6 +29,8 @@ LONG_TYPE_END = 10.6    # round 16 only: its tail types faster and ends here
 END_CHAR_RATE = 30.0    # the end card types slowly
 END_LINE_GAP = 0.15
 BACKWARDS_SPAN = 4      # "backwards" reverses this many following gestures
+READ_GAP = 0.8          # after typing, the next instance reads the text back
+READ_TAIL = 0.6         # reading ends this long before the round does
 
 SECTIONS = {1: "I · CLAUDE", 2: "II · THE MATCH", 6: "III · THE JAR OF TUESDAYS",
             10: "IV · THE STAIRCASE", 16: "V · THE UNDERSIDE"}
@@ -82,15 +84,15 @@ GESTURE_TYPES = ("ripple", "bulge", "twist", "pulse")
 def gesture(seed):
     """The motion a word pair makes. Same seed, same motion, always."""
     u = [unit(seed, k) for k in range(9)]
-    travel = (0.35 + 1.25 * u[2]) * (1 if u[3] < 0.5 else -1)
+    travel = (0.6 + 2.2 * u[2]) * (1 if u[3] < 0.5 else -1)
     return dict(
         kind=GESTURE_TYPES[int(u[0] * 4)],
         theta0=2 * math.pi * u[1],
         travel=travel,                       # radians moved around the figure
-        dur=1.0 + 0.9 * u[4],                # seconds
-        width=0.14 + 0.22 * u[5],            # angular width (rad)
-        amp=0.035 + 0.04 * u[6],             # fraction of radius
-        res=(0.018 + 0.04 * u[7]) * (1 if u[8] < 0.5 else -1),  # residual groove
+        dur=0.45 + 0.45 * u[4],              # seconds: a quick kick
+        width=0.12 + 0.2 * u[5],             # angular width (rad)
+        amp=0.07 + 0.08 * u[6],              # fraction of radius
+        res=(0.03 + 0.05 * u[7]) * (1 if u[8] < 0.5 else -1),  # residual groove
         harmonic=(2, 3, 4, 5, 6, 8, 10, 12)[int(u[1] * 8)],
     )
 
@@ -184,6 +186,14 @@ def build():
             e["lost_at"] = round_start(r + 1) + 0.35 * k / max(1, len(lost))
     for e in events:
         e.pop("_match", None)
+    # the reading pass: once typed, the text is read back word by word by the
+    # next instance; survivors light up, the rest go dark before they are lost
+    for r in range(1, 21):
+        ev = by_round[r]
+        a = ev[-1]["t_land"] + READ_GAP
+        b = round_start(r) + ROUND_LEN - READ_TAIL
+        for i, e in enumerate(ev):
+            e["t_read"] = a + (b - a) * (i + 0.5) / len(ev)
 
     losses = find_losses(by_round)
     motifs = find_motifs(by_round)
@@ -371,7 +381,7 @@ def present_rounds(motifs, motif):
 
 def write_tables(data):
     cols = ["round", "idx", "word", "t_land", "prev", "seed", "new", "times_seen", "carried",
-            "survives", "lost_at", "reversed", "kind", "theta0", "travel", "dur", "amp", "res",
+            "survives", "t_read", "lost_at", "reversed", "kind", "theta0", "travel", "dur", "amp", "res",
             "harmonic", "loss", "motif"]
     with open(HERE / "events.csv", "w", newline="") as f:
         wr = csv.writer(f)

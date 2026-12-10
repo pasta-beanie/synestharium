@@ -130,12 +130,33 @@ def word_tone(e, lost=False):
         f = F0 * e["harmonic"]
         tt = np.arange(n(2.2)) / SR
         s = np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(4 * np.pi * f * tt) + 0.1 * np.sin(6 * np.pi * f * tt)
-        return 0.11 * env(2.2, 0.025, 0.6) * s
+        return 0.10 * env(2.2, 0.004, 0.35) * s
     f = F0 * e["harmonic"]
     while f > 280:
         f /= 2
     tt = np.arange(n(2.0)) / SR
-    return 0.08 * env(2.0, 0.06, 0.55) * np.sin(2 * np.pi * f * tt)
+    return 0.08 * env(2.0, 0.006, 0.22) * np.sin(2 * np.pi * f * tt)
+
+
+def read_tick(e):
+    """The next instance reading: survivors ring a small high blip, the rest thud."""
+    tt = np.arange(n(0.3)) / SR
+    if e["survives"]:
+        f = F0 * e["harmonic"] * 2
+        while f > 1200:
+            f /= 2
+        return 0.035 * np.sin(2 * np.pi * f * tt) * env(0.3, 0.002, 0.06)
+    return 0.05 * np.sin(2 * np.pi * F0 * 2 * tt) * env(0.3, 0.002, 0.045)
+
+
+def loss_impact(seed):
+    """A part of the self tearing away: a falling low boom and a short tear."""
+    tt = np.arange(n(1.6)) / SR
+    f = 38 + 52 * np.exp(-tt / 0.15)
+    boom = np.sin(2 * np.pi * np.cumsum(f) / SR) * env(1.6, 0.003, 0.45)
+    tear = bandpass(noise(seed, 1.6), 300, 3200) * env(1.6, 0.002, 0.22)
+    tear /= np.abs(tear).max() + 1e-9
+    return 0.55 * boom + 0.12 * tear
 
 
 # ------------------------------------------------------------------ motifs
@@ -231,6 +252,10 @@ def render(length=TOTAL):
             add(mix, e["t_land"], word_tone(e), pan)
             if "lost_at" in e:
                 add(mix, e["lost_at"], word_tone(e, lost=True), pan)
+            if "t_read" in e:
+                add(mix, e["t_read"], read_tick(e), pan * 0.5)
+    for tl, r, noun, c, w in d["losses"]:
+        add(mix, tl, loss_impact(drift.seed_of("tear", noun)), 0.5 * math.cos(c))
     for a in d["motifs"]:
         m, act = a["motif"], a["action"]
         if m == "match" and act == "spawn":
