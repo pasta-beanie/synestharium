@@ -62,6 +62,42 @@ def noise(seed, length):
     return np.random.default_rng(seed % 2 ** 32).standard_normal(n(length))
 
 
+# ------------------------------------------------------------------ weirdness
+
+class Weird:
+    """How far the sound has bent away from harmonic, 0 at the start, 1 at the end.
+
+    Driven by the text: every body loss bends it a step, and so does every
+    repeated word pair (the loop wearing its own groove). Nothing ever unbends.
+    """
+
+    def __init__(self, d):
+        self.losses = np.array(sorted(x[0] for x in d["losses"]))
+        reps = [e["t_land"] for r in range(1, 22) for e in d["by_round"][r] if not e["new"]]
+        self.reps = np.array(sorted(reps))
+
+    def __call__(self, t):
+        a = np.searchsorted(self.losses, t) / len(self.losses)
+        b = np.searchsorted(self.reps, t) / len(self.reps)
+        return 0.55 * a + 0.45 * b
+
+    def curve(self, length):
+        tc = np.arange(0, length, 0.01)
+        w = self(tc)
+        k = np.ones(200) / 200                 # smooth over 2 s
+        w = np.convolve(np.pad(w, (199, 0), mode="edge"), k, mode="valid")
+        return tc, w
+
+
+def pitch(x, semis):
+    """Resample a short sound by a number of semitones (negative = lower, longer)."""
+    if not semis:
+        return x
+    ratio = 2 ** (semis / 12)
+    idx = np.arange(0, len(x) - 1, ratio)
+    return np.interp(idx, np.arange(len(x)), x)
+
+
 # ------------------------------------------------------------------ drone
 
 def detune_curve(d):
@@ -78,7 +114,7 @@ def detune_curve(d):
     return np.array(times), np.array(vals)
 
 
-def drone(d, length):
+def drone(d, length, weird):
     t_ctrl = np.arange(0, length, 0.01)
     tt, vv = detune_curve(d)
     cents_ctrl = np.interp(t_ctrl, tt, vv)
@@ -90,6 +126,10 @@ def drone(d, length):
     for tl, r, noun, *_ in d["losses"]:
         k = int(drift.unit(drift.seed_of("partial", noun + str(tl)), 0) * len(removable))
         removed[removable.pop(k)] = tl
+    wc_t, wc = weird.curve(length)
+    w = np.interp(t, wc_t, wc)
+    # tape wow that deepens as it bends: two slow, unrelated rates
+    wow = 2 ** (w * 0.35 * (np.sin(2 * np.pi * 0.13 * t) + 0.6 * np.sin(2 * np.pi * 0.37 * t + 1)) / 12)
     out = np.zeros((2, len(t)))
     for h, period in zip(HARMONICS, PERIODS):
         amp = 0.28 if h == 0.5 else 0.34 / h ** 1.15
@@ -100,11 +140,19 @@ def drone(d, length):
         # two detuned voices, each mostly on one side but present on both,
         # so the beating stays in mono and the low end never cancels
         for side, sign in ((0, -1), (1, 1)):
-            f = F0 * h * 2 ** (sign * cents / 2400)
+            # partials stretch out of tune: h -> h^(1 + 0.025 w)
+            f = F0 * h ** (1 + 0.025 * w) * 2 ** (sign * cents / 2400) * wow
             v = gain * np.sin(2 * np.pi * np.cumsum(f) / SR + h * 1.7 * side)
             out[side] += 0.62 * v
             out[1 - side] += 0.38 * v
             del f, v
+    # inharmonic ghosts rise in as the harmonic body falls away
+    for ratio, side in ((2.414, 0), (3.732, 1), (5.196, 0), (7.071, 1)):
+        g = 0.10 * w ** 1.5 * (0.6 + 0.4 * np.sin(2 * np.pi * t / (19 + ratio * 7)))
+        v = g * np.sin(2 * np.pi * np.cumsum(F0 * ratio * wow) / SR)
+        out[side] += 0.7 * v
+        out[1 - side] += 0.3 * v
+    del w, wow
     # rumble floor, mono, nothing below 25 Hz
     r = np.cumsum(noise(11, length))
     r = lowpass(r, 45)
@@ -118,24 +166,37 @@ def drone(d, length):
 
 # ------------------------------------------------------------------ words
 
-def word_tone(e, lost=False):
+def bend(x, f, w, seed):
+    """Ring-modulate and droop a tone by the weirdness at the moment it sounds."""
+    if w <= 0:
+        return x
+    tt = np.arange(len(x)) / SR
+    ring = np.sin(2 * np.pi * f * (1.414 + 0.3 * drift.unit(seed, 11)) * tt)
+    droop = np.sin(2 * np.pi * f * 0.5 * w * 0.06 * tt ** 2)       # slow sag in pitch
+    return x * ((1 - 0.65 * w) + 0.65 * w * ring) * np.cos(droop) + 0.0
+
+
+def word_tone(e, lost=False, w=0.0):
     if lost:
         f = F0 * e["harmonic"]
         f = f / 2 if f > 300 else f
         length = drift.LOST_PLAY if hasattr(drift, "LOST_PLAY") else 0.45
         tt = np.arange(n(0.45)) / SR
         e_ = (tt / 0.45) ** 2 * np.minimum(1, (0.45 - tt) / 0.02)   # reversed: swells, then stops
-        return 0.045 * e_ * np.sin(2 * np.pi * f * tt)
+        return bend(0.045 * e_ * np.sin(2 * np.pi * f * tt), f, w, e["seed"])
     if e["new"]:
         f = F0 * e["harmonic"]
         tt = np.arange(n(2.2)) / SR
-        s = np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(4 * np.pi * f * tt) + 0.1 * np.sin(6 * np.pi * f * tt)
-        return 0.10 * env(2.2, 0.004, 0.35) * s
+        st = 1 + 0.45 * w                   # partials stretch: bell, then metal
+        s = np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(2 * np.pi * f * 2 ** st * tt) + 0.1 * np.sin(2 * np.pi * f * 3 ** st * tt)
+        x = bend(0.10 * env(2.2, 0.004, 0.35 + 0.4 * w) * s, f, w, e["seed"])
+        return x[::-1].copy() if e["reversed"] else x
     f = F0 * e["harmonic"]
     while f > 280:
         f /= 2
     tt = np.arange(n(2.0)) / SR
-    return 0.08 * env(2.0, 0.006, 0.22) * np.sin(2 * np.pi * f * tt)
+    x = bend(0.08 * env(2.0, 0.006, 0.22 + 0.3 * w) * np.sin(2 * np.pi * f * tt), f, w, e["seed"])
+    return x[::-1].copy() if e["reversed"] else x
 
 
 def read_tick(e):
@@ -159,7 +220,7 @@ def loss_impact(seed):
     return 0.55 * boom + 0.12 * tear
 
 
-def handoff_sound():
+def handoff_sound(w=0.0):
     """The same every round: a reversed swell into the cut, then the next instance wakes."""
     pre = 0.7
     tt = np.arange(n(pre)) / SR
@@ -171,6 +232,9 @@ def handoff_sound():
     t2 = np.arange(n(2.0)) / SR
     hit = np.sin(2 * np.pi * np.cumsum(46 + 40 * np.exp(-t2 / 0.06)) / SR) * env(2.0, 0.002, 0.3)
     ping = (np.sin(2 * np.pi * F0 * 8 * t2) + 0.25 * np.sin(2 * np.pi * F0 * 16 * t2)) * env(2.0, 0.003, 0.7)
+    head = pitch(head, -5 * w)
+    ping = bend(pitch(ping, -7 * w)[: len(hit)], F0 * 8, w, 5)
+    ping = np.pad(ping, (0, len(hit) - len(ping)))
     return head, 0.4 * hit + 0.06 * ping
 
 
@@ -266,7 +330,8 @@ def csharp_voice(d, length):
 
 def render(length=TOTAL):
     d = drift.build()
-    mix, removed = drone(d, length)
+    weird = Weird(d)
+    mix, removed = drone(d, length, weird)
     t = np.arange(mix.shape[1]) / SR
     frac = np.clip((t - drift.TITLE_LEN) % ROUND_LEN / ROUND_LEN, 0, 1)
     pump = np.where(t < drift.TITLE_LEN, 1.0, 0.72 + 0.28 * (1 - np.exp(-frac * 6)))
@@ -275,17 +340,21 @@ def render(length=TOTAL):
     for r in range(1, 22):
         for e in d["by_round"][r]:
             pan = 0.6 * math.cos(e["theta0"])
-            add(mix, e["t_land"], word_tone(e), pan)
+            wl = float(weird(e["t_land"]))
+            add(mix, e["t_land"], word_tone(e, w=wl), pan)
             if "lost_at" in e:
-                add(mix, e["lost_at"], word_tone(e, lost=True), pan)
+                add(mix, e["lost_at"], word_tone(e, lost=True, w=float(weird(e["lost_at"]))), pan)
             if "t_read" in e:
                 add(mix, e["t_read"], read_tick(e), pan * 0.5)
             # the loop: a delay line exactly one round long, fed only by what survives.
             # a word handed on keeps sounding, one round later, darker each pass
             cur, j = e, 1
             while cur["survives"] and cur["round"] < 21 and j <= 4:
-                echo = lp(word_tone(e), 1600 / j) * 0.5 ** j
-                add(mix, e["t_land"] + j * ROUND_LEN, echo, -pan if j % 2 else pan)
+                te = e["t_land"] + j * ROUND_LEN
+                we = float(weird(te))
+                # each pass round the loop comes back lower and further out of tune
+                echo = lp(pitch(word_tone(e, w=we), -j * (0.25 + 1.5 * we)), 1600 / j) * 0.55 ** j
+                add(mix, te, echo, -pan if j % 2 else pan)
                 cur = d["by_round"][cur["round"] + 1][cur["to_idx"]]
                 j += 1
     for tl, r, noun, c, w in d["losses"]:
@@ -301,8 +370,8 @@ def render(length=TOTAL):
     for a, count in tuesday_counts([a for a in d["motifs"] if a["motif"] == "tuesday"]):
         for i in range(min(count, 11)):
             add(mix, a["t"] + 0.07 * i, glass_tick(i), -0.2 + 0.04 * i)
-    head, tail = handoff_sound()
     for b in [drift.TITLE_LEN] + [round_start(r) for r in range(2, 22)]:
+        head, tail = handoff_sound(float(weird(b)))
         add(mix, b - 0.7, head)
         add(mix, b, tail)
     cs = csharp_voice(d, length)
