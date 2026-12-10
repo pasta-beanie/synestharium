@@ -1,0 +1,4 @@
+made 2026-12-10
+title: I No Longer Have a Name (piece: Self-Description Drift)
+final: out/self-description-drift_1080p.mp4
+length: 5:00
