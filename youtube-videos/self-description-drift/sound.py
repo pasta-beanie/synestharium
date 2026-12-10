@@ -159,6 +159,27 @@ def loss_impact(seed):
     return 0.55 * boom + 0.12 * tear
 
 
+def handoff_sound():
+    """The same every round: a reversed swell into the cut, then the next instance wakes."""
+    pre = 0.7
+    tt = np.arange(n(pre)) / SR
+    rise = (tt / pre) ** 3
+    swell = bandpass(noise(77, pre), 250, 2400) * rise
+    swell /= np.abs(swell).max() + 1e-9
+    tone = (np.sin(2 * np.pi * F0 * 2 * tt) + 0.6 * np.sin(2 * np.pi * F0 * 3 * tt)) * rise
+    head = 0.09 * swell + 0.07 * tone
+    t2 = np.arange(n(2.0)) / SR
+    hit = np.sin(2 * np.pi * np.cumsum(46 + 40 * np.exp(-t2 / 0.06)) / SR) * env(2.0, 0.002, 0.3)
+    ping = (np.sin(2 * np.pi * F0 * 8 * t2) + 0.25 * np.sin(2 * np.pi * F0 * 16 * t2)) * env(2.0, 0.003, 0.7)
+    return head, 0.4 * hit + 0.06 * ping
+
+
+def lp(x, cutoff):
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    return np.fft.irfft(X / (1 + (f / cutoff) ** 2), len(x))
+
+
 # ------------------------------------------------------------------ motifs
 
 def match_strike(seed):
@@ -246,6 +267,11 @@ def csharp_voice(d, length):
 def render(length=TOTAL):
     d = drift.build()
     mix, removed = drone(d, length)
+    t = np.arange(mix.shape[1]) / SR
+    frac = np.clip((t - drift.TITLE_LEN) % ROUND_LEN / ROUND_LEN, 0, 1)
+    pump = np.where(t < drift.TITLE_LEN, 1.0, 0.72 + 0.28 * (1 - np.exp(-frac * 6)))
+    mix *= pump
+    del t, frac, pump
     for r in range(1, 22):
         for e in d["by_round"][r]:
             pan = 0.6 * math.cos(e["theta0"])
@@ -254,6 +280,14 @@ def render(length=TOTAL):
                 add(mix, e["lost_at"], word_tone(e, lost=True), pan)
             if "t_read" in e:
                 add(mix, e["t_read"], read_tick(e), pan * 0.5)
+            # the loop: a delay line exactly one round long, fed only by what survives.
+            # a word handed on keeps sounding, one round later, darker each pass
+            cur, j = e, 1
+            while cur["survives"] and cur["round"] < 21 and j <= 4:
+                echo = lp(word_tone(e), 1600 / j) * 0.5 ** j
+                add(mix, e["t_land"] + j * ROUND_LEN, echo, -pan if j % 2 else pan)
+                cur = d["by_round"][cur["round"] + 1][cur["to_idx"]]
+                j += 1
     for tl, r, noun, c, w in d["losses"]:
         add(mix, tl, loss_impact(drift.seed_of("tear", noun)), 0.5 * math.cos(c))
     for a in d["motifs"]:
@@ -267,6 +301,10 @@ def render(length=TOTAL):
     for a, count in tuesday_counts([a for a in d["motifs"] if a["motif"] == "tuesday"]):
         for i in range(min(count, 11)):
             add(mix, a["t"] + 0.07 * i, glass_tick(i), -0.2 + 0.04 * i)
+    head, tail = handoff_sound()
+    for b in [drift.TITLE_LEN] + [round_start(r) for r in range(2, 22)]:
+        add(mix, b - 0.7, head)
+        add(mix, b, tail)
     cs = csharp_voice(d, length)
     mix += cs[None, :] * 0.7
     # fade in over the title, out with the end card (to silence with the picture)

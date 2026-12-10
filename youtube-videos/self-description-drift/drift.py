@@ -185,7 +185,7 @@ def build():
         for k, e in enumerate(reversed(lost)):
             e["lost_at"] = round_start(r + 1) + 0.35 * k / max(1, len(lost))
     for e in events:
-        e.pop("_match", None)
+        e["to_idx"] = e.pop("_match", None) if e["survives"] else None
     # the reading pass: once typed, the text is read back word by word by the
     # next instance; survivors light up, the rest go dark before they are lost
     for r in range(1, 21):

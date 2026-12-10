@@ -390,11 +390,19 @@ def draw_text(c, world, t, fade):
     # the previous round dissolving
     if r > 1 and t - t0 < DISSOLVE:
         lay = layout_for(world, r - 1)
+        new_lay = layout_for(world, r)
         for e, (x, y, _) in zip(world.ev[r - 1], lay.items):
             fall = 0.0
             if e["survives"]:
-                a = 1 - ease((t - t0 - 0.2) / 0.6)
-                v = 0.95
+                # handed on: the fragment flies to where the next instance will need it
+                k = float(ease((t - t0) / DISSOLVE))
+                nx, ny, _ = new_lay.items[e["to_idx"]]
+                font = lay.font if k < 0.5 else new_lay.font
+                xx = x + (nx - x) * k
+                yy = y + (ny - y) * k - 34 * math.sin(math.pi * k)
+                c.drawString(e["word"], xx, yy, font,
+                             skia.Paint(AntiAlias=True, Color=grey(1.0 - 0.45 * k, (1.0 - 0.62 * k) * fade)))
+                continue
             else:
                 k = float(ease((t - e["lost_at"]) / LOST_PLAY))
                 a = 1 - k
@@ -405,6 +413,11 @@ def draw_text(c, world, t, fade):
     lay = layout_for(world, r)
     last = None
     reading = None
+    if r > 1 and t - t0 >= DISSOLVE:
+        # the fragments it was handed wait in place until it writes up to them
+        for e, (x, y, ww) in zip(world.ev[r], lay.items):
+            if e["carried"] and t < e["t_land"]:
+                c.drawString(e["word"], x, y, lay.font, skia.Paint(AntiAlias=True, Color=grey(0.55, 0.38 * fade)))
     for i, (e, (x, y, ww)) in enumerate(zip(world.ev[r], lay.items)):
         if t < e["t_land"]:
             break
@@ -414,6 +427,9 @@ def draw_text(c, world, t, fade):
         base = 0.55 if e["carried"] else 0.92
         hit = math.exp(-k / 0.25) if not e["carried"] else 0.0
         v = base + (1 - base) * hit
+        if e["carried"]:
+            a, drop = 1.0, 0.0                      # already there: it snaps in
+            v = base + 0.4 * math.exp(-k / 0.2)
         if "t_read" in e and t >= e["t_read"] - 0.12:
             kr = t - e["t_read"]
             target = 0.97 if e["survives"] else 0.22
@@ -466,12 +482,61 @@ def draw_labels(c, world, t):
         a = float(ease(u / 0.6) * (1 - ease((u - 4.2) / 0.8)))
         if a > 0:
             c.drawString(instr[r], TEXT_X, 134, f, skia.Paint(AntiAlias=True, Color=grey(0.6, a)))
-    # timeline: share of new word pairs per round
+
+
+DIAL = (TEXT_X + 84, 958)
+HANDOFFS = [TITLE_LEN] + [round_start(r) for r in range(2, 22)]
+LAP = 0.7
+
+
+def draw_loop_dial(c, world, t, fade):
+    """The chain as a loop: twenty ticks (height = share of new word pairs)
+    and a hand that makes one revolution over the whole piece."""
+    r = world.segment(t)
+    cx, cy = DIAL
+    prog = min(1.0, ((r - 1) + (t - round_start(r)) / ROUND_LEN) / 20) if r <= 20 else 1.0
     for k in range(1, 21):
-        h = 6 + 34 * world.share[k]
-        a = 0.9 if k == r else (0.32 if k < r else 0.08)
-        x = TEXT_X + (k - 1) * 12
-        c.drawRect(skia.Rect.MakeXYWH(x, 1012 - h, 2, h), skia.Paint(AntiAlias=True, Color=grey(0.85, a)))
+        ang = -math.pi / 2 + 2 * math.pi * (k - 0.5) / 20
+        h = 4 + 30 * world.share[k]
+        a = 0.95 if k == r else (0.4 if k < r else 0.1)
+        ca, sa = math.cos(ang), math.sin(ang)
+        c.drawLine(cx + 46 * ca, cy + 46 * sa, cx + (46 + h) * ca, cy + (46 + h) * sa, paint(0.85, a * fade, 2.0))
+    rect = skia.Rect.MakeLTRB(cx - 40, cy - 40, cx + 40, cy + 40)
+    path = skia.Path()
+    path.addArc(rect, -90, 360 * prog)
+    c.drawPath(path, paint(0.7, 0.35 * fade, 1.2))
+    ang = -math.pi / 2 + 2 * math.pi * prog
+    c.drawLine(cx, cy, cx + 40 * math.cos(ang), cy + 40 * math.sin(ang), paint(0.9, 0.9 * fade, 1.4))
+    c.drawCircle(cx, cy, 2.2, paint(0.9, fade, 0, stroke=False))
+
+
+def handoff(t):
+    """Progress of the lap before the next handoff, and the flash just after one."""
+    lap, flash = None, 0.0
+    for b in HANDOFFS:
+        if b - LAP <= t < b:
+            lap = (t - (b - LAP)) / LAP
+        if 0 <= t - b < 1.0:
+            flash = max(flash, math.exp(-(t - b) / 0.22))
+    return lap, flash
+
+
+def draw_lap(c, world, t, dy, u):
+    """One bright lap around the figure, closing at the top as the next instance starts."""
+    rline = world._fig
+    K = 60
+    head = float(ease(u))
+    pts = []
+    for j in range(K + 1):
+        p = max(0.0, head - 0.3 * j / K)
+        ang = -math.pi / 2 + 2 * math.pi * p
+        rr = rline[int((ang % (2 * math.pi)) / (2 * math.pi) * N) % N] + 9
+        pts.append((float(wall(np.array([CX + rr * math.cos(ang)]))[0]), CY + dy + rr * math.sin(ang)))
+    for j in range(K):
+        al = (1 - j / K) ** 1.4
+        c.drawLine(*pts[j], *pts[j + 1], paint(1.0, al, 3.4 * (1 - 0.7 * j / K)))
+    c.drawCircle(*pts[0], 4, paint(1.0, 1.0, 0, stroke=False))
+    c.drawCircle(*pts[0], 12, paint(1.0, 0.5, 0, stroke=False, blur=8))
 
 
 # ======================================================================= motifs
@@ -844,14 +909,18 @@ def draw_frame(c, world, t):
             a = 0.25 * 0.12 ** (age / 18)
         c.drawPath(world.outline(k), paint(0.9, a * fade, 1.0))
     sx, sy, flash = world.impact(t)
+    lap, hflash = handoff(t)
     c.save()
     c.translate(sx, sy)
     draw_motifs(c, world, t, dy, fade)
-    draw_figure(c, world, t, fade, dy, boost=flash)
+    draw_figure(c, world, t, fade, dy, boost=max(flash, 0.7 * hflash))
     draw_comets(c, world, t, dy)
+    if lap is not None:
+        draw_lap(c, world, t, dy, lap)
     draw_debris(c, world, t, dy)
     c.restore()
     draw_text(c, world, t, fade)
+    draw_loop_dial(c, world, t, fade)
     draw_labels(c, world, t)
 
 
@@ -872,6 +941,10 @@ def title_card(c, world, t):
     c.drawPath(polyline_path(x, CY + R * 1.28 + (y - CY) * 0.1, mask), paint(0.25, 0.5 * a, 3.0, blur=4))
     c.drawPath(polyline_path(x, y, mask), paint(1.0, 0.16 * a, 3.0, blur=5))
     c.drawPath(polyline_path(x, y, mask), paint(0.86, a, 1.25))
+    lap, _ = handoff(t)
+    if lap is not None:
+        world._fig = np.full(N, R)
+        draw_lap(c, world, t, 0.0, lap)
 
 
 # ======================================================================= output
