@@ -1,0 +1,9 @@
+# Reel 72: Psychedelics Turn Your Brain Down, Not Up
+# Topic entry: 95
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "72_psychedelics_turn_your_brain_down_not_up"
+
+[title]
+text = "Psychedelics Turn Your Brain Down, Not Up"

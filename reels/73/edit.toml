@@ -1,0 +1,9 @@
+# Reel 73: Being Kind to Yourself Makes You Try Harder
+# Topic entry: 96
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "73_being_kind_to_yourself_makes_you_try"
+
+[title]
+text = "Being Kind to Yourself Makes You Try Harder"

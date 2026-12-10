@@ -36,9 +36,12 @@ on each.
 - **Art scale** 0.8: each sketch draws a square, placed at 0.8 x the canvas width (864 px), centred.
 - **Offset Y** -80 px: the one place the vertical position is set (negative is up). The square's
   centre sits at 960 + Offset Y = 880 px: upper-middle, ending above the captions (centred at 1400).
-- **Keep title band dark at start**: the reel title band (376 to 483 px plus the pipeline's
+- **Keep title band dark at start**: the reel title band (416 to 523 px plus the pipeline's
   30 / 45 px margins) stays dark for the first 3.3 s, then opens over 0.5 s, so a render always
-  passes `reel.py check`'s title test.
+  passes `reel.py check`'s title test. The band is the pipeline's `[title]` centre_y 470 ± 1.4 x
+  size 38 (`defaults.toml`); it lives in the `frame` TOP's `uTitle` uniform (x top, y bottom),
+  so if the title's position or size changes in `defaults.toml`, change `uTitle` to match.
+  (It was 376 to 483 until 2026-12-10, 40 px too high: reel 72 failed the title check.)
 
 ## 2. Exports
 

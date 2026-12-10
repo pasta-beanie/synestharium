@@ -1100,3 +1100,57 @@ This is mathematics. Whether hearts or brains do the same is still a guess.
 If sameness cannot guarantee agreement, what would?
 
 - **Made:** reel 71, 2026-12-08
+
+---
+
+## 95. Psychedelics Turn Your Brain Down, Not Up
+
+- **Origin:** reverse reel from td-inbox/synestharium_006_beyond_the_self_s43527_60s.mp4. Script drafted by Claude, 2026-12-10.
+- **Pillar:** Beyond the Self
+- **Evidence status:** Established for this study: after intravenous psilocybin, 30 healthy volunteers (15 scanned for blood flow, 15 for BOLD) showed only decreases in cerebral blood flow and BOLD signal, largest in hub regions (thalamus, anterior and posterior cingulate); the size of the ACC/mPFC decrease predicted the intensity of the subjective effects, and coupling between mPFC and PCC fell. Interpretation: that lowered hub activity causes the experience and enables "unconstrained cognition" is the authors' reading. Blood flow and BOLD are indirect measures of neural activity.
+- **Sources:** [Carhart-Harris et al., "Neural correlates of the psychedelic state as determined by fMRI studies with psilocybin", PNAS 109(6):2138-2143, 2012](https://doi.org/10.1073/pnas.1119598109) (abstract via PubMed, PMID 22308440)
+- **Visual direction:** the TouchDesigner render synestharium_006_beyond_the_self_s43527_60s.mp4: one centre's contour rings fill the field alone, other centres arrive and bend them, and the first centre ends small and quiet, one node in a shared landscape.
+
+### Narration
+
+You would expect a brain on psychedelics to blaze with activity. In one study, it did the opposite.
+
+In twenty twelve, Robin Carhart-Harris, David Nutt and colleagues scanned thirty volunteers before and after an infusion of psilocybin, the compound in magic mushrooms.
+
+Activity only went down. It fell most in the hubs, the regions that tie the rest of the brain together.
+
+The bigger the drop in one hub, at the front of the brain, the stronger the experience felt.
+
+The researchers argue that quieting the hubs loosens the brain's usual order. That is their reading. The scans track blood flow, an indirect sign of activity.
+
+What holds you together when the centre goes quiet?
+
+- **Made:** reel 72, 2026-12-10
+
+---
+
+## 96. Being Kind to Yourself Makes You Try Harder
+
+- **Origin:** reverse reel from td-inbox/synestharium_007_human_condition_s12916_60s.mp4. Script drafted by Claude, 2026-12-10.
+- **Pillar:** The Human Condition
+- **Evidence status:** Established in four lab experiments: after a failure, participants in a self-compassion condition (compared with a self-esteem condition and no intervention or a positive distraction) spent more time studying for a difficult test, reported more motivation to make amends for a moral transgression, and more motivation to change a personal weakness. Limits: students in short lab sessions, not long-term outcomes. Interpretation: that accepting failure is what frees people to improve is the authors' "somewhat paradoxical" suggestion.
+- **Sources:** [Breines and Chen, "Self-compassion increases self-improvement motivation", Personality and Social Psychology Bulletin 38(9):1133-1143, 2012](https://doi.org/10.1177/0146167212445599) (abstract via PubMed, PMID 22645164)
+- **Visual direction:** the TouchDesigner render synestharium_007_human_condition_s12916_60s.mp4: one dry brush attempting the same ensō again and again, each miss left as a grey ghost under the next, until one slower stroke closes clean and bright.
+
+### Narration
+
+When you fail, being hard on yourself can feel like the only way to try again.
+
+In twenty twelve, Juliana Breines and Serena Chen at Berkeley tested that.
+
+People failed a difficult test. Some were then asked to treat the failure with self-compassion. Others got a boost to their self-esteem, or nothing at all.
+
+The self-compassion group spent longer studying for the next attempt.
+
+In other experiments, they felt more motivated to fix a weakness and to make amends.
+
+These were students in short lab studies. The researchers suggest that accepting a failure may be what frees you to improve.
+
+What would you try again if you were allowed to miss?
+
+- **Made:** reel 73, 2026-12-10

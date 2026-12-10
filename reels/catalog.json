@@ -862,5 +862,37 @@
   "opening_lit_pct": 6.97,
   "opening_motion": 9.39,
   "cutdown": true
+ },
+ "72": {
+  "reel": 72,
+  "title": "Psychedelics Turn Your Brain Down, Not Up",
+  "topic": "Psychedelics Turn Your Brain Down, Not Up",
+  "made": "2026-12-10",
+  "length_s": 55.16,
+  "narration_s": 53.155,
+  "words": 115,
+  "pipeline": 2,
+  "ending": "loop",
+  "captions": "word",
+  "visual": "touchdesigner",
+  "opening_lit_pct": 4.09,
+  "opening_motion": 7.443,
+  "cutdown": true
+ },
+ "73": {
+  "reel": 73,
+  "title": "Being Kind to Yourself Makes You Try Harder",
+  "topic": "Being Kind to Yourself Makes You Try Harder",
+  "made": "2026-12-10",
+  "length_s": 50.88,
+  "narration_s": 48.88,
+  "words": 111,
+  "pipeline": 2,
+  "ending": "loop",
+  "captions": "word",
+  "visual": "touchdesigner",
+  "opening_lit_pct": 2.42,
+  "opening_motion": 1.754,
+  "cutdown": true
  }
 }

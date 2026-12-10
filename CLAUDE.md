@@ -50,5 +50,5 @@ This project does not use a `.venv` in its folder. The pipeline and the voice ha
 
 - **Reel folders are temporary.** A daily scheduled task (`prune-old-reels`) permanently deletes numbered reel folders untouched for 7 days. Git keeps scripts, captions, post text and visual code.
 - **Media stays out of git** (`.gitignore`): audio, video, images, `_build/`, `out/`. Dropbox backs those up.
-- Don't commit or push unless Ben asks. If there are uncommitted changes (often vault notes and the current reel), leave them alone.
+- Always commit and push your own work when a task is done, without asking (Ben, 2026-12-10). If there are uncommitted changes that aren't from this session (often vault notes, or reel files deleted by `prune-old-reels`), report them and leave them out of the commit.
 - Remote: `pasta-beanie/synestharium`.

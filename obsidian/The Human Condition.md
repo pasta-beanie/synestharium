@@ -265,3 +265,31 @@ On average, unpleasant feelings faded faster than pleasant ones. This is called 
 You might still remember the loneliness perfectly well, while the warmth of the afternoon sun feels much closer.
 
 When you miss a chapter of your life, which parts can you still feel, and which can you only remember?
+
+---
+
+## 96. Being Kind to Yourself Makes You Try Harder
+
+- **Origin:** reverse reel from td-inbox/synestharium_007_human_condition_s12916_60s.mp4. Script drafted by Claude, 2026-12-10.
+- **Pillar:** The Human Condition
+- **Evidence status:** Established in four lab experiments: after a failure, participants in a self-compassion condition (compared with a self-esteem condition and no intervention or a positive distraction) spent more time studying for a difficult test, reported more motivation to make amends for a moral transgression, and more motivation to change a personal weakness. Limits: students in short lab sessions, not long-term outcomes. Interpretation: that accepting failure is what frees people to improve is the authors' "somewhat paradoxical" suggestion.
+- **Sources:** [Breines and Chen, "Self-compassion increases self-improvement motivation", Personality and Social Psychology Bulletin 38(9):1133-1143, 2012](https://doi.org/10.1177/0146167212445599) (abstract via PubMed, PMID 22645164)
+- **Visual direction:** the TouchDesigner render synestharium_007_human_condition_s12916_60s.mp4: one dry brush attempting the same ensō again and again, each miss left as a grey ghost under the next, until one slower stroke closes clean and bright.
+
+### Narration
+
+When you fail, being hard on yourself can feel like the only way to try again.
+
+In twenty twelve, Juliana Breines and Serena Chen at Berkeley tested that.
+
+People failed a difficult test. Some were then asked to treat the failure with self-compassion. Others got a boost to their self-esteem, or nothing at all.
+
+The self-compassion group spent longer studying for the next attempt.
+
+In other experiments, they felt more motivated to fix a weakness and to make amends.
+
+These were students in short lab studies. The researchers suggest that accepting a failure may be what frees you to improve.
+
+What would you try again if you were allowed to miss?
+
+- **Made:** reel 73, 2026-12-10

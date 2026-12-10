@@ -44,7 +44,7 @@ void main() {
     }
     // gamma to display, then 1/255 triangular dither against banding in dark gradients
     v = pow(clamp(v, 0.0, 1.0), 1.0 / 1.15);
-    vec2 opx = floor(vUV * uTDOutputInfo.res.zw);  // dither per output pixel
+    vec2 opx = floor(vUV.st * uTDOutputInfo.res.zw);  // dither per output pixel
     float d = (hash12(opx) + hash12(opx + 17.31) - 1.0) / 255.0;
     v = clamp(v + d, 0.0, 1.0);
     fragColor = TDOutputSwizzle(vec4(vec3(v), 1.0));
