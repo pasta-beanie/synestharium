@@ -48,8 +48,8 @@ def make(t, out=HERE / "thumbnail.jpg"):
     fig = fig.crop(box).resize((700, 700), Image.LANCZOS)
     bg = Image.new("L", (TW, TH), 0)
     bg.paste(fig, (640, (TH - 700) // 2))
-    lines = ["SELF-DESCRIPTION", "DRIFT"]
-    size = 58
+    lines = ["I NO LONGER", "HAVE A NAME"]
+    size = 66
     font = ImageFont.truetype(str(FONT), size)
     track = 0.08 * size
     x0 = int(TW * 0.06)
