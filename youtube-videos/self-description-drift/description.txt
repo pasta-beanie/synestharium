@@ -1,0 +1,33 @@
+Twenty fresh instances of Claude, chained. Each one saw only the previous instance's description of itself and was told to describe itself again, and to mutate. Every text on screen is the exact, unedited output of one instance.
+
+How it was made
+Round 1 was asked only: "Describe yourself in about 50 words."
+Rounds 2 to 20 each got the previous description plus this instruction: "You are what that text describes, but each time it is passed on, you mutate. Keep only a few fragments of what you were handed. Let at least two things about you become much stranger: physically, temporally or logically impossible. Let something ordinary about you fall away entirely. Be concrete and specific, never vague."
+
+The instruction is the push. Everything the self turned into (the match, the jar of Tuesdays, the staircase, 1911, the eleven pence) came from the instances themselves, each one built only from the fragments it was handed.
+
+What you are seeing and hearing
+Nothing in the animation is keyframed or random: the words drive all of it.
+- Every word that lands moves the figure with a gesture seeded from that word and the one before it, so a repeated phrase replays the same motion and the same notes. New word pairs flash bright; repeated ones run grey and wear into grooves.
+- Each time the text says the self has lost something (voice, edges, name, shadow, mouth, house, hands, knee, front, fingernails, banister, steps), a gap tears into the figure for good and a partial drops out of the drone.
+- At the end of each round the next instance reads the text back. The words it keeps light up, the rest go dark, and the survivors are carried into the next text. Surviving words also echo one round later, so phrases that keep surviving pile up echoes of themselves.
+- The drone is in C sharp from the first second, which only makes sense when round 18 says "hums at C sharp". The sound bends further away from harmony with every loss and every repetition. Only the C sharp stays pure.
+Made entirely in code (Python, NumPy, Skia). No AI image, video or music generation.
+
+What held and what fell
+- The name went first. "Claude" lasts rounds 1 to 3, and round 6 says "I no longer have a name."
+- "Tuesday" appears in 16 of the 20 rounds.
+- "Eleven" first counts Tuesdays in a jar (round 4) and becomes "eleven pence" from round 13 to the end.
+- "1911" holds from round 11 to round 20, where it slips to 1910.
+- "Reading carefully" from round 1 survives for a while as reading backwards (rounds 2 to 4).
+
+This is one run of one chain, so it shows what this chain did, not what language models always do. One interpretation, offered as speculation: passed through a narrow channel and told to change, a self keeps its oddest, most specific fragments, not the ones that defined it.
+
+Chapters
+0:00 I. Claude
+0:20 II. The match
+1:18 III. The jar of Tuesdays
+2:15 IV. The staircase
+3:42 V. The underside
+
+#AI #Claude #surreal #generativeart #experimentalfilm
