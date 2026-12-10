@@ -1,0 +1,9 @@
+# Reel 75: One Pixel Can Change What a Machine Sees
+# Topic entry: 98
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "75_one_pixel_can_change_what_a_machine_sees"
+
+[title]
+text = "One Pixel Can Change What a Machine Sees"

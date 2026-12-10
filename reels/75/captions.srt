@@ -1,0 +1,100 @@
+1
+00:00:00,000 --> 00:00:01,470
+Two images.
+
+2
+00:00:02,800 --> 00:00:03,460
+Identical,
+
+3
+00:00:03,460 --> 00:00:05,010
+except for one pixel.
+
+4
+00:00:06,440 --> 00:00:06,980
+To you,
+
+5
+00:00:06,980 --> 00:00:08,450
+they are the same picture.
+
+6
+00:00:09,320 --> 00:00:10,680
+To a neural network,
+
+7
+00:00:10,680 --> 00:00:11,870
+they might not be.
+
+8
+00:00:13,180 --> 00:00:14,988
+In twenty nineteen,
+
+9
+00:00:14,988 --> 00:00:16,100
+Jiawei Su,
+
+10
+00:00:16,100 --> 00:00:17,920
+Danilo Vargas and
+Kouichi Sakurai
+
+11
+00:00:17,920 --> 00:00:19,440
+searched for
+the single pixel
+
+12
+00:00:19,440 --> 00:00:21,530
+that would change
+a network's answer.
+
+13
+00:00:22,500 --> 00:00:24,630
+They never looked
+inside the network.
+
+14
+00:00:25,160 --> 00:00:27,310
+They only watched what it said.
+
+15
+00:00:28,600 --> 00:00:30,910
+On one standard
+set of test images,
+
+16
+00:00:31,180 --> 00:00:33,910
+one pixel was enough
+for about two thirds of them.
+
+17
+00:00:34,820 --> 00:00:35,720
+On a larger,
+
+18
+00:00:35,720 --> 00:00:36,980
+more detailed set,
+
+19
+00:00:36,980 --> 00:00:38,150
+about one in six.
+
+20
+00:00:39,460 --> 00:00:42,600
+These were deliberate attacks
+on research networks,
+
+21
+00:00:42,600 --> 00:00:45,050
+not a test of every
+system you use.
+
+22
+00:00:46,140 --> 00:00:49,010
+But if one point can change
+what a machine sees,
+
+23
+00:00:49,260 --> 00:00:50,890
+what is it really looking at?

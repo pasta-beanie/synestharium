@@ -1154,3 +1154,55 @@ These were students in short lab studies. The researchers suggest that accepting
 What would you try again if you were allowed to miss?
 
 - **Made:** reel 73, 2026-12-10
+
+---
+
+## 97. Your Mind Mixes You Up With People You Love
+
+- **Origin:** reverse reel from td-inbox/synestharium_008_beyond_the_self_s55622_60s.mp4. Script drafted by Claude, 2026-12-10.
+- **Pillar:** Beyond the Self
+- **Evidence status:** Established: in a reaction-time task, people took longer to decide "me or not me" for traits on which they differed from a close other than for traits on which they differed from a stranger. Interpretation: that this shows the close other is included in the self is the authors' reading of the delay, not a direct measurement of identity.
+- **Sources:** [Aron, Aron, Tudor and Nelson, "Close relationships as including other in the self", Journal of Personality and Social Psychology 60(2):241-253, 1991](http://dx.doi.org/10.1037/0022-3514.60.2.241); [Self-expansion model (overview of the three experiments)](https://en.wikipedia.org/wiki/Self-expansion_model)
+- **Visual direction:** the TouchDesigner render synestharium_008_beyond_the_self_s55622_60s.mp4: contour rings around one bright centre; smaller centres arrive and bend them, join under one outline, and the first centre fades to a faint dot inside a shared landscape.
+
+### Narration
+
+Is generous a word for you? Anxious? Usually you know at once.
+
+In nineteen ninety-one, the psychologist Arthur Aron and his colleagues timed that judgement. People answered me or not me, one trait after another.
+
+They slowed down on traits where they differed from someone close to them. Where they differed from a stranger, they answered faster.
+
+The researchers read the delay as overlap. A person you are close to becomes part of the way you know yourself.
+
+That is an interpretation of reaction times. It does not mean you dissolve into the people you love.
+
+So when you describe who you are, whose traits make you hesitate?
+
+- **Made:** reel 74, 2026-12-10
+
+---
+
+## 98. One Pixel Can Change What a Machine Sees
+
+- **Origin:** reverse reel from td-inbox/synestharium_009_digital_soul_s18460_60s.mp4. Script drafted by Claude, 2026-12-10.
+- **Pillar:** The Digital Soul
+- **Evidence status:** Established: using only the networks' outputs (a black-box attack), changing one pixel made image classifiers misjudge 67.97% of natural images in the Kaggle CIFAR-10 test set and 16.04% of ImageNet (ILSVRC 2012) test images. Limits: deliberate attacks on research networks, not a measure of every deployed system. Interpretation: what this says about how such networks see is the closing question, not a finding.
+- **Sources:** [Su, Vargas and Sakurai, "One pixel attack for fooling deep neural networks", IEEE Transactions on Evolutionary Computation 23(5):828-841, 2019](https://arxiv.org/abs/1710.08864)
+- **Visual direction:** the TouchDesigner render synestharium_009_digital_soul_s18460_60s.mp4: two copies of one cellular automaton (rule 90) with only their difference lit; one flipped cell grows into a Sierpinski fractal across the tape, a second flip collides with it and they cancel into holes, then the copies agree again and the last of the difference rises away.
+
+### Narration
+
+Two images. Identical, except for one pixel.
+
+To you, they are the same picture. To a neural network, they might not be.
+
+In twenty nineteen, Jiawei Su, Danilo Vargas and Kouichi Sakurai searched for the single pixel that would change a network's answer. They never looked inside the network. They only watched what it said.
+
+On one standard set of test images, one pixel was enough for about two thirds of them. On a larger, more detailed set, about one in six.
+
+These were deliberate attacks on research networks, not a test of every system you use.
+
+But if one point can change what a machine sees, what is it really looking at?
+
+- **Made:** reel 75, 2026-12-10

@@ -894,5 +894,37 @@
   "opening_lit_pct": 2.42,
   "opening_motion": 1.754,
   "cutdown": true
+ },
+ "74": {
+  "reel": 74,
+  "title": "Your Mind Mixes You Up With People You Love",
+  "topic": "Your Mind Mixes You Up With People You Love",
+  "made": "2026-12-10",
+  "length_s": 51.68,
+  "narration_s": 49.68,
+  "words": 108,
+  "pipeline": 2,
+  "ending": "loop",
+  "captions": "word",
+  "visual": "touchdesigner",
+  "opening_lit_pct": 3.27,
+  "opening_motion": 5.874,
+  "cutdown": true
+ },
+ "75": {
+  "reel": 75,
+  "title": "One Pixel Can Change What a Machine Sees",
+  "topic": "One Pixel Can Change What a Machine Sees",
+  "made": "2026-12-10",
+  "length_s": 53.48,
+  "narration_s": 51.48,
+  "words": 113,
+  "pipeline": 2,
+  "ending": "loop",
+  "captions": "word",
+  "visual": "touchdesigner",
+  "opening_lit_pct": 2.01,
+  "opening_motion": 3.829,
+  "cutdown": true
  }
 }

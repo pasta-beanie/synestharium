@@ -1,0 +1,11 @@
+Two images. Identical, except for one pixel.
+
+To you, they are the same picture. To a neural network, they might not be.
+
+In twenty nineteen, Jiawei Su, Danilo Vargas and Kouichi Sakurai searched for the single pixel that would change a network's answer. They never looked inside the network. They only watched what it said.
+
+On one standard set of test images, one pixel was enough for about two thirds of them. On a larger, more detailed set, about one in six.
+
+These were deliberate attacks on research networks, not a test of every system you use.
+
+But if one point can change what a machine sees, what is it really looking at?

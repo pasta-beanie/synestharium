@@ -1,0 +1,9 @@
+# Reel 74: Your Mind Mixes You Up With People You Love
+# Topic entry: 97
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "74_your_mind_mixes_you_up_with_people_you"
+
+[title]
+text = "Your Mind Mixes You Up With People You Love"

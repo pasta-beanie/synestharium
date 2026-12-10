@@ -1,0 +1,11 @@
+One Pixel Can Change What a Machine Sees
+
+A change too small for you to notice can change a machine's answer.
+
+In 2019, Jiawei Su, Danilo Vargas and Kouichi Sakurai published a method that searches for the one pixel that flips an image classifier's decision, using only what the network outputs. On the CIFAR-10 test images it succeeded for 67.97 percent of them, and on ImageNet for 16.04 percent. These were deliberate attacks on research networks. What they reveal about how such networks see is an open question, not a finding.
+
+Here two copies of one cellular automaton run side by side, and only the cells where they differ are lit: a single flipped bit grows into the whole pattern.
+
+What small detail has ever changed how you saw something?
+
+#synestharium #adversarialexamples #artificialintelligence #machinelearning #generativeart

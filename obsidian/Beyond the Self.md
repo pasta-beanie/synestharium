@@ -143,3 +143,29 @@ The researchers argue that quieting the hubs loosens the brain's usual order. Th
 What holds you together when the centre goes quiet?
 
 - **Made:** reel 72, 2026-12-10
+
+---
+
+## 97. Your Mind Mixes You Up With People You Love
+
+- **Origin:** reverse reel from td-inbox/synestharium_008_beyond_the_self_s55622_60s.mp4. Script drafted by Claude, 2026-12-10.
+- **Pillar:** Beyond the Self
+- **Evidence status:** Established: in a reaction-time task, people took longer to decide "me or not me" for traits on which they differed from a close other than for traits on which they differed from a stranger. Interpretation: that this shows the close other is included in the self is the authors' reading of the delay, not a direct measurement of identity.
+- **Sources:** [Aron, Aron, Tudor and Nelson, "Close relationships as including other in the self", Journal of Personality and Social Psychology 60(2):241-253, 1991](http://dx.doi.org/10.1037/0022-3514.60.2.241); [Self-expansion model (overview of the three experiments)](https://en.wikipedia.org/wiki/Self-expansion_model)
+- **Visual direction:** the TouchDesigner render synestharium_008_beyond_the_self_s55622_60s.mp4: contour rings around one bright centre; smaller centres arrive and bend them, join under one outline, and the first centre fades to a faint dot inside a shared landscape.
+
+### Narration
+
+Is generous a word for you? Anxious? Usually you know at once.
+
+In nineteen ninety-one, the psychologist Arthur Aron and his colleagues timed that judgement. People answered me or not me, one trait after another.
+
+They slowed down on traits where they differed from someone close to them. Where they differed from a stranger, they answered faster.
+
+The researchers read the delay as overlap. A person you are close to becomes part of the way you know yourself.
+
+That is an interpretation of reaction times. It does not mean you dissolve into the people you love.
+
+So when you describe who you are, whose traits make you hesitate?
+
+- **Made:** reel 74, 2026-12-10
