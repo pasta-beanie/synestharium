@@ -26,7 +26,7 @@ Open `td/engine.toe`. Select `/project1/engine`: its parameters are the whole in
 The usual loop: Pillar, New Variation, Preview (repeat until a take is good), Draft Export if you
 want to watch it as a file, then Test Export off, Export.
 
-The daily run, `/daily-engine`, does all of this from a Claude session: it picks three
+The daily run, `/daily-engine`, does all of this from a Claude session: it picks two
 pillars from what Buffer shows was posted lately, opens the engine (it can launch
 `engine.toe` itself), exports a clip per pillar into the inbox and runs `/reverse-reel`
 on each.

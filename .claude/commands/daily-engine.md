@@ -1,12 +1,12 @@
 ---
-description: The daily run. Read recent reels in Buffer, pick 3 of the 5 pillars, make a 60 s clip for each with the TouchDesigner engine into td-inbox, then run /reverse-reel on each clip
-argument-hint: [optional: pillars to use instead of choosing, e.g. "digital soul, inner universe, human condition"]
+description: The daily run. Read recent reels in Buffer, pick 2 of the 5 pillars, make a 60 s clip for each with the TouchDesigner engine into td-inbox, then run /reverse-reel on each clip
+argument-hint: [optional: pillars to use instead of choosing, e.g. "digital soul, inner universe"]
 allowed-tools: Bash(python3 reels/:*), Bash(ffmpeg:*), Bash(ffprobe:*), Bash(ls:*), Bash(open:*), Bash(sleep:*), Bash(rm assets/td-inbox/synestharium_*:*), Read, Write, Edit, Glob, Grep, WebSearch, WebFetch
 ---
 
 Ben's daily run: **$ARGUMENTS**
 
-Three new TouchDesigner clips, one per chosen pillar, each turned into a reel with
+Two new TouchDesigner clips, one per chosen pillar, each turned into a reel with
 `/reverse-reel`. Ben uploads the finished reels to Buffer himself. **Never post, schedule,
 edit or delete anything in Buffer.**
 
@@ -15,7 +15,7 @@ Run every command from the synestharium folder. Before touching the engine, read
 the checks).
 
 Stops for Ben: none until the first `/reverse-reel` checkpoint. From there, each of the
-three runs keeps its own three checkpoints (titles, script, final preview).
+two runs keeps its own three checkpoints (titles, script, final preview).
 
 ## 1. What has been posted lately (Buffer)
 
@@ -35,19 +35,19 @@ three runs keeps its own three checkpoints (titles, script, final preview).
    and average views and share watched where Buffer has metrics (only compare reels of a
    similar age; a handful of posts is noise).
 
-## 2. Choose three pillars
+## 2. Choose two pillars
 
 With an argument, use the pillars Ben named (any wording that clearly means a pillar) and
 skip the choosing.
 
-Otherwise pick three of the five, in this order of reasons:
+Otherwise pick two of the five, in this order of reasons:
 
 1. **Balance first.** Prefer the pillars with the fewest reels over the last 7 days and
    scheduled, then the ones longest since their last reel.
 2. **Then what is working.** Between pillars that are level on balance, prefer the one
    whose recent reels kept people watching (share watched first, then views).
-3. **Not the same three as the last run.** If `td/engine/exports.csv` shows the previous
-   daily run used exactly these three, swap the weakest choice for the next in line.
+3. **Not the same two as the last run.** If `td/engine/exports.csv` shows the previous
+   daily run used exactly these two, swap the weakest choice for the next in line.
 
 Tell Ben in a short table: each pillar, reels last 7 days plus scheduled, days since the
 last, its numbers, and **chosen** or not, with one line on why. Then carry on without
@@ -68,7 +68,7 @@ Call the TouchDesigner MCP's `project_info`.
 Then check the engine is healthy: `get_errors` on `/project1/engine` is clean, and
 `op('/project1/engine').par.Status` is not mid-export.
 
-## 4. Make the three clips
+## 4. Make the two clips
 
 List `assets/td-inbox/` first and note what is already there: those files are not part
 of this run.
@@ -105,11 +105,11 @@ If a clip fails a check or is plainly weak, delete that file from the inbox (onl
 this run made), remove its row from `td/engine/exports.csv`, and export again with a new
 variation. At most two retries per pillar; then tell Ben and use the best one.
 
-Report the three clips in a short table: file, pillar, seed, the two opening numbers, and
+Report the two clips in a short table: file, pillar, seed, the two opening numbers, and
 one line on what the take does. The seed is in the file name and `exports.csv`, so any
 take can be remade.
 
-## 5. Three reverse reels
+## 5. Two reverse reels
 
 Run `/reverse-reel` once per clip made in step 4, oldest first, **passing the file name**
 as its argument so it never picks up an older file waiting in the inbox. Read
@@ -124,13 +124,13 @@ Notes for these runs:
 - The engine already keeps the title band dark for the first 3.3 s and places the figure
   above the captions, so the framing checks should pass. If one fails, that's a finding
   about the engine: tell Ben.
-- Three narrated reels in one day exceeds `[posting] max_per_day = 2` in
-  `reels/prod-pipeline/defaults.toml`. In each run's posting slot, spread them so no
-  channel gets more than two a day (the third goes to the next day).
+- Two reels a day matches `[posting] max_per_day = 2` in
+  `reels/prod-pipeline/defaults.toml`. In each run's posting slot, keep the two at least
+  `min_gap_h` apart, and count anything already scheduled that day in Buffer.
 
 ## 6. Wrap up
 
-Tell Ben in a few lines: the three pillars and why, the three reels (number, title, length,
+Tell Ben in a few lines: the two pillars and why, the two reels (number, title, length,
 `out/` file, suggested posting slot), and anything that needs his eye. Then he uploads to
 Buffer.
 

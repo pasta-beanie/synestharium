@@ -17,7 +17,7 @@ The one exception is `/reverse-reel`, where Ben has asked Claude to propose thre
 - `/reel continue <N>`: pick up a half-made reel.
 - `/reverse-reel [file]`: a reel that starts from a render in `assets/td-inbox/`. Claude analyses it, researches it, offers three titles, writes the script for the chosen one, then follows `/reel`. It stops at the titles, at the script and at the final preview.
 - `/youtube <title>`: a long-form video from `youtube-videos/topics.md`. It stops once, at the 960×540 preview.
-- `/daily-engine [pillars]`: the daily run. Reads recent reels in Buffer, picks 3 of the 5 pillars, makes a 60 s clip for each with `td/engine.toe` into the inbox, then runs `/reverse-reel` on each. Ben uploads to Buffer himself.
+- `/daily-engine [pillars]`: the daily run. Reads recent reels in Buffer, picks 2 of the 5 pillars, makes a 60 s clip for each with `td/engine.toe` into the inbox, then runs `/reverse-reel` on each. Ben uploads to Buffer himself.
 - `/reel-stats`: performance per reel, pulled from Buffer.
 
 The commands live in `.claude/commands/`. The fixed steps are the scripts in `reels/prod-pipeline/` (`reel.py`, `assemble.py`, `render_visual.py`, `youtube.py`). Run everything from this folder as `python3 reels/prod-pipeline/<script> ...`.
