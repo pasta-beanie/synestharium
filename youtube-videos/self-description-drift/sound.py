@@ -1,0 +1,282 @@
+"""Self-Description Drift: the sound, read from the same event table.
+
+A dark drone on C sharp (69.3 Hz root, 34.6 Hz sub) whose voices detune with
+the share of new word pairs in each round, and which loses one partial for
+good at every body-loss phrase. Each landed word plays a soft tone from the
+same seed as its gesture; motif words have their own sounds.
+
+    python sound.py            # writes audio.wav, mastered to about -16 LUFS
+"""
+import json
+import re
+import math
+import subprocess
+from pathlib import Path
+
+import numpy as np
+
+import drift
+from drift import round_start, ROUND_LEN, TOTAL
+
+HERE = Path(__file__).parent
+SR = 48000
+F0 = 69.296                    # C sharp 2
+CS4 = 277.18                   # C sharp 4, the tone the text names
+HARMONICS = [0.5, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16, 18, 20]
+PERIODS = [23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71, 73, 79, 83, 89, 97, 101]
+
+
+def n(sec):
+    return int(round(sec * SR))
+
+
+def env(length, attack, tau):
+    t = np.arange(n(length)) / SR
+    return np.minimum(1, t / attack) * np.exp(-t / tau)
+
+
+def add(buf, t, sig, pan=0.0):
+    i = n(t)
+    if i >= buf.shape[1]:
+        return
+    sig = sig[: buf.shape[1] - i]
+    buf[0, i:i + len(sig)] += sig * math.sqrt(0.5 * (1 - pan))
+    buf[1, i:i + len(sig)] += sig * math.sqrt(0.5 * (1 + pan))
+
+
+def lowpass(x, cutoff):
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    X *= 1 / (1 + (f / cutoff) ** 4)
+    return np.fft.irfft(X, len(x))
+
+
+def bandpass(x, lo, hi):
+    X = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    X *= (f > lo) & (f < hi)
+    return np.fft.irfft(X, len(x))
+
+
+def noise(seed, length):
+    return np.random.default_rng(seed % 2 ** 32).standard_normal(n(length))
+
+
+# ------------------------------------------------------------------ drone
+
+def detune_curve(d):
+    """Cents of detune over time, from each round's share of new word pairs."""
+    times = [0.0, drift.TITLE_LEN]
+    vals = [3.0, 3.0]
+    for r in range(1, 21):
+        s = drift.new_share(d, r)
+        c = 1.0 + 16.0 * max(0.0, s - 0.55) / 0.45
+        times += [round_start(r) + 2.0, round_start(r) + ROUND_LEN - 1.0]
+        vals += [c, c]
+    times += [round_start(21) + 2.0, TOTAL]
+    vals += [1.0, 1.0]
+    return np.array(times), np.array(vals)
+
+
+def drone(d, length):
+    t_ctrl = np.arange(0, length, 0.01)
+    tt, vv = detune_curve(d)
+    cents_ctrl = np.interp(t_ctrl, tt, vv)
+    t = np.arange(n(length)) / SR
+    cents = np.interp(t, t_ctrl, cents_ctrl)
+    # which partial each body-loss phrase takes away, picked by the lost noun
+    removable = [h for h in HARMONICS if h > 1]
+    removed = {}
+    for tl, r, noun, *_ in d["losses"]:
+        k = int(drift.unit(drift.seed_of("partial", noun + str(tl)), 0) * len(removable))
+        removed[removable.pop(k)] = tl
+    out = np.zeros((2, len(t)))
+    for h, period in zip(HARMONICS, PERIODS):
+        amp = 0.28 if h == 0.5 else 0.34 / h ** 1.15
+        sway = 0.72 + 0.28 * np.sin(2 * np.pi * t / period + h)
+        gain = amp * sway
+        if h in removed:
+            gain = gain * (1 - np.clip((t - removed[h]) / 2.5, 0, 1))
+        # two detuned voices, each mostly on one side but present on both,
+        # so the beating stays in mono and the low end never cancels
+        for side, sign in ((0, -1), (1, 1)):
+            f = F0 * h * 2 ** (sign * cents / 2400)
+            v = gain * np.sin(2 * np.pi * np.cumsum(f) / SR + h * 1.7 * side)
+            out[side] += 0.62 * v
+            out[1 - side] += 0.38 * v
+            del f, v
+    # rumble floor, mono, nothing below 25 Hz
+    r = np.cumsum(noise(11, length))
+    r = lowpass(r, 45)
+    X = np.fft.rfft(r)
+    fr = np.fft.rfftfreq(len(r), 1 / SR)
+    X *= 1 / (1 + (25 / np.maximum(fr, 1e-3)) ** 8)
+    r = np.fft.irfft(X, len(r))
+    out += 0.4 * r / (np.abs(r).max() + 1e-9)
+    return out, removed
+
+
+# ------------------------------------------------------------------ words
+
+def word_tone(e, lost=False):
+    if lost:
+        f = F0 * e["harmonic"]
+        f = f / 2 if f > 300 else f
+        length = drift.LOST_PLAY if hasattr(drift, "LOST_PLAY") else 0.45
+        tt = np.arange(n(0.45)) / SR
+        e_ = (tt / 0.45) ** 2 * np.minimum(1, (0.45 - tt) / 0.02)   # reversed: swells, then stops
+        return 0.045 * e_ * np.sin(2 * np.pi * f * tt)
+    if e["new"]:
+        f = F0 * e["harmonic"]
+        tt = np.arange(n(2.2)) / SR
+        s = np.sin(2 * np.pi * f * tt) + 0.3 * np.sin(4 * np.pi * f * tt) + 0.1 * np.sin(6 * np.pi * f * tt)
+        return 0.11 * env(2.2, 0.025, 0.6) * s
+    f = F0 * e["harmonic"]
+    while f > 280:
+        f /= 2
+    tt = np.arange(n(2.0)) / SR
+    return 0.08 * env(2.0, 0.06, 0.55) * np.sin(2 * np.pi * f * tt)
+
+
+# ------------------------------------------------------------------ motifs
+
+def match_strike(seed):
+    x = bandpass(noise(seed, 0.4), 1800, 6000) * env(0.4, 0.002, 0.05)
+    crackle = np.zeros(n(0.4))
+    for k in range(7):
+        i = int(drift.unit(seed, k) * n(0.35))
+        crackle[i] += 1 - k / 8
+    crackle = bandpass(crackle, 2500, 9000) * 6
+    return 0.10 * x / (np.abs(x).max() + 1e-9) + 0.05 * crackle
+
+
+def glass_tick(i):
+    f = F0 * 32 * (1 + 0.012 * i)
+    tt = np.arange(n(0.5)) / SR
+    s = np.sin(2 * np.pi * f * tt) + 0.4 * np.sin(2 * np.pi * f * 2.76 * tt) * np.exp(-tt / 0.05)
+    return 0.032 * s * env(0.5, 0.001, 0.12)
+
+
+def knock():
+    tt = np.arange(n(0.5)) / SR
+    s = sum(a * np.sin(2 * np.pi * f * tt) * np.exp(-tt / d)
+            for f, a, d in ((172, 1.0, 0.09), (395, 0.5, 0.05), (682, 0.25, 0.03)))
+    return 0.22 * s * np.minimum(1, tt / 0.002)
+
+
+def coin_chime():
+    tt = np.arange(n(1.4)) / SR
+    s = sum(a * np.sin(2 * np.pi * f * tt) * np.exp(-tt / d)
+            for f, a, d in ((3104, 1.0, 0.45), (4377, 0.6, 0.3), (5911, 0.4, 0.2), (7290, 0.25, 0.12)))
+    return 0.03 * s * np.minimum(1, tt / 0.001)
+
+
+def tuesday_counts(acts):
+    """Dot count after each Tuesday action, following the same rules as the picture."""
+    count, out = 0, []
+    for a in acts:
+        if a["action"] == "show":
+            v = a["value"]
+            count = v if v > 0 else (3 if v == -1 and count == 0 else (1 if v == -2 and count == 0 else count))
+            out.append((a, count))
+        elif a["action"] == "hatch":
+            count += 1
+            out.append((a, 2))
+        elif a["action"] == "empty":
+            count = 0
+    return out
+
+
+def csharp_voice(d, length):
+    acts = [a for a in d["motifs"] if a["motif"] == "csharp"]
+    up = [a["t"] for a in d["motifs"] if a["motif"] == "drift" and a["action"] == "up"]
+    t = np.arange(n(length)) / SR
+    start = acts[0]["t"]
+    # frozen intervals: no vibrato, no tremolo
+    live = np.ones_like(t)
+    frz = None
+    for a in acts:
+        if a["action"] == "freeze":
+            frz = a["t"]
+        if a["action"] == "thaw" and frz is not None:
+            live[(t >= frz) & (t < a["t"])] = 0
+            frz = None
+    if frz is not None:
+        live[t >= frz] = 0
+    # rises slowly once it is thawed and hums upward
+    thaw = next((a["t"] for a in acts if a["action"] == "thaw"), None)
+    rise_from = next((u for u in up if thaw and u > thaw), None)
+    semis = np.zeros_like(t)
+    if rise_from:
+        semis = np.clip(t - rise_from, 0, None) * 0.25
+    f = CS4 * 2 ** (semis / 12) * (1 + 0.0025 * live * np.sin(2 * np.pi * 4.7 * t))
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    amp = np.clip((t - start) / 1.5, 0, 1) * (1 - 0.2 * live * (0.5 + 0.5 * np.sin(2 * np.pi * 0.31 * t)))
+    for a in acts:
+        if a["action"] == "sound":  # each time the text names it, it swells
+            amp = amp * (1 + 0.5 * np.exp(-np.clip(t - a["t"], 0, None) / 1.2) * (t >= a["t"]))
+    s = 0.045 * amp * (np.sin(ph) + 0.15 * np.sin(2 * ph))
+    s[t < start] = 0
+    return s
+
+
+# ------------------------------------------------------------------ mix
+
+def render(length=TOTAL):
+    d = drift.build()
+    mix, removed = drone(d, length)
+    for r in range(1, 22):
+        for e in d["by_round"][r]:
+            pan = 0.6 * math.cos(e["theta0"])
+            add(mix, e["t_land"], word_tone(e), pan)
+            if "lost_at" in e:
+                add(mix, e["lost_at"], word_tone(e, lost=True), pan)
+    for a in d["motifs"]:
+        m, act = a["motif"], a["action"]
+        if m == "match" and act == "spawn":
+            add(mix, a["t"], match_strike(drift.seed_of("strike", "match")), 0.7)
+        elif m == "knock":
+            add(mix, a["t"], knock(), 0.1)
+        elif m == "coins" and act == "show":
+            add(mix, a["t"], coin_chime(), 0.3)
+    for a, count in tuesday_counts([a for a in d["motifs"] if a["motif"] == "tuesday"]):
+        for i in range(min(count, 11)):
+            add(mix, a["t"] + 0.07 * i, glass_tick(i), -0.2 + 0.04 * i)
+    cs = csharp_voice(d, length)
+    mix += cs[None, :] * 0.7
+    # fade in over the title, out with the end card (to silence with the picture)
+    t = np.arange(mix.shape[1]) / SR
+    fade = np.clip(t / drift.TITLE_LEN, 0, 1) ** 1.5
+    fade *= np.clip((TOTAL - t) / 6.0, 0, 1) ** 1.3
+    mix *= fade
+    return mix.astype(np.float32), removed
+
+
+def loudness(path):
+    r = subprocess.run(["ffmpeg", "-hide_banner", "-nostats", "-i", str(path), "-af",
+                        "loudnorm=I=-16:TP=-1.5:print_format=json", "-f", "null", "-"],
+                       capture_output=True, text=True)
+    j = json.loads(re.findall(r"\{[^{}]*\}", r.stderr)[-1])
+    return float(j["input_i"]), float(j["input_tp"])
+
+
+def master(mix, out=HERE / "audio.wav"):
+    raw = HERE / "_build" / "mix.f32"
+    raw.parent.mkdir(exist_ok=True)
+    mix.T.copy().tofile(raw)
+    pre = HERE / "_build" / "mix.wav"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "f32le", "-ar", str(SR), "-ac", "2",
+                    "-i", str(raw), "-c:a", "pcm_f32le", str(pre)], check=True)
+    i, tp = loudness(pre)
+    gain = -16.0 - i
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(pre), "-af",
+                    f"volume={gain:.2f}dB,alimiter=limit=0.84:level=disabled:attack=5:release=80",
+                    "-c:a", "pcm_s24le", str(out)], check=True)
+    i2, tp2 = loudness(out)
+    return dict(before=(i, tp), gain=gain, after=(i2, tp2))
+
+
+if __name__ == "__main__":
+    mix, removed = render()
+    print("partials removed:", {h: round(t, 1) for h, t in removed.items()})
+    print(master(mix))
