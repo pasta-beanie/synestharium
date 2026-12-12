@@ -285,3 +285,5 @@ Early brain activity grew steadily. Only a late wave, spread across the brain, j
 The researchers read that wave as the mark of becoming aware. The recordings show it comes with seeing, not that it causes it.
 
 What have you missed by a sixtieth of a second?
+
+- **Made:** reel 77, 2026-12-12

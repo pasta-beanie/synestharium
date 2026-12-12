@@ -1231,6 +1231,8 @@ The drawings show how people picture themselves, not how they act. The link to c
 
 When did you last feel small enough to make room for someone else?
 
+- **Made:** reel 76, 2026-12-12
+
 ---
 
 ## 100. You Become Aware All at Once
