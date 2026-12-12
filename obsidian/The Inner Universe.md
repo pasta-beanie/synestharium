@@ -261,3 +261,27 @@ The researchers suggest this helps organise the brain's activity. The scans show
 What would it mean if a thought had a direction of rotation?
 
 - **Made:** reel 70, 2026-12-08
+
+---
+
+## 100. You Become Aware All at Once
+
+- **Origin:** reverse reel from td-inbox/synestharium_011_inner_universe_s22554_60s.mp4. Script drafted by Claude, 2026-12-12.
+- **Pillar:** The Inner Universe
+- **Evidence status:** Established for this study: twelve volunteers saw a digit flashed for 16 ms and then masked by letters at gaps of 16 to 100 ms; reports of seeing switched from almost never to almost always over a narrow range (subjective threshold about 44 ms, objective about 41 ms); early brain responses grew steadily with the gap, while only a late wave (from about 270 ms, widely distributed across frontal, parietal and temporal cortex) followed the same sudden switch as the reports. Interpretation: that this late, global activation is conscious access itself ("ignition" in a global workspace) is the authors' reading; the recordings are correlational, the source localisation is indirect, and the authors say so.
+- **Sources:** [Del Cul, Baillet and Dehaene, "Brain Dynamics Underlying the Nonlinear Threshold for Access to Consciousness", PLoS Biology 5(10):e260, 2007](https://doi.org/10.1371/journal.pbio.0050260) (abstract via PubMed, PMID 17896866; full text on journals.plos.org)
+- **Visual direction:** the TouchDesigner render synestharium_011_inner_universe_s22554_60s.mp4: an endless fall through irises nested inside each other's pupils, fibres flickering; at about 31 seconds every level stops and lines up into one continuous starburst, holds, and lets go.
+
+### Narration
+
+A number flashes on a screen for a sixtieth of a second. Then letters appear around it. Did you see it?
+
+In two thousand seven, Antoine Del Cul, Sylvain Baillet and Stanislas Dehaene tested twelve people.
+
+They lengthened the gap before the letters. At first, people saw nothing. Then, at a gap of just over forty milliseconds, seeing switched on, quickly.
+
+Early brain activity grew steadily. Only a late wave, spread across the brain, jumped at the same point as awareness.
+
+The researchers read that wave as the mark of becoming aware. The recordings show it comes with seeing, not that it causes it.
+
+What have you missed by a sixtieth of a second?

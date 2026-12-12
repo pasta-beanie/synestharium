@@ -1,0 +1,12 @@
+# Reel 77: You Become Aware All at Once
+# Topic entry: 100
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "77_you_become_aware_all_at_once"
+
+[title]
+text = "You Become Aware All at Once"
+
+[cutdown]
+start_s = 25.5

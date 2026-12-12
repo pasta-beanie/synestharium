@@ -942,5 +942,21 @@
   "opening_lit_pct": 4.07,
   "opening_motion": 7.358,
   "cutdown": true
+ },
+ "77": {
+  "reel": 77,
+  "title": "You Become Aware All at Once",
+  "topic": "You Become Aware All at Once",
+  "made": "2026-12-12",
+  "length_s": 54.51,
+  "narration_s": 52.505,
+  "words": 114,
+  "pipeline": 2,
+  "ending": "loop",
+  "captions": "word",
+  "visual": "touchdesigner",
+  "opening_lit_pct": 6.5,
+  "opening_motion": 4.797,
+  "cutdown": true
  }
 }
