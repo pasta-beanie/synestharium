@@ -301,8 +301,10 @@ def cmd_status(args):
 
 # ----------------------------------------------------------------------------- made line
 
-def find_entry(title=None, number=None):
-    """(note, start, end) of a '## <n>. <Title>' entry, end exclusive."""
+def find_entries(title=None, number=None):
+    """Every copy of a '## <n>. <Title>' entry, one per note (an approved reverse-reel entry
+    lives in topics.md and in its pillar note): a list of (note, lines, start, end), end exclusive."""
+    hits = []
     for note in vault_notes():
         lines = note.read_text(encoding="utf-8").splitlines(keepends=True)
         heads = [(i, re.match(r"## (\d+)\.\s+(.*)", ln)) for i, ln in enumerate(lines)]
@@ -312,8 +314,15 @@ def find_entry(title=None, number=None):
                   (title is not None and slugify(m.group(2), 200) == slugify(title, 200))
             if hit:
                 end = heads[k + 1][0] if k + 1 < len(heads) else len(lines)
-                return note, lines, i, end
-    return None
+                hits.append((note, lines, i, end))
+                break
+    return hits
+
+
+def find_entry(title=None, number=None):
+    """The first copy of an entry, as find_entries gives it, or None."""
+    hits = find_entries(title, number)
+    return hits[0] if hits else None
 
 
 def reel_entry(d):
@@ -326,9 +335,14 @@ def reel_entry(d):
     return None
 
 
-def entry_for(d, number=None):
+def entries_for(d, number=None):
     number = number or reel_entry(d)
-    return find_entry(number=number) if number else find_entry(title=reel_title(d))
+    return find_entries(number=number) if number else find_entries(title=reel_title(d))
+
+
+def entry_for(d, number=None):
+    hits = entries_for(d, number)
+    return hits[0] if hits else None
 
 
 SCRIPT_HEAD = re.compile(r"^###\s+(script|narration)\s*$", re.I)
@@ -407,36 +421,38 @@ def cmd_made(args):
     record = d / "made.txt"
     if not files(d)["final"].exists():
         sys.exit(f"Reel {n} has no final render yet.")
-    if made_line_for(n):
-        if not record.exists():
-            record.write_text(f"made {today}\ntopic: {reel_title(d) or ''}\n", encoding="utf-8")
-        record_in_catalog(d)
-        print(f"Already marked: reel {n} has a Made line in {made_line_for(n).relative_to(ROOT)}")
-        return
-    hit = entry_for(d, args.entry)
-    if not hit:
+    hits = entries_for(d, args.entry)
+    if not hits:
         if not record.exists():
             record.write_text(f"made {today}\ntopic: {reel_title(d) or '(free topic)'}\n", encoding="utf-8")
         record_in_catalog(d)
-        print(f"Marked reel {n} as made ({record.relative_to(ROOT)}). No topic entry matches "
-              f"'{reel_title(d)}', so nothing changed in the vault; if it came from one, pass --entry <number>.")
+        if made_line_for(n):
+            print(f"Already marked: reel {n} has a Made line in {made_line_for(n).relative_to(ROOT)}")
+        else:
+            print(f"Marked reel {n} as made ({record.relative_to(ROOT)}). No topic entry matches "
+                  f"'{reel_title(d)}', so nothing changed in the vault; if it came from one, pass --entry <number>.")
         return
-    note, lines, start, end = hit
-    record.write_text(f"made {today}\ntopic: {lines[start].strip()[3:]}\n", encoding="utf-8")
-    # insert after the entry's last content line, before its trailing blank lines and '---'
-    j = end
-    while j > start + 1 and lines[j - 1].strip() in ("", "---"):
-        j -= 1
-    last = lines[j - 1]
-    if not last.endswith("\n"):
-        lines[j - 1] = last + "\n"
+    if not record.exists():
+        _, lines, start, _ = hits[0]
+        record.write_text(f"made {today}\ntopic: {lines[start].strip()[3:]}\n", encoding="utf-8")
+    pat = re.compile(rf"^- \*\*Made:\*\* reel {n}\b", re.M)
     made = f"- **Made:** reel {n}, {today}\n"
-    if not last.lstrip().startswith("- "):
-        made = "\n" + made                      # a list item after a paragraph needs a blank line
-    lines.insert(j, made)
-    note.write_text("".join(lines), encoding="utf-8")
+    for note, lines, start, end in hits:
+        if pat.search("".join(lines[start:end])):
+            print(f"Already marked in {note.relative_to(ROOT)}")
+            continue
+        # insert after the entry's last content line, before its trailing blank lines and '---'
+        j = end
+        while j > start + 1 and lines[j - 1].strip() in ("", "---"):
+            j -= 1
+        last = lines[j - 1]
+        if not last.endswith("\n"):
+            lines[j - 1] = last + "\n"
+        # a list item after a paragraph needs a blank line
+        lines.insert(j, made if last.lstrip().startswith("- ") else "\n" + made)
+        note.write_text("".join(lines), encoding="utf-8")
+        print(f"Added to {note.relative_to(ROOT)}, under '{lines[start].strip()}':\n  {made.strip()}")
     record_in_catalog(d)
-    print(f"Added to {note.relative_to(ROOT)}, under '{lines[start].strip()}':\n  {made.strip()}")
 
 
 # ----------------------------------------------------------------------------- check
