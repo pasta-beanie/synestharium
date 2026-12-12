@@ -1,0 +1,9 @@
+# Reel 76: Awe Makes You Smaller and Closer to Others
+# Topic entry: 99
+# Per-reel overrides of reels/prod-pipeline/defaults.toml go here.
+
+[output]
+name = "76_awe_makes_you_smaller_and_closer_to"
+
+[title]
+text = "Awe Makes You Smaller and Closer to Others"

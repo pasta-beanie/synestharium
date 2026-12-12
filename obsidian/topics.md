@@ -1206,3 +1206,27 @@ These were deliberate attacks on research networks, not a test of every system y
 But if one point can change what a machine sees, what is it really looking at?
 
 - **Made:** reel 75, 2026-12-10
+
+---
+
+## 99. Awe Makes You Smaller and Closer to Others
+
+- **Origin:** reverse reel from td-inbox/synestharium_010_beyond_the_self_s65578_60s.mp4. Script drafted by Claude, 2026-12-12.
+- **Pillar:** Beyond the Self
+- **Evidence status:** Established: across six studies (N = 2137, United States and China), daily, in-person and lab experiences of awe, but not other positive emotions, shrank pictorial and verbal measures of the self; visitors at a Yosemite Valley lookout drew smaller selves and smaller "me" labels than visitors at Fisherman's Wharf; in the lab, awe and shame both shrank the self, but only shame lowered self-esteem, and awe led to more collective engagement. Interpretation: that the small self causes the greater engagement rests on the authors' mediation analysis; drawing size measures how people picture themselves, not behaviour.
+- **Sources:** [Bai, Maruskin, Chen, Gordon, Stellar, McNeil, Peng and Keltner, "Awe, the diminished self, and collective engagement: Universals and cultural variations in the small self", Journal of Personality and Social Psychology 113(2):185-209, 2017](https://doi.org/10.1037/pspa0000087) (abstract via PubMed, PMID 28481617); [Greater Good Science Center, "How Awe Brings People Together", 2017](https://greatergood.berkeley.edu/article/item/how_awe_brings_people_together)
+- **Visual direction:** the TouchDesigner render synestharium_010_beyond_the_self_s65578_60s.mp4: one centre's contour rings fill the field alone for about 25 seconds; four other centres arrive, the rings bend and reconnect around them, and the first centre ends as a small faint point inside a landscape far larger than itself.
+
+### Narration
+
+Stand in front of something vast and you feel small. Psychologists found it can pull you closer to others.
+
+In twenty seventeen, Yang Bai, Dacher Keltner and colleagues tested over two thousand people in America and China.
+
+Tourists at a lookout over Yosemite Valley drew themselves smaller than tourists at Fisherman's Wharf in San Francisco.
+
+In the lab, awe shrank the self. So did shame. But awe left self-esteem intact, and people felt more connected to those around them.
+
+The drawings show how people picture themselves, not how they act. The link to connection is the researchers' reading.
+
+When did you last feel small enough to make room for someone else?

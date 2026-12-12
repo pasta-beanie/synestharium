@@ -926,5 +926,21 @@
   "opening_lit_pct": 2.01,
   "opening_motion": 3.829,
   "cutdown": true
+ },
+ "76": {
+  "reel": 76,
+  "title": "Awe Makes You Smaller and Closer to Others",
+  "topic": "Awe Makes You Smaller and Closer to Others",
+  "made": "2026-12-12",
+  "length_s": 52.7,
+  "narration_s": 50.705,
+  "words": 111,
+  "pipeline": 2,
+  "ending": "loop",
+  "captions": "word",
+  "visual": "touchdesigner",
+  "opening_lit_pct": 4.07,
+  "opening_motion": 7.358,
+  "cutdown": true
  }
 }
