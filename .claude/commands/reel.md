@@ -55,9 +55,11 @@ out only for a free topic): `reel.py script` and `reel.py made` use them to find
 
 ## 2. Script and title (checkpoint 1)
 
-**Ben writes every script himself, in the topic's entry in `obsidian/topics.md`, under a
-`### Narration` (or `### Script`) heading. Never write, draft, rewrite, tighten or suggest
-alternative wording for a script.**
+**Claude writes the script** (Ben, 14 Dec 2026: "let Claude write the Synestharium scripts").
+If the topic's entry in `obsidian/topics.md` already has a `### Narration` (or `### Script`)
+section, use it as written. Otherwise write one the way `/reverse-reel` step 5 does (modelled
+on Ben's own scripts, every claim sourced), add it to the entry under `### Narration`, and
+show it in full at this checkpoint.
 
 1. Copy it into the reel:
 

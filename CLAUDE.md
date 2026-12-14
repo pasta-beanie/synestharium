@@ -5,11 +5,11 @@ Full pipeline documentation: `reels/prod-pipeline/README.md`. Read it before cha
 
 ## The one rule that matters most
 
-**Ben writes every script. Claude never writes, drafts, rewrites, tightens or suggests wording for one.**
-Scripts live in the topic's entry under `### Narration` and are copied verbatim. If an entry has no script, say so and stop.
-Everything else (narration, visual, edit, captions, post text, QA, stats) is Claude's job.
+**Claude writes the scripts** (Ben, 14 Dec 2026: "let Claude write the Synestharium scripts").
+Scripts live in the topic's entry under `### Narration`. If Ben has written one there, use it as written. Otherwise Claude writes it the way `/reverse-reel` step 5 does (modelled on Ben's own scripts, every claim sourced) and shows it at the script checkpoint.
+Everything else (narration, visual, edit, captions, post text, QA, stats) is Claude's job too.
 The on-screen title is the topic title Ben gives, used verbatim. Never propose another.
-The one exception is `/reverse-reel`, where Ben has asked Claude to propose three titles and write the script for the one he picks. It covers that reel only.
+The one exception is `/reverse-reel`, where Ben has asked Claude to propose three titles. It covers that reel only.
 
 ## How work starts
 
@@ -50,5 +50,5 @@ This project does not use a `.venv` in its folder. The pipeline and the voice ha
 
 - **Reel folders are temporary.** A daily scheduled task (`prune-old-reels`) permanently deletes numbered reel folders untouched for 7 days. Git keeps scripts, captions, post text and visual code.
 - **Media stays out of git** (`.gitignore`): audio, video, images, `_build/`, `out/`. Dropbox backs those up.
-- Always commit and push your own work when a task is done, without asking (Ben, 2026-12-10). If there are uncommitted changes that aren't from this session (often vault notes, or reel files deleted by `prune-old-reels`), report them and leave them out of the commit.
+- Uncommitted changes that aren't from this session are often vault notes, or reel files deleted by `prune-old-reels` (the commit and report rules are in the root CLAUDE.md).
 - Remote: `pasta-beanie/synestharium`.

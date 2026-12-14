@@ -8,11 +8,10 @@ Make a Synestharium reel that starts from a visual instead of a topic: **$ARGUME
 
 `/reel` goes topic, script, visual. This goes visual, title, script, and then joins `/reel`.
 
-**This command is the one exception to two standing rules, on Ben's instruction
-(8 December 2026):** here Claude proposes the titles and writes the script. Everywhere
-else (`/reel`, `/youtube`, any other request) Ben writes every script and gives every
-title, and Claude never drafts or rewords either. The exception covers only the reel
-this command is making.
+**This command is the one exception to a standing rule, on Ben's instruction
+(8 December 2026):** here Claude proposes the titles. Everywhere else (`/reel`, `/youtube`,
+any other request) Ben gives every title. The exception covers only the reel this command
+is making. (Claude writes the scripts everywhere since 14 Dec 2026.)
 
 Run every command from the synestharium folder. There are three checkpoints where you
 stop and wait for Ben: the three titles, the script, and the final preview. Everything

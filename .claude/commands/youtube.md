@@ -29,8 +29,11 @@ In `youtube-videos/topics.md` each video is a `# <Title>` heading, and its `## `
   ignores case and punctuation. If there is no such heading, list the titles that are there
   and stop.
 
-**Ben writes every script. Never write, rewrite, tighten or suggest wording for one, and
-never change topics.md** (only `youtube.py made` adds its Made line). The title is Ben's too:
+**Claude writes the script when the entry has none** (Ben, 14 Dec 2026: "let Claude write
+the Synestharium scripts"): write it under the entry's `### Narration`, modelled on Ben's own
+scripts with every claim sourced, and show it in full at the checkpoint. If Ben has written
+one, use it as written. **Change nothing else in topics.md** (only `youtube.py made` adds its
+Made line). The title is Ben's too:
 use it exactly as he gave it. If a fact, name or date in the script looks wrong, say so in
 one line with your source at the checkpoint; changing it is Ben's call.
 
