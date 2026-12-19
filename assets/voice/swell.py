@@ -95,6 +95,8 @@ def split_cue(sentence: str, words, max_chars: int = 84):
         return [(words[0][1], words[-1][2], sentence)]
     toks = sentence.split()
     commas = [i for i, t in enumerate(toks[:-1]) if t.endswith(",")]
+    if not commas:                                   # the only commas are inside numbers, like 1,000
+        return [(words[0][1], words[-1][2], sentence)]
     cut = min(commas, key=lambda i: abs(len(" ".join(toks[:i + 1])) - len(sentence) / 2)) + 1
     a, b = " ".join(toks[:cut]), " ".join(toks[cut:])
     # Kokoro's word list matches the text word-for-word here (punctuation is separate and skipped).

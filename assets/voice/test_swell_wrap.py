@@ -11,3 +11,9 @@ def test_single_long_word_is_returned_unchanged():
     url = "https://example.com/a/very/long/path/with/no/spaces/at/all/anywhere/x"
     assert len(url) > 42
     assert swell._wrap(url) == url
+
+
+def test_a_long_sentence_whose_only_comma_is_in_a_number_stays_one_cue():
+    s = "The town grew from 1,000 people to many more over the years and nobody who lived there ever expected it."
+    words = [(w, i, i + 0.5) for i, w in enumerate(s.split())]
+    assert len(s) > 84 and swell.split_cue(s, words) == [(0, words[-1][2], s)]
