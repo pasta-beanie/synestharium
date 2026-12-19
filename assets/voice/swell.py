@@ -82,6 +82,8 @@ def _wrap(text: str, width: int = 42) -> str:
     if len(text) <= width:
         return text
     words = text.split()
+    if len(words) < 2:
+        return text
     best = min(range(1, len(words)),
                key=lambda i: abs(len(" ".join(words[:i])) - len(" ".join(words[i:]))))
     return " ".join(words[:best]) + "\n" + " ".join(words[best:])
