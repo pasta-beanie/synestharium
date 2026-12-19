@@ -141,7 +141,11 @@ def reel_title(d):
     """The title init was given, from the first line of edit.toml ('# Reel N: <title>')."""
     edit = d / "edit.toml"
     if edit.exists():
-        m = re.match(r"#\s*Reel\s+\d+:\s*(.+)", edit.read_text(encoding="utf-8").splitlines()[0])
+        try:
+            lines = edit.read_text(encoding="utf-8").splitlines()
+        except (OSError, UnicodeDecodeError):
+            return None
+        m = re.match(r"#\s*Reel\s+\d+:\s*(.+)", lines[0]) if lines else None
         if m:
             return m.group(1).strip()
     return None
@@ -980,11 +984,10 @@ def cmd_prune(args):
         shutil.rmtree(d)
         removed.append(label)
         print(f"deleted {label}")
-    if removed:
         stamp = datetime.datetime.now().isoformat(timespec="seconds")
-        with open(log, "a", encoding="utf-8") as f:
-            f.writelines(f"{stamp}  deleted {r}\n" for r in removed)
-    elif not args.dry_run:
+        with open(log, "a", encoding="utf-8") as f:   # log each one before the next delete
+            f.write(f"{stamp}  deleted {label}\n")
+    if not removed and not args.dry_run:
         print(f"nothing to delete (no reel folder untouched for {args.days:g} days)")
 
 
