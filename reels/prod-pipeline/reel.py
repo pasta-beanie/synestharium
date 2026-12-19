@@ -371,6 +371,7 @@ def entry_script(lines, start, end):
     text = re.sub(r"(\*\*|__)(.+?)\1", r"\2", text)                  # bold
     text = re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"\1", text)  # *italic*
     text = re.sub(r"^\s*>\s?", "", text, flags=re.M)                 # quotes
+    text = re.sub(r"^[ \t]*[-*+][ \t]+", "", text, flags=re.M)            # bullet markers
     text = re.sub(r"\n{3,}", "\n\n", text).strip()
     return text + "\n" if text else None
 

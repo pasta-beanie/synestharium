@@ -273,7 +273,11 @@ def cmd_script(args):
                     sections.append((cur_title, cur))
                 cur, cur_title = [], NUMBERED.sub("", HEADING.match(ln).group(2).strip())
             continue
-        cur.append(LINK.sub(r"\1", ln))
+        ln = LINK.sub(r"\1", ln)
+        ln = re.sub(r"^\s*>\s?", "", ln)                               # quote
+        ln = re.sub(r"^\s*[-*+]\s+", "", ln)                           # bullet
+        ln = re.sub(r"(\*\*|__)(.+?)\1", r"\2", ln)                    # bold
+        cur.append(re.sub(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])", r"\1", ln))  # *italic*
     if any(x.strip() for x in cur):
         sections.append((cur_title, cur))
     paras = []

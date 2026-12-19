@@ -60,6 +60,16 @@ def _apply_replacements(text: str, table: dict[str, str]) -> str:
     return text
 
 
+# A simple tag (<br>, </b>, <br/>) is kept for the tag strip; a < or > next to an arrow (-, =) is kept too.
+_CMP = re.compile(r"(</?[A-Za-z][A-Za-z0-9]*\s*/?>)|(?<![-=])<=|(?<![-=])>=|(?<![-=])<(?![-=/])|(?<![-=])>")
+_CMP_WORDS = {"<=": " less than or equal to ", ">=": " greater than or equal to ",
+              "<": " less than ", ">": " more than "}
+
+
+def _compare_word(m: re.Match) -> str:
+    return m.group(1) or _CMP_WORDS[m.group(0)]
+
+
 def shape_text(raw: str, card: dict) -> list[list[str]]:
     """Turn markdown-ish text into paragraphs of speakable sentences."""
     tc = card.get("text", {})
@@ -115,6 +125,11 @@ def shape_text(raw: str, card: dict) -> list[list[str]]:
     t = t.replace("...", "…")
     t = re.sub(r"\s+(--|–|-)\s+", " — ", t)
     t = re.sub(r"\s*—\s*", " — ", t)
+
+    # Comparisons keep their direction in speech; arrows (-> <- =>) and tags (<br>) stay plain.
+    # Runs before the replacement table, which turns "->" into "to" and would leave a bare "<".
+    t = _CMP.sub(_compare_word, t)
+    t = t.replace("°", " degrees ")
 
     # Symbols and abbreviations.
     t = re.sub(r"~\s*(?=[\d$£€])", "about ", t)
