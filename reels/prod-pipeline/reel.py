@@ -834,8 +834,10 @@ def posting_density(posts, platform=None):
                 close += gap < gap_h
             if (now - when(b)).total_seconds() < 86400 * 2:
                 continue                       # still climbing: leave out of the comparison
+            if b["metrics"].get("views") is None:
+                continue                       # Buffer has not filled in this post's metrics yet
             k = "under 4 h" if gap < 4 else f"4 to {gap_h:g} h" if gap < gap_h else f"{gap_h:g} h or more"
-            rows.setdefault(svc, {}).setdefault(k, []).append(b["metrics"].get("views") or 0)
+            rows.setdefault(svc, {}).setdefault(k, []).append(b["metrics"]["views"])
     if not rows:
         return
     print(f"\nViews by gap since the previous post on the same channel (rule: {gap_h:g} h, "
