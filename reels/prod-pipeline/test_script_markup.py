@@ -16,6 +16,7 @@ import reel  # noqa: E402
 
 @pytest.fixture
 def youtube(monkeypatch, tmp_path):
+    pytest.importorskip("PIL")   # youtube.py needs the pipeline packages; without them this test is skipped
     # youtube.py imports the GPU renderer, contact sheets and the caption module at import time;
     # stub them so only the script step runs.
     monkeypatch.setitem(sys.modules, "render_visual", types.ModuleType("render_visual"))

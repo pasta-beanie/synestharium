@@ -106,12 +106,6 @@ def probe_duration(path):
     return float(r.stdout.strip())
 
 
-def has_audio(path):
-    r = run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries",
-             "stream=index", "-of", "csv=p=0", str(path)])
-    return bool(r.stdout.strip())
-
-
 def read_audio(path, channels=1):
     r = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-f", "f32le",
                         "-ac", str(channels), "-ar", str(SR), "-"], capture_output=True)
@@ -164,14 +158,9 @@ def find_inputs(episode, cfg, need_visual=True):
 
 # ----------------------------------------------------------------------------- ethereal
 
-def ethereal(narration, out_path, ec):
-    """Dry voice + long, bright, stereo reverb tail. Output is stereo, same loudness."""
-    dry = read_audio(narration, 1)[:, 0]
-    if not ec.get("enabled", True):
-        write_audio(out_path, np.stack([dry, dry], axis=1))
-        return
-
-    rng = np.random.default_rng(7)
+def ethereal_ir_pair(ec, seed):
+    """The Ethereal IR pair before filtering: a shared tail and a mix of it per side."""
+    rng = np.random.default_rng(seed)
     rt60 = float(ec["decay_s"])
     n_ir = int(SR * min(rt60 * 1.2, 6.0))
     t = np.arange(n_ir) / SR
@@ -179,19 +168,33 @@ def ethereal(narration, out_path, ec):
     pre = np.zeros(int(SR * ec["predelay_ms"] / 1000))
 
     def tail():
-        noise = rng.standard_normal(n_ir)
-        return np.concatenate([pre, noise * env])
+        return np.concatenate([pre, rng.standard_normal(n_ir) * env])
 
     width = float(ec.get("width", 0.8))
     common = tail()
-    irs = [common * (1 - width) + tail() * width for _ in range(2)]
+    return [common * (1 - width) + tail() * width for _ in range(2)]
+
+
+def ethereal_band(nfft, ec):
+    """One-pole high-pass and low-pass (wet_highpass_hz, wet_lowpass_hz) on an rfft grid."""
+    f = np.fft.rfftfreq(nfft, 1 / SR)
+    hp = float(ec["wet_highpass_hz"]); lp = float(ec["wet_lowpass_hz"])
+    return (1j * f / hp / (1 + 1j * f / hp)) * (1 / (1 + 1j * f / lp))
+
+
+def ethereal(narration, out_path, ec):
+    """Dry voice + long, bright, stereo reverb tail. Output is stereo, same loudness."""
+    dry = read_audio(narration, 1)[:, 0]
+    if not ec.get("enabled", True):
+        write_audio(out_path, np.stack([dry, dry], axis=1))
+        return
+
+    irs = ethereal_ir_pair(ec, 7)
 
     # band-limit the wet signal (one-pole filters in the frequency domain)
     n = len(dry) + len(irs[0]) - 1
     nfft = 1 << (n - 1).bit_length()
-    f = np.fft.rfftfreq(nfft, 1 / SR)
-    hp = float(ec["wet_highpass_hz"]); lp = float(ec["wet_lowpass_hz"])
-    band = (1j * f / hp / (1 + 1j * f / hp)) * (1 / (1 + 1j * f / lp))
+    band = ethereal_band(nfft, ec)
 
     D = np.fft.rfft(dry, nfft)
     wet = []
@@ -434,21 +437,10 @@ PIPELINE_VERSION = 2      # v1: reels 17-41 (logo card, phrase captions, flat mu
 
 def reverb(mono, ec, wet, seed=7):
     """Stereo reverb tail of a mono signal (the Ethereal IR), wet only, len + 0.5 s."""
-    rng = np.random.default_rng(seed)
-    rt60 = float(ec["decay_s"])
-    n_ir = int(SR * min(rt60 * 1.2, 6.0))
-    t = np.arange(n_ir) / SR
-    env = 10 ** (-3 * t / rt60)
-    pre = np.zeros(int(SR * ec["predelay_ms"] / 1000))
-    width = float(ec.get("width", 0.8))
-    common = np.concatenate([pre, rng.standard_normal(n_ir) * env])
-    irs = [common * (1 - width) + np.concatenate([pre, rng.standard_normal(n_ir) * env]) * width
-           for _ in range(2)]
+    irs = ethereal_ir_pair(ec, seed)
     n = len(mono) + len(irs[0]) - 1
     nfft = 1 << (n - 1).bit_length()
-    f = np.fft.rfftfreq(nfft, 1 / SR)
-    hp = float(ec["wet_highpass_hz"]); lp = float(ec["wet_lowpass_hz"])
-    band = (1j * f / hp / (1 + 1j * f / hp)) * (1 / (1 + 1j * f / lp))
+    band = ethereal_band(nfft, ec)
     D = np.fft.rfft(mono, nfft)
     out = []
     for ir in irs:

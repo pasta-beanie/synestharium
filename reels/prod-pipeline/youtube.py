@@ -814,25 +814,11 @@ class OLA:
 
 def ethereal_irs(ec, seed):
     """The assembler's Ethereal IR pair (same random draws), band-limited once up front."""
-    rng = np.random.default_rng(seed)
-    rt60 = float(ec["decay_s"])
-    n_ir = int(SR * min(rt60 * 1.2, 6.0))
-    t = np.arange(n_ir) / SR
-    env = 10 ** (-3 * t / rt60)
-    pre = np.zeros(int(SR * ec["predelay_ms"] / 1000))
-
-    def tail():
-        return np.concatenate([pre, rng.standard_normal(n_ir) * env])
-    width = float(ec.get("width", 0.8))
-    common = tail()
-    irs = [common * (1 - width) + tail() * width for _ in range(2)]
-    hp, lp = float(ec["wet_highpass_hz"]), float(ec["wet_lowpass_hz"])
     out = []
-    for ir in irs:
+    for ir in A.ethereal_ir_pair(ec, seed):
         ir = ir / np.sqrt(np.sum(ir ** 2))
         nfft = 1 << (len(ir) * 2).bit_length()
-        f = np.fft.rfftfreq(nfft, 1 / SR)
-        band = (1j * f / hp / (1 + 1j * f / hp)) * (1 / (1 + 1j * f / lp))
+        band = A.ethereal_band(nfft, ec)
         out.append(np.fft.irfft(np.fft.rfft(ir, nfft) * band, nfft)[:len(ir) + SR // 20])
     return out
 
